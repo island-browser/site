@@ -13,11 +13,22 @@ browser's Native look, and Geist Mono (for code) is self-hosted from the
 
 | Route         | Content                                                                     |
 | ------------- | --------------------------------------------------------------------------- |
-| `/`           | Landing page: Native mockup, features, research, agents, looks, keyboard, availability, coming next |
+| `/`           | Landing page: searchable workspace preview, Native mockup, features, research, agents, looks, keyboard, availability, coming next |
 | `/docs/`      | Install and build, looks, tabs, reader and find, privacy and blocking, history, research, agents, shortcuts, updates |
 | `/changelog/` | Rendered from the browser repo's `CHANGELOG.md` at build time               |
 | `/download/`  | Per-platform archives from the latest GitHub release, with OS detection     |
 | `/privacy/`   | The site, and what the browser sends and keeps                              |
+
+## Guide workspace
+
+The home page preview searches the titles, section names and summaries from the
+published guide. Queries and open tabs stay in page memory. Planned articles
+are excluded and each result links to its full page.
+
+For a quick check, enter **research** and press Enter. Collapse and reopen
+**Agent** in the sidebar (on mobile, open **Tabs** first). Close the new article,
+choose **New tab**, search for **shortcuts**, and follow **Read full guide**.
+The link should preserve the configured base path.
 
 ## Develop
 
@@ -27,6 +38,7 @@ Requires Node 22.18 or newer (`.nvmrc`).
 npm ci
 npm run dev          # http://localhost:3000
 npm run lint
+node --test scripts/guide-search.test.mjs
 npm run check:tokens # CSS tokens vs. Island's DESIGN.md
 npm run build        # static export into out/
 ```

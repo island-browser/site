@@ -42,8 +42,8 @@ export function SiteHeader({ version }: { version: string }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-[var(--header-bg)] backdrop-blur-md backdrop-saturate-150">
-      <div className="frame-inner gutter relative flex h-[52px] items-center gap-6">
+    <header className="sticky top-0 z-50 bg-surface">
+      <div className="frame-inner gutter relative flex h-16 items-center gap-6">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -55,7 +55,7 @@ export function SiteHeader({ version }: { version: string }) {
           </Link>
           <Link
             href={`/changelog/#v${version}`}
-            className="hidden h-[22px] items-center rounded-full bg-fill px-2 text-[12px] text-fg-2 transition-colors hover:text-fg sm:inline-flex"
+            className="hidden h-8 items-center text-[12px] text-fg-2 transition-colors hover:text-fg sm:inline-flex"
             aria-label={`Version ${version} — what's new`}
           >
             v{version}
@@ -63,10 +63,10 @@ export function SiteHeader({ version }: { version: string }) {
         </div>
 
         <nav aria-label="Primary" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
-          <ul className="segmented">
+          <ul className="flex gap-7 text-sm text-fg-2">
             {NAV.map((item) => (
               <li key={item.href} className="contents">
-                <Link href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
+                <Link href={item.href} className="py-2 hover:text-fg aria-[current=page]:font-medium aria-[current=page]:text-fg" aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
                   {item.label}
                 </Link>
               </li>
@@ -96,7 +96,7 @@ export function SiteHeader({ version }: { version: string }) {
         id={menuId}
         aria-label="Mobile"
         hidden={!open}
-        className="border-t border-line bg-bg md:hidden"
+        className="border-t border-line bg-surface md:hidden"
       >
         <ul className="gutter flex flex-col py-2">
           {NAV.map((item) => (

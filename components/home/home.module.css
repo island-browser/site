@@ -16,30 +16,6 @@
   animation-delay: 180ms;
 }
 
-.announce {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  height: 30px;
-  padding: 0 10px 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  font-size: 13px;
-}
-
-.announce > span:nth-child(2) {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.announce:hover {
-  background: var(--surface-2);
-}
-
 .mockupIn {
   animation: rise var(--motion-reveal) var(--ease-out) 240ms both;
 }
