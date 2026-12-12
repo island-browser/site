@@ -164,7 +164,7 @@
   }
 
   body {
-    background: var(--background);
+    background: var(--surface);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -216,7 +216,7 @@
     transform: translateY(0);
   }
 
-  /* The 1200px column every section sits in, on the grey window canvas. */
+  /* The 1200px column every section sits in, on the page. */
   .frame {
     position: relative;
     margin-inline: auto;
@@ -273,15 +273,15 @@
 
   .display {
     font-size: clamp(36px, 5.6vw, 60px);
-    font-weight: 700;
-    line-height: 1.06;
-    letter-spacing: -0.02em;
+    font-weight: 550;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
 
   .h1 {
     font-size: clamp(32px, 4.2vw, 48px);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.08;
     letter-spacing: -0.022em;
     text-wrap: balance;
@@ -289,7 +289,7 @@
 
   .h2 {
     font-size: clamp(26px, 3vw, 34px);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.12;
     letter-spacing: -0.018em;
     text-wrap: balance;
@@ -319,7 +319,7 @@
     text-decoration-line: underline;
   }
 
-  /* Buttons: primary is the system-blue action, secondary a hairline-outlined surface. */
+  /* Buttons: primary follows the foreground, secondary a hairline-outlined surface. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -347,8 +347,8 @@
   }
 
   .btn-primary {
-    background: var(--selection);
-    color: #FFFFFF;
+    background: var(--text);
+    color: var(--surface);
   }
 
   .btn-primary:hover {
@@ -459,7 +459,7 @@
     color: var(--text-2);
   }
 
-  /* Settings-style grouped card: white rows on the grey canvas, hairlines between rows. */
+  /* Settings-style groups share the page surface. */
   .card {
     overflow: hidden;
     border: 1px solid var(--border);

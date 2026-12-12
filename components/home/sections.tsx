@@ -7,7 +7,6 @@ import {
   acpCommand,
   acpProviders,
   comboFor,
-  hasSeven,
   mcpBridgeConfig,
   mcpHttpConfig,
   sevenLabel,
@@ -16,60 +15,40 @@ import {
   toolCount,
   toolGroups,
 } from "@/lib/content";
+import { getGuideTopics } from "@/lib/guide";
 import { PLATFORMS } from "@/lib/platforms";
 import { links } from "@/lib/site";
 
 import { AgentTabs } from "./agent-tabs";
 import { BrowserMockup } from "./browser-mockup";
+import { GuideWorkspace } from "./guide-workspace";
 import h from "./home.module.css";
 
 export function Hero({ version }: { version: string }) {
-  const seven = sevenLabel(version);
   return (
-    <section aria-labelledby="hero-title" className="relative">
-      <div className={`gutter flex flex-col items-center pt-16 pb-12 text-center sm:pt-24 sm:pb-14 ${h.heroCopy}`}>
-        <Link href="/changelog/" className={h.announce}>
-          <span className="tag tag-new">{seven}</span>
-          <span>Native look · Plan tab · ⌘/ cheatsheet</span>
-          <ArrowRight className="size-3.5 flex-none text-fg-2" aria-hidden />
-        </Link>
-        <h1 id="hero-title" className="display mt-7 max-w-[17ch]">
-          A calm browser, with an agent that shows its work.
-        </h1>
-        <p className="lede mt-5 max-w-[60ch]">
-          Island is a native desktop browser built directly on CEF, with no Electron shell. Tabs and
-          spaces sit in a quiet sidebar; Reader view, find in page and a built-in ad and tracker
-          blocker keep pages readable; and an agent one keystroke away can research a question and
-          hand back a report that cites every claim.
+    <section aria-labelledby="hero-title" className="gutter pb-14">
+      <div className={`flex flex-col items-center pt-12 pb-9 text-center sm:pt-16 sm:pb-12 ${h.heroCopy}`}>
+        <h1 id="hero-title" className="display">A browser for research.</h1>
+        <p className="lede mt-4 max-w-[48ch]">
+          Group your tabs into spaces. Ask your agent to compare sources and write a report you can check.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
           <Link href="/download/" className="btn btn-primary">
             <Download className="size-4" aria-hidden />
             Download {version}
           </Link>
-          <Link href="/docs/" className="btn btn-secondary">
-            Read the docs
+          <Link href="/docs/" className="flex items-center gap-2 text-sm hover:underline">
+            Read the guide <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
-        <p className="mt-5 max-w-[52ch] text-[13px] leading-relaxed text-fg-2">
-          Unsigned prereleases for macOS, Windows and Linux. Only macOS on Apple silicon has been
-          verified on real hardware.
-        </p>
+        <p className="mt-4 text-xs text-fg-2">Unsigned builds for macOS, Windows and Linux</p>
       </div>
-
-      <div className="relative">
-        <div className={`gutter ${h.mockupIn}`}>
-          <BrowserMockup />
-        </div>
-        <p className="gutter mx-auto max-w-[760px] py-6 text-center text-[13px] leading-relaxed text-fg-2">
-          <span className="tag tag-new mr-2 align-[1px]">{seven}</span>
-          The Native look, Island&rsquo;s new default. Pick a tab in the sidebar: the Plan tab, a page
-          with blocked trackers, two Reader pages, and the start page.
-          {!hasSeven(version) && (
-            <> Island {version} still has the Graphite sidebar; 0.7 adds Native, Arc and Graphite as looks in Settings.</>
-          )}
-        </p>
-      </div>
+      <figure id="workspace" className={h.mockupIn}>
+        <GuideWorkspace topics={getGuideTopics()} />
+        <figcaption className="mt-4 text-center text-[13px] text-fg-2">
+          Workspace preview · Search the Island guide and open a result in a tab.
+        </figcaption>
+      </figure>
     </section>
   );
 }
@@ -194,6 +173,10 @@ export function Looks({ version }: { version: string }) {
           </li>
         ))}
       </ul>
+      <details className="gutter pb-12">
+        <summary className="cursor-pointer text-sm font-medium">Explore the Native sidebar</summary>
+        <div className="mt-6"><BrowserMockup /></div>
+      </details>
     </Band>
   );
 }
@@ -433,20 +416,8 @@ export function Availability({ version }: { version: string }) {
 
 const NEXT = [
   {
-    title: "Agent actions you can trust",
-    text: "The agent takes reversible steps on its own and stops at a confirmation card before it submits, buys, pays, sends or deletes, fills card fields, or moves to another site mid-task. “Trust this site” skips the card there. Password fields stay off-limits, even on trusted sites.",
-  },
-  {
-    title: "One task at a time, in a visible queue",
-    text: "Background tasks run one by one. Reorder, remove or stop them; the queue pauses while a task waits for you.",
-  },
-  {
-    title: "Ask from where you are",
-    text: "Ask or Explain on a selection, Summarize a link through Peek, palette commands for the page and for collecting from tabs, and ⌘J that carries the current page along.",
-  },
-  {
-    title: "Collect from tabs",
-    text: "Pull the same facts out of several tabs into a table in a Report tab, then export it as CSV, JSON or Markdown.",
+    title: "A simpler workspace",
+    text: "Try the preview at the top of this page. Tabs fold into groups, and the space name sits at the bottom of the sidebar.",
   },
   {
     title: "Everyday browsing",
@@ -469,8 +440,8 @@ export function ComingNext() {
         id="next-title"
         label="Coming next"
         tag={<span className="tag tag-next">Roadmap · not in a release</span>}
-        title="What the next big release is building."
-        lede="This is the direction of work in progress, not a schedule: there are no dates, and any of it may change or slip before it ships. Builds will stay unsigned prereleases until a developer certificate is in place."
+        title="Work in progress"
+        lede="These plans may change before release."
       />
       <ol className="gutter grid grid-cols-1 gap-3 pb-16 sm:pb-20 md:grid-cols-2">
         {NEXT.map((n, i) => (
@@ -492,13 +463,12 @@ export function OpenSource() {
     <Band labelledBy="source-title">
       <div className="gutter flex flex-col items-start gap-8 py-16 sm:py-24 lg:flex-row lg:items-end lg:justify-between" data-reveal>
         <div className="max-w-[640px]">
-          <p className="label mb-3">Open source</p>
+          <p className="label mb-3">Source code</p>
           <h2 id="source-title" className="h1">
-            Built in the open.
+            Build Island locally.
           </h2>
           <p className="lede mt-5">
-            Island is made in public under the MIT license: specs, plans and acceptance checklists
-            live in the repository next to the code.
+            Island uses the MIT license. The repository includes the source, design notes and build instructions.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

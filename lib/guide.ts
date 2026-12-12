@@ -6,6 +6,7 @@ import path from "node:path";
 import { Marked, type Tokens } from "marked";
 
 import { rawUrl, repoUrl, siteConfig } from "@/site.config";
+import type { GuideTopic } from "@/lib/guide-search";
 import { basePath } from "@/lib/site";
 
 // The user guide is Island's docs/user-guide/ in GitBook layout, copied into data/user-guide/ by
@@ -192,6 +193,20 @@ function summarize(md: string, fallback: string) {
     return text.length > 180 ? `${text.slice(0, 177).replace(/\s+\S*$/, "")}…` : text;
   }
   return fallback;
+}
+
+/** The home page only needs short summaries. Keep the rendered articles on their own routes. */
+export function getGuideTopics(): GuideTopic[] {
+  return getGuideSections().flatMap(({ title: group, items }) =>
+    items
+      .filter((item) => item.slug && !item.planned)
+      .map(({ title, file, href }) => ({
+        title,
+        href,
+        group: group || "Guide",
+        description: summarize(read(file), title),
+      })),
+  );
 }
 
 export function getGuidePage(slug: string): GuidePage | null {

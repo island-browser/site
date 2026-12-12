@@ -18,7 +18,8 @@ const SITE = [
     body: (
       <p>
         Island does not collect personal information through this site. Visiting these pages does
-        not create an account or send first-party analytics events.
+        not create an account or send first-party analytics events. The guide search runs in
+        this page. Search terms stay in your browser.
       </p>
     ),
   },
