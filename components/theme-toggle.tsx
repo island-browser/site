@@ -17,7 +17,7 @@ export function ThemeSwitcher() {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="segmented w-full [&>button]:flex-1"
+      className="segmented w-full [&>button]:flex-1 [&>button]:!px-1"
     >
       {OPTIONS.map(({ value, label, Icon }) => {
         const active = preference === value;
