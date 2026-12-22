@@ -38,6 +38,19 @@ export const toolGroups: ToolGroup[] = [
     summary: "Create a space or switch to one",
   },
   {
+    label: "Library",
+    tools: [
+      "browser_list_bookmarks",
+      "browser_list_favorites",
+      "browser_add_bookmark",
+      "browser_remove_bookmark",
+      "browser_add_favorite",
+      "browser_remove_favorite",
+    ],
+    description: "List bookmarks and favorites, or add and remove one after you confirm",
+    summary: "Bookmarks and favorites; every change asks first",
+  },
+  {
     label: "Layout",
     tools: ["browser_toggle_sidebar", "browser_toggle_split"],
     description: "Layout",
@@ -78,7 +91,7 @@ export type ShortcutGroup =
 /**
  * One default binding, in keymap.cc's notation ("Mod" is Cmd on macOS and Ctrl elsewhere,
  * "Control" is the Control key everywhere). `other` is set where Windows and Linux differ beyond
- * Mod; `since` marks a binding that is not in the current release yet.
+ * Mod.
  */
 export type Shortcut = {
   id: string;
@@ -87,7 +100,6 @@ export type Shortcut = {
   mac: string;
   other?: string;
   note?: string;
-  since?: string;
 };
 
 // Generated from the kActions table in the browser's src/main/keymap.cc (macOS defaults), in
@@ -129,7 +141,7 @@ export const shortcuts: Shortcut[] = [
   { id: "search_palette", group: "Palettes, agent and app", action: "Search palette", mac: "Mod+Shift+K" },
   { id: "toggle_agent", group: "Palettes, agent and app", action: "Show or hide the agent", mac: "Mod+J" },
   { id: "settings", group: "Palettes, agent and app", action: "Settings", mac: "Mod+," },
-  { id: "cheatsheet", group: "Palettes, agent and app", action: "Show shortcut cheatsheet", mac: "Mod+/", since: "0.7" },
+  { id: "cheatsheet", group: "Palettes, agent and app", action: "Show shortcut cheatsheet", mac: "Mod+/" },
 ];
 
 export const shortcutGroups: ShortcutGroup[] = [
@@ -153,18 +165,8 @@ export const comboFor = (id: string): Combo => {
   return macCombo(s.mac);
 };
 
-/** "Coming in 0.7" until data/VERSION reaches 0.7.0, "New in 0.7" after. */
-export function sevenLabel(version: string) {
-  const [major, minor] = version.split(".").map(Number);
-  return major > 0 || minor >= 7 ? "New in 0.7" : "Coming in 0.7";
-}
-
-/** Whether 0.7 (the Native look, the Plan tab, the cheatsheet) is in the current release. */
-export const hasSeven = (version: string) => sevenLabel(version) === "New in 0.7";
-
-/** How many default bindings the given release has (0.7 adds the cheatsheet). */
-export const shortcutCount = (version: string) =>
-  shortcuts.filter((s) => !s.since || hasSeven(version)).length;
+/** How many default bindings Island has. */
+export const shortcutCount = shortcuts.length;
 
 export const mcpHttpConfig = `{
   "mcpServers": {

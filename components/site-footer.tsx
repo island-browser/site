@@ -38,7 +38,7 @@ export function SiteFooter({ version }: { version: string }) {
               <span>Island</span>
             </Link>
             <p className="max-w-[34ch] text-sm text-fg-2">
-              Made in the open. Builds are unsigned prereleases; macOS on Apple silicon is the verified target.
+              Made in the open. Builds are unsigned; macOS on Apple silicon is the verified target.
             </p>
           </div>
           {COLUMNS.map((col) => (

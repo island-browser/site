@@ -52,9 +52,9 @@ export default function HomePage() {
       <Band id="features" labelledBy="features-title">
         <Features version={version} />
       </Band>
-      <Research version={version} />
+      <Research />
       <Agents />
-      <Looks version={version} />
+      <Looks />
       <KeyboardSection version={version} />
       <Availability version={version} />
       <ComingNext />

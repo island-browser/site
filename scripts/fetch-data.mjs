@@ -8,7 +8,7 @@
 //
 // Each file is resolved in order and the first good source wins:
 //   1. GitHub (raw.githubusercontent.com / api.github.com; ISLAND_READ_TOKEN or GITHUB_TOKEN
-//      is sent when set — the browser repo is private for now, so unauthenticated calls 404),
+//      is sent when set, which raises the API rate limit),
 //   2. a sibling checkout at ../island (local development),
 //   3. the snapshot already committed under data/ (left untouched).
 // The user guide (docs/user-guide/SUMMARY.md and every page it links) is resolved the same way,
@@ -27,7 +27,7 @@ const localCheckout = path.resolve(root, process.env.ISLAND_LOCAL_CHECKOUT || ".
 const GUIDE_DIR = "docs/user-guide";
 const GUIDE_OUT = "data/user-guide";
 const offline = process.env.ISLAND_DATA_OFFLINE === "1";
-// ISLAND_READ_TOKEN: a fine-grained token with read access to the (currently private) browser repo.
+// Optional: the browser repo is public, and a token only raises the API rate limit.
 const token = process.env.ISLAND_READ_TOKEN || process.env.GITHUB_TOKEN || "";
 const TIMEOUT_MS = 10_000;
 

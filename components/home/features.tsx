@@ -1,12 +1,16 @@
 import {
+  Archive,
   ArrowDownToLine,
+  Bookmark,
   BookOpen,
   Columns2,
   FileText,
+  Folders,
   History,
   Import,
   Keyboard,
   LayoutGrid,
+  ListChecks,
   MessageSquareText,
   Moon,
   Palette,
@@ -14,10 +18,13 @@ import {
   Pin,
   RefreshCw,
   RotateCcw,
+  Route,
   Search,
   Shield,
+  ShieldCheck,
   Sparkles,
   SquareDashedMousePointer,
+  Table,
   TextSearch,
   Waypoints,
   Wrench,
@@ -27,7 +34,7 @@ import type { ReactNode } from "react";
 
 import { Keys } from "@/components/keys";
 import { SectionHeader } from "@/components/section";
-import { comboFor, hasSeven, sevenLabel, toolCount } from "@/lib/content";
+import { comboFor, toolCount } from "@/lib/content";
 
 type Row = {
   Icon: typeof Pin;
@@ -36,8 +43,6 @@ type Row = {
   /** A shortcut id from keymap.cc, shown as key caps. */
   keys?: string;
   value?: string;
-  /** Not in the current release yet: shows the 0.7 pill. */
-  seven?: boolean;
 };
 
 type Group = { id: string; title: string; href: string; rows: Row[] };
@@ -48,7 +53,8 @@ const GROUPS: Group[] = [
     title: "Browse",
     href: "/docs/technical/#tabs",
     rows: [
-      { Icon: Pin, title: "Spaces and pinned tabs", text: "Named spaces, each with its own tabs; pinned tabs stay first.", keys: "toggle_pin" },
+      { Icon: Pin, title: "Spaces and pinned tabs", text: "Named spaces, each with its own tabs and sign-ins; pinned tabs stay first.", keys: "toggle_pin" },
+      { Icon: Folders, title: "Groups and projects", text: "Named tab groups that fold in the sidebar. A project adds notes, reports and questions.", value: "All tabs" },
       { Icon: PanelLeft, title: "Icon rail", text: "The sidebar collapses to one icon per tab and comes back as you left it.", keys: "toggle_sidebar" },
       { Icon: Columns2, title: "Split view", text: "Two tabs of a space side by side, with a keyboard-adjustable divider.", keys: "toggle_split" },
       { Icon: LayoutGrid, title: "All tabs", text: "Every space as searchable cards, with blocked-request counts.", keys: "tab_overview" },
@@ -62,11 +68,12 @@ const GROUPS: Group[] = [
     title: "Read",
     href: "/docs/technical/#reader",
     rows: [
-      { Icon: Search, title: "Start page", text: "One field to search, ask the agent or start research. Speed dial in 0.7.", value: "New tab" },
+      { Icon: Search, title: "Start page", text: "One field to search, open an address, ask the agent or start research.", value: "New tab" },
       { Icon: TextSearch, title: "Address bar search", text: "Type words, not an address, and get results from Google, DuckDuckGo or Yandex." },
       { Icon: BookOpen, title: "Reader view", text: "The article alone, with text size, width and Auto, Light, Sepia or Dark.", keys: "reader_mode" },
       { Icon: Search, title: "Find in page", text: "A match count and match case, with next and previous.", keys: "find_in_page" },
       { Icon: Shield, title: "Ad and tracker blocking", text: "EasyList and EasyPrivacy in Brave's adblock engine, with a per-site allowlist.", value: "On" },
+      { Icon: Bookmark, title: "Bookmarks and favorites", text: "A local library with folders, and favorites for every space or just one." },
       { Icon: History, title: "History search", text: "Up to 50,000 visits, kept on this device and searched from the command palette.", keys: "command_palette" },
     ],
   },
@@ -78,7 +85,10 @@ const GROUPS: Group[] = [
       { Icon: Sparkles, title: "Agent in the sidebar", text: "Claude Code, Codex, OpenCode, Gemini CLI, Qwen Code, Goose or any ACP agent.", keys: "toggle_agent" },
       { Icon: Wrench, title: "Browser tools over MCP", text: "Island's tools for any agent, on 127.0.0.1 behind a per-launch token.", value: `${toolCount} tools` },
       { Icon: FileText, title: "Research and reports", text: "Several sources compared, then a Markdown report that cites every claim.", value: "Report tab" },
-      { Icon: Waypoints, title: "Plan tab", text: "The agent's research plan as a graph or a list. Nothing runs until you approve it.", seven: true },
+      { Icon: Waypoints, title: "Plan tab", text: "The agent's research plan as a graph or a list. Nothing runs until you approve it." },
+      { Icon: ShieldCheck, title: "Confirmations", text: "The agent asks before it submits a form, buys, posts or deletes, unless you trust the site." },
+      { Icon: Table, title: "Collect from tabs", text: "Several tabs read into one table, exported as CSV, JSON or Markdown.", value: "Up to 30 tabs" },
+      { Icon: ListChecks, title: "Project questions", text: "Several questions at once, each with its own agent and only the sources you check." },
       { Icon: MessageSquareText, title: "Markdown replies", text: "Headings, code, lists and tables, with links limited to http, https and mailto." },
     ],
   },
@@ -87,9 +97,11 @@ const GROUPS: Group[] = [
     title: "Yours",
     href: "/docs/technical/#looks",
     rows: [
-      { Icon: Palette, title: "Looks", text: "Native, Arc or Graphite in Settings → Appearance, or tune your own.", seven: true },
-      { Icon: Keyboard, title: "Shortcuts", text: "Every action can be rebound in Settings; ⌘/ shows a cheatsheet in 0.7.", keys: "settings" },
+      { Icon: Palette, title: "Looks", text: "Native, Arc or Graphite in Settings → Appearance, or tune your own." },
+      { Icon: Keyboard, title: "Shortcuts", text: "Every action can be rebound in Settings; ⌘/ shows a cheatsheet.", keys: "settings" },
       { Icon: Import, title: "Import", text: "Bookmarks from Chrome, Edge, Brave, Safari and Firefox; Arc spaces and pins." },
+      { Icon: Route, title: "Site routing", text: "Assign a site to a space, and its new tabs open there." },
+      { Icon: Archive, title: "Backup", text: "One file with your spaces, bookmarks, reports, settings and history. Sign-ins stay out." },
       { Icon: ArrowDownToLine, title: "Downloads", text: "Saved straight to Downloads; an existing file is never overwritten." },
       { Icon: RefreshCw, title: "Updates", text: "Checked at most once a day and verified against the release checksums." },
     ],
@@ -97,27 +109,13 @@ const GROUPS: Group[] = [
 ];
 
 export function Features({ version }: { version: string }) {
-  const seven = sevenLabel(version);
   return (
     <>
       <SectionHeader
         id="features-title"
         label="The browser, today"
         title={`Everything in Island ${version}.`}
-        lede={
-          hasSeven(version) ? (
-            <>
-              Every row is in the current release; rows marked{" "}
-              <span className="tag tag-new align-[1px]">{seven}</span> arrived with 0.7.
-            </>
-          ) : (
-            <>
-              Each row is in the current release unless it carries the{" "}
-              <span className="tag tag-new align-[1px]">{seven}</span> pill: those are merged and
-              land with the next version.
-            </>
-          )
-        }
+        lede="Every row is in the current release. The agent rows need macOS or Linux: the agent does not run on Windows yet."
       />
       <div className="gutter grid grid-cols-1 gap-6 pb-16 sm:pb-20 lg:grid-cols-2">
         {GROUPS.map((g) => (
@@ -139,7 +137,6 @@ export function Features({ version }: { version: string }) {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold">
                       {r.title}
-                      {r.seven && <span className="tag tag-new">{seven}</span>}
                     </span>
                     <span className="text-[13px] leading-snug text-fg-2">{r.text}</span>
                   </span>

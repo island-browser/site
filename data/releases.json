@@ -1,5 +1,301 @@
 [
   {
+    "tag_name": "v0.11.1",
+    "name": "Island 0.11.1 (unsigned)",
+    "prerelease": false,
+    "published_at": "2026-12-12T23:53:42Z",
+    "html_url": "https://github.com/island-browser/island/releases/tag/v0.11.1",
+    "assets": [
+      {
+        "name": "island_browser-0.11.1-linux64.deb",
+        "size": 247984268,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-linux64.deb"
+      },
+      {
+        "name": "island_browser-0.11.1-linux64.tar.gz",
+        "size": 353438971,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-linux64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.11.1-linuxarm64.deb",
+        "size": 295554436,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-linuxarm64.deb"
+      },
+      {
+        "name": "island_browser-0.11.1-linuxarm64.tar.gz",
+        "size": 455774342,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-linuxarm64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.11.1-macosarm64.dmg",
+        "size": 141944510,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-macosarm64.dmg"
+      },
+      {
+        "name": "island_browser-0.11.1-macosarm64.zip",
+        "size": 140571961,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-macosarm64.zip"
+      },
+      {
+        "name": "island_browser-0.11.1-macosx64.dmg",
+        "size": 152206171,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-macosx64.dmg"
+      },
+      {
+        "name": "island_browser-0.11.1-macosx64.zip",
+        "size": 150853041,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-macosx64.zip"
+      },
+      {
+        "name": "island_browser-0.11.1-windows64-setup.exe",
+        "size": 139431348,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-windows64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.11.1-windows64.zip",
+        "size": 196584782,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-windows64.zip"
+      },
+      {
+        "name": "island_browser-0.11.1-windowsarm64-setup.exe",
+        "size": 128116578,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-windowsarm64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.11.1-windowsarm64.zip",
+        "size": 193640304,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/island_browser-0.11.1-windowsarm64.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 1246,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.11.1/SHA256SUMS.txt"
+      }
+    ]
+  },
+  {
+    "tag_name": "nightly",
+    "name": "Island 0.11.1 (nightly, unsigned)",
+    "prerelease": true,
+    "published_at": "2026-12-12T23:53:53Z",
+    "html_url": "https://github.com/island-browser/island/releases/tag/nightly",
+    "assets": [
+      {
+        "name": "island_browser-0.11.1-linux64.deb",
+        "size": 247984268,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-linux64.deb"
+      },
+      {
+        "name": "island_browser-0.11.1-linux64.tar.gz",
+        "size": 353438971,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-linux64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.11.1-linuxarm64.deb",
+        "size": 295554436,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-linuxarm64.deb"
+      },
+      {
+        "name": "island_browser-0.11.1-linuxarm64.tar.gz",
+        "size": 455774342,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-linuxarm64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.11.1-macosarm64.dmg",
+        "size": 141944510,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-macosarm64.dmg"
+      },
+      {
+        "name": "island_browser-0.11.1-macosarm64.zip",
+        "size": 140571961,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-macosarm64.zip"
+      },
+      {
+        "name": "island_browser-0.11.1-macosx64.dmg",
+        "size": 152206171,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-macosx64.dmg"
+      },
+      {
+        "name": "island_browser-0.11.1-macosx64.zip",
+        "size": 150853041,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-macosx64.zip"
+      },
+      {
+        "name": "island_browser-0.11.1-windows64-setup.exe",
+        "size": 139431348,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-windows64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.11.1-windows64.zip",
+        "size": 196584782,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-windows64.zip"
+      },
+      {
+        "name": "island_browser-0.11.1-windowsarm64-setup.exe",
+        "size": 128116578,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-windowsarm64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.11.1-windowsarm64.zip",
+        "size": 193640304,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.11.1-windowsarm64.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 1246,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/SHA256SUMS.txt"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.9.0",
+    "name": "Island 0.9.0 (unsigned)",
+    "prerelease": false,
+    "published_at": "2026-12-04T21:48:47Z",
+    "html_url": "https://github.com/island-browser/island/releases/tag/v0.9.0",
+    "assets": [
+      {
+        "name": "island_browser-0.9.0-linux64.deb",
+        "size": 247865952,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-linux64.deb"
+      },
+      {
+        "name": "island_browser-0.9.0-linux64.tar.gz",
+        "size": 353208064,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-linux64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.9.0-linuxarm64.deb",
+        "size": 295419356,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-linuxarm64.deb"
+      },
+      {
+        "name": "island_browser-0.9.0-linuxarm64.tar.gz",
+        "size": 455572957,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-linuxarm64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.9.0-macosarm64.dmg",
+        "size": 141840207,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-macosarm64.dmg"
+      },
+      {
+        "name": "island_browser-0.9.0-macosarm64.zip",
+        "size": 140423044,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-macosarm64.zip"
+      },
+      {
+        "name": "island_browser-0.9.0-macosx64.dmg",
+        "size": 152060213,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-macosx64.dmg"
+      },
+      {
+        "name": "island_browser-0.9.0-macosx64.zip",
+        "size": 150694808,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-macosx64.zip"
+      },
+      {
+        "name": "island_browser-0.9.0-windows64-setup.exe",
+        "size": 138194083,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-windows64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.9.0-windows64.zip",
+        "size": 193360814,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-windows64.zip"
+      },
+      {
+        "name": "island_browser-0.9.0-windowsarm64-setup.exe",
+        "size": 125618904,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-windowsarm64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.9.0-windowsarm64.zip",
+        "size": 187717305,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/island_browser-0.9.0-windowsarm64.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 1234,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.9.0/SHA256SUMS.txt"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.8.1",
+    "name": "Island 0.8.1 (unsigned)",
+    "prerelease": false,
+    "published_at": "2026-10-24T08:40:48Z",
+    "html_url": "https://github.com/island-browser/island/releases/tag/v0.8.1",
+    "assets": [
+      {
+        "name": "island_browser-0.8.1-linux64.deb",
+        "size": 247714308,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-linux64.deb"
+      },
+      {
+        "name": "island_browser-0.8.1-linux64.tar.gz",
+        "size": 353037585,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-linux64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.8.1-linuxarm64.deb",
+        "size": 295332500,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-linuxarm64.deb"
+      },
+      {
+        "name": "island_browser-0.8.1-linuxarm64.tar.gz",
+        "size": 455411528,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-linuxarm64.tar.gz"
+      },
+      {
+        "name": "island_browser-0.8.1-macosarm64.dmg",
+        "size": 141620265,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-macosarm64.dmg"
+      },
+      {
+        "name": "island_browser-0.8.1-macosarm64.zip",
+        "size": 140254693,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-macosarm64.zip"
+      },
+      {
+        "name": "island_browser-0.8.1-macosx64.dmg",
+        "size": 151913533,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-macosx64.dmg"
+      },
+      {
+        "name": "island_browser-0.8.1-macosx64.zip",
+        "size": 150512965,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-macosx64.zip"
+      },
+      {
+        "name": "island_browser-0.8.1-windows64-setup.exe",
+        "size": 137460401,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-windows64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.8.1-windows64.zip",
+        "size": 192154654,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-windows64.zip"
+      },
+      {
+        "name": "island_browser-0.8.1-windowsarm64-setup.exe",
+        "size": 124348585,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-windowsarm64-setup.exe"
+      },
+      {
+        "name": "island_browser-0.8.1-windowsarm64.zip",
+        "size": 185593675,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/island_browser-0.8.1-windowsarm64.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 1234,
+        "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.8.1/SHA256SUMS.txt"
+      }
+    ]
+  },
+  {
     "tag_name": "v0.7.3",
     "name": "Island 0.7.3 (unsigned)",
     "prerelease": true,
@@ -70,80 +366,6 @@
         "name": "SHA256SUMS.txt",
         "size": 1234,
         "browser_download_url": "https://github.com/island-browser/island/releases/download/v0.7.3/SHA256SUMS.txt"
-      }
-    ]
-  },
-  {
-    "tag_name": "nightly",
-    "name": "Island 0.7.3 (nightly, unsigned)",
-    "prerelease": true,
-    "published_at": "2026-10-23T05:26:42Z",
-    "html_url": "https://github.com/island-browser/island/releases/tag/nightly",
-    "assets": [
-      {
-        "name": "island_browser-0.7.3-linux64.deb",
-        "size": 247577252,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-linux64.deb"
-      },
-      {
-        "name": "island_browser-0.7.3-linux64.tar.gz",
-        "size": 352748056,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-linux64.tar.gz"
-      },
-      {
-        "name": "island_browser-0.7.3-linuxarm64.deb",
-        "size": 295179428,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-linuxarm64.deb"
-      },
-      {
-        "name": "island_browser-0.7.3-linuxarm64.tar.gz",
-        "size": 455166783,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-linuxarm64.tar.gz"
-      },
-      {
-        "name": "island_browser-0.7.3-macosarm64.dmg",
-        "size": 141346681,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-macosarm64.dmg"
-      },
-      {
-        "name": "island_browser-0.7.3-macosarm64.zip",
-        "size": 139964400,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-macosarm64.zip"
-      },
-      {
-        "name": "island_browser-0.7.3-macosx64.dmg",
-        "size": 151567424,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-macosx64.dmg"
-      },
-      {
-        "name": "island_browser-0.7.3-macosx64.zip",
-        "size": 150214018,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-macosx64.zip"
-      },
-      {
-        "name": "island_browser-0.7.3-windows64-setup.exe",
-        "size": 136975142,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-windows64-setup.exe"
-      },
-      {
-        "name": "island_browser-0.7.3-windows64.zip",
-        "size": 191372524,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-windows64.zip"
-      },
-      {
-        "name": "island_browser-0.7.3-windowsarm64-setup.exe",
-        "size": 123699478,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-windowsarm64-setup.exe"
-      },
-      {
-        "name": "island_browser-0.7.3-windowsarm64.zip",
-        "size": 184426452,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/island_browser-0.7.3-windowsarm64.zip"
-      },
-      {
-        "name": "SHA256SUMS.txt",
-        "size": 1234,
-        "browser_download_url": "https://github.com/island-browser/island/releases/download/nightly/SHA256SUMS.txt"
       }
     ]
   },

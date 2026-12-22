@@ -1,15 +1,28 @@
 # The start page
 
-A new tab opens on the start page. It has one search field with three modes, and a row of your most visited sites.
+A new tab opens on the start page. It has one field with three modes. Press ⌘L (Ctrl+L) to show the full address bar.
+
+## Customize a new tab
+
+In the Native look the top left button shows or hides the sidebar on a fresh
+tab. The star button on the right opens the agent panel.
+
+Open the sliders in the upper right to turn each list on or off. They all
+start hidden. **Favorites** shows global favorites and the current space's
+favorites. **Recent projects** shows up to three projects in this space.
+Select a project to see its tabs, reports and tasks, then choose **All tabs**
+to return to the full overview. **Active tasks** shows running, waiting and
+queued work. Select a task to focus its controls in the agent panel.
+Empty lists stay hidden.
 
 ## Pick a mode
 
-Click a mode in the segmented control, or press Tab (Shift+Tab goes back) while the field has focus.
+Click the magnifier or mode name and choose a mode. With the keyboard, press Shift+Tab from the field, then Enter. Use the arrow keys to select a mode.
 
 | Mode | The field says | What Enter does |
 | --- | --- | --- |
-| **Search** | "Search with Google" (or your engine) | Searches the web, or opens the text if it is an address |
-| **Ask Agent** | "Ask about this tab or anything" | Sends your question to the [agent](../agent/agent-panel.md) |
+| **Search** | "Search or enter an address" | Searches the web, or opens the text if it is an address |
+| **Ask Agent** | "Ask the agent anything" | Sends your question to the [agent](../agent/agent-panel.md) |
 | **Research** | "Research a question — you'll see the plan first" | Starts [Research](../agent/research-and-plan.md) |
 
 ## Search the web
@@ -18,7 +31,11 @@ Click a mode in the segmented control, or press Tab (Shift+Tab goes back) while 
 2. Type what you want, or paste an address.
 3. Press Enter.
 
-To change the engine (Google or DuckDuckGo), go to **Settings > General > Search**. The address field uses the same engine.
+To change the engine (Google, DuckDuckGo or Yandex), go to **Settings > General > Search**. The address field uses the same engine. Enter always searches with the engine set in Settings, even on a results page from another engine.
+
+While the page is the results page of a search engine, the address field shows your search query instead of the long results address. Click the field to edit the query and press Enter to search again. If the query would look like a web address, or contains a character other than a letter, number or space outside ASCII (such as a zero-width space, fullwidth punctuation, a symbol or quotation marks), the field shows the full results address instead. Copy URL still copies the full results address. Once you open a result, the field shows that page's address again.
+
+An empty address field shows "Search or enter address" as a grey hint. The hint is not text: you cannot copy it.
 
 ## Ask the agent
 
@@ -37,4 +54,4 @@ Nothing runs until you approve. When it finishes, the report opens in a Report t
 
 ## Open a most visited site
 
-Below the field, up to six tiles show the sites you visit most, one per site, built from your on-device history. Click a tile to open it in the current tab. Clearing your history clears the tiles.
+Click the sliders and enable **Most visited**. Below the field, up to six links show the sites you visit most, one per site, built from your on-device history. Click a link to open it in the current tab. Clearing your history clears the links.

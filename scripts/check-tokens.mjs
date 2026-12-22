@@ -5,8 +5,8 @@
 // spacing and motion of the Graphite contract (`design-tokens`), which Native does not redefine.
 //
 // DESIGN.md is read from a sibling checkout (../island/DESIGN.md, or ISLAND_LOCAL_CHECKOUT)
-// when present, otherwise fetched from the browser repo's `designBranch` (site.config.ts). The browser repo is
-// private for now, so the fetch needs ISLAND_READ_TOKEN (or GITHUB_TOKEN) with read access.
+// when present, otherwise fetched from the browser repo's `designBranch` (site.config.ts),
+// with ISLAND_READ_TOKEN (or GITHUB_TOKEN) when set.
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -39,8 +39,7 @@ async function loadDesign() {
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) {
     throw new Error(
-      `could not read DESIGN.md: no local checkout at ${localDesign} and ${url} returned HTTP ${res.status}` +
-        (token ? "" : " (no ISLAND_READ_TOKEN/GITHUB_TOKEN set; the browser repo is private)"),
+      `could not read DESIGN.md: no local checkout at ${localDesign} and ${url} returned HTTP ${res.status}`,
     );
   }
   return { text: await res.text(), source: url };

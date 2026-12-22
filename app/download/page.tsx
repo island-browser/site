@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/download/",
   socialTitle: "Download Island",
   description:
-    "Download the latest Island build for macOS, Windows, or Linux. Builds are unsigned prereleases; checksums are published with every release.",
+    "Download the latest Island build for macOS, Windows, or Linux. Builds are unsigned; checksums are published with every release.",
 });
 
 function formatDate(iso: string | null) {
@@ -84,8 +84,8 @@ export default function DownloadPage() {
             <a href={release.html_url} className="font-mono text-[0.9em] text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
               {release.tag_name}
             </a>
-            {release.published_at && <>, published {formatDate(release.published_at)}</>}. It is an
-            unsigned prerelease: read the notes below before opening it.
+            {release.published_at && <>, published {formatDate(release.published_at)}</>}. It is
+            unsigned: read the notes below before opening it.
           </p>
         ) : (
           <p className="lede mt-5 max-w-[64ch]">
@@ -140,7 +140,7 @@ export default function DownloadPage() {
             <div className="flex items-center gap-2">
               <ShieldAlert className="size-4 text-warning-text" aria-hidden />
               <h2 id="unsigned-title" className="h3">
-                Unsigned prerelease
+                Unsigned builds
               </h2>
             </div>
             <p className="mt-4 text-[15px] leading-relaxed text-fg-2">
@@ -182,8 +182,9 @@ export default function DownloadPage() {
               </div>
             </dl>
             <p className="mt-6 text-[13px] text-fg-2">
-              Only macOS on Apple silicon has been built and run on real hardware so far. The other
-              five targets are packaged by CI but still need platform verification.
+              Only macOS on Apple silicon has been run by hand so far. The other five targets are
+              built, tested and packaged by CI but still need platform verification. On Windows the
+              agent, Research and the MCP tools do not work yet.
             </p>
           </div>
           <div className="gutter border-t border-line py-14 lg:border-t-0">

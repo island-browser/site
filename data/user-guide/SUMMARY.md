@@ -6,10 +6,12 @@
 
 * [Install Island](getting-started/install.md)
 * [First launch](getting-started/first-launch.md)
+* [Moving from Arc](getting-started/moving-from-arc.md)
 
 ## Basics
 
 * [Tabs and spaces](basics/tabs-and-spaces.md)
+* [Bookmarks and favorites](basics/bookmarks-and-favorites.md)
 * [The sidebar](basics/sidebar.md)
 * [Split view](basics/split-view.md)
 
@@ -21,6 +23,7 @@
 ## Agent
 
 * [The agent panel](agent/agent-panel.md)
+* [Collect from tabs](agent/collect-from-tabs.md)
 * [Research and the Plan tab](agent/research-and-plan.md)
 * [The MCP endpoint](agent/mcp-endpoint.md)
 

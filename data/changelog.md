@@ -13,6 +13,276 @@ version bump to `main` tags the commit `vX.Y.Z` automatically. Versions before
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-12
+
+### Fixed
+
+- Switching between report versions keeps each draft until you save the selected version or discard all edits.
+
+## [0.11.0] - 2026-12-12
+
+### Added
+
+- Save a local report from an approved project tab when its text changes, daily or on
+  Mondays. Pause, resume, run manually and review activity in Automations.
+- Native shows the report title in the toolbar until you focus the address field.
+- Create named tab groups and projects in All tabs. Collapse them in the sidebar, edit project
+  notes and choose which links or notes to share in a question to the configured agent.
+  Groups, notes and membership are saved locally with the space's session.
+- Start fresh Native profiles with the sidebar hidden on new tabs. Show it
+  or open the agent directly from the page. Existing sidebar choices are preserved.
+- Format project replies with Markdown and keep permission decisions on one
+  line in the sidebar and project view.
+- Run project questions in parallel with separate ACP agents. Review each
+  permission request, stop a task, continue from a partial answer or save the
+  result as an editable report. The shared sidebar conversation remains available.
+- Choose which project memories to share with the agent. Review a proposed entry,
+  remove it or opt in to saving new questions for that project.
+- Show favorites, recent projects and active tasks on new tabs. Open a project
+  or jump to a task in the agent panel. These lists start hidden.
+- Link existing reports to projects and manage project questions in All tabs.
+  Edit Markdown reports and restore any of the five previous versions.
+
+### Changed
+
+- The start page now accepts web addresses as well as searches. The magnifier switches between
+  Search, Ask Agent and Research. Most visited links are optional.
+- The New tab button follows the last tab. Native uses a neutral selection and hides the
+  duplicate toolbar on a fresh start page until you edit the address.
+
+## [0.10.0] - 2026-12-04
+
+### Added
+
+- Session changes are saved in the background. Island keeps the original session file when it
+  has to replace a damaged session.
+- Settings can back up one Island profile file and show what will change before staging a
+  restore. Applying a restore retains the previous profile and starts with fresh site data.
+- Assign a site to a space from the page menu or command palette. Manage assignments in
+  Settings > Tabs.
+- Arc import preserves spaces, pinned tabs, folders and favorites. Re-import matches Arc space
+  IDs and skips existing pinned URLs. Choose a sidebar file in Settings when auto-detection
+  cannot find it. Import has been checked with synthetic Arc sidebar files.
+
+### Changed
+
+- Website data persists per space. Settings > Privacy can sign out one space from all sites.
+- Deleting a space requires confirmation. Closing its last tab opens the start page in that space.
+- Launching Island again with the same profile brings its existing window forward.
+
+### Fixed
+
+- The Linux tab list uses the sidebar color in dark mode.
+- The profile restore preview shows settings that would actually change.
+- Island waits for space storage to open before showing the page. Rapid tab switches on Linux
+  no longer try to focus a detached view.
+
+### Security
+
+- Remote debugging is off by default. The developer flag enables it for a single launch.
+- Site data on disk uses private profile directories with Chromium's mock keychain on macOS and
+  basic password store on Linux. Those stores do not provide the protection of a login keychain.
+
+## [0.9.0] - 2026-12-04
+
+### Added
+
+- Bookmarks is a complete local library page: manage folders and bookmarks, move entries,
+  toggle global or current-space favorites, import detected browser data, and open saved URLs
+  through Island's normal address validation. Failed saves roll back and offer inline Retry.
+- Agent bookmark and favorite tools can list saved entries and, after an explicit confirmation,
+  add or remove one bookmark or favorite. Trusted sites still require approval. Allow for this
+  task covers the same operation and entry, folder and scope during that task.
+- The command palette searches the full bookmark library with folder and favorite-scope
+  metadata, and offers a "Bookmarks" group: Open Bookmarks, Add bookmark, add/remove global or
+  current-space favorite, move the current page's favorite (left/right in the global list, up/down
+  in a space list, only where it can move), `New folder`, and "Open Bookmarks to import…".
+  A successful move says where the favorite landed ("Moved … to position N of M") in the sidebar
+  status row. Retry on a failed bookmark change repeats that change on the page it was run for.
+  The bookmark commands act on the page on screen, including a displayed favorite, and a refusal
+  (for example a non-web page) shows in the bookmark status.
+- Sidebar favorites: a global favorites strip shows up to six favorites and a "+N" overflow, and the "+"
+  that adds the current page sits at the end of the "Global favorites" header row. The strip's
+  plates and gaps shrink to fit the sidebar (down to 24 and 2 DIP). The current space's favorites
+  appear under "<Space> · Favorites" (Graphite: "Favorites"), and the tabs follow under a "Tabs"
+  header (Arc and Graphite show it only when favorites come first). Pinned tabs sit under the tabs
+  header. A failed save shows a warning status row above the footer, with Retry when the change can
+  run again; a success notice is neutral. The collapsed rail shows the same icons in order.
+- A favorite opens in its own tab without touching the selected tab. While it is shown, the
+  address field, navigation, find, zoom and the agent's current page act on it, and Cmd+W closes
+  it. While a favorite is shown, the space's selected tab keeps a neutral plate instead of the
+  accent until the favorite closes. In split view a favorite fills only the focused pane, and
+  selecting the other pane then activating the favorite moves it. A hidden favorite follows the tab
+  sleep policy and wakes at its last URL, while a shown one never sleeps. A favorite whose last URL
+  is no longer a valid web address opens at its favorite URL instead. A favorite whose own URL is
+  not valid does nothing and shows a status with no Retry, and a pending Retry is kept. Peek can
+  open a favorite's URL without touching its tab. Deleting a bookmark removes its tabs everywhere.
+
+### Changed
+
+- Starting Island a second time while it runs now shows the running Island window and opens any web addresses you passed in new tabs; it no longer opens a stock Chromium window.
+- The DevTools Protocol port (9222) is closed by default. Developers open it with `--island-dev-remote-debugging[=PORT]`; Island then prints a warning and shows "Remote debugging" in Settings > About.
+- The sidebar's "+ New tab" row is back: directly under the "<Space> · Tabs" header in every look,
+  and the collapsed rail's "+" after the tab icons. Both open a tab like ⌘T. Its keyboard focus
+  ring is neutral and not clipped.
+- Clicking the active space in the space switcher (or its rail icon) opens a menu: Rename space,
+  Change icon, the five colour presets, New space and Delete space. A click on another space still
+  switches to it. Colour can now be changed from the sidebar.
+- Arc hover: the sidebar row highlight is a subtle neutral plate instead of a heavy blue-white block.
+- macOS fullscreen: the traffic-light inset is removed while the window is fullscreen and restored
+  on exit, so the sidebar no longer leaves an empty band on the left and top.
+- Sidebar favorites repaint their text and generic icons on a theme switch, and keyboard focus on
+  sidebar controls (the global strip, favorite and tab rows, rail icons, footer and status buttons)
+  is a rounded neutral ring that is not clipped. Only the address field keeps the accent focus ring.
+- Settings now opens as one ordinary tab per window, with a Settings title and gear icon in the
+  sidebar. Opening a Settings command again focuses that tab and the requested section; it can be
+  reordered or closed with the normal tab controls, is not bookmarkable, and is not restored after
+  restart. Only the exact embedded Settings document may send Settings messages. Compact and
+  Comfortable now use visibly different row, gap and sidebar-padding tokens in every look, empty
+  lists are vertically centered, and shortcut changes update the macOS menu bar immediately.
+- Links from pages open the way you asked for them. Cmd/Ctrl+click a link to open it in the Peek
+  card; the middle button also opens Peek, because the browser reports it the same way. A plain
+  click on a link that opens in a new tab (target=_blank, or a page's window.open after a click)
+  and Shift+click open an ordinary tab in front, next to the current tab, and "Open as tab" places
+  its tab there too. Before this, plain new-tab links opened Peek. Script-initiated popups and
+  tabs without a click stay rejected.
+- The Peek card is sized from the window: 80% of the content area's width and 85% of its height,
+  centered, with minimums of 360 by 280 DIP, and it follows the window when the window resizes.
+- The Peek buttons are restyled as neutral toolbar-style controls: "Open as tab" with an icon and
+  label, and an icon-only close with the accessible name "Close Peek". Both use the native hover
+  and pressed states and a neutral focus ring, with no accent color.
+- The bookmarks library moves to schema 2 in `bookmarks.json`. Existing bookmarks, folders and
+  imports carry over with stable IDs; the old file is kept as `bookmarks.json.v1.bak`. A damaged
+  file is backed up as `bookmarks.json.invalid.bak` before it is next saved. A file that cannot be
+  read is left untouched and the bookmarks are read-only for that run. An old file that repeats a
+  URL keeps the first copy in folder order; later copies are dropped from the library (their bytes
+  stay in `bookmarks.json.v1.bak`). A bookmark change that cannot be saved is not applied.
+- The address field shows an empty address as a "Search or enter address" placeholder in every
+  look, so the start page reads as a field. The placeholder is never the field's text.
+- The start page's Ask Agent mode says "Ask the agent anything" instead of "Ask about this tab or
+  anything"; the agent panel keeps the tab wording because a page is its context.
+- After a search on Google, Yandex or DuckDuckGo the address field shows the query instead of the
+  results URL. Focusing the field keeps the query, and Enter searches again. The real URL is still
+  what Copy URL and the tab hold.
+- Results pages of Yandex's regional sites (yandex.ru, ya.ru) show their query too.
+- A search query that would read as an address (for example `q=https://bank.example/login`), that
+  holds a control character, that is not valid UTF-8, or that has a non-ASCII character other than
+  a letter, mark, number or space separator is not shown in the address field; the field keeps the
+  real URL. The rule is: only letters, numbers and spaces outside ASCII; anything else shows the full
+  address.
+  A link to a results page cannot make the field show another address. Such characters include
+  look-alike punctuation and symbols (`∶`, `ː`, `／`), format and invisible characters, emoji, and
+  fullwidth forms. Queries in Cyrillic, CJK, accented Latin or Devanagari still show. Accepted cost:
+  quotes and dashes (such as `«island»` or an em dash) also show the URL, and so does a Persian
+  query with a zero-width non-joiner.
+
+### Fixed
+
+- Settings rearranges its navigation and controls in narrow windows. The start page keeps each
+  mode label on one line in narrow split panes.
+- Opening Settings from Bookmarks replaces the displayed page in a single view swap, avoiding a
+  crash when the intermediate browser view is still starting.
+- Windows x64 and ARM64 builds link the Windows SDK synchronization library required by the Rust content blocker.
+- Settings tabs now refuse agent navigation, page actions, text reads and screenshots before any
+  page message can run. Requested sections survive a Settings reload or wake, Settings fields keep
+  a visible neutral focus ring, and stale content-slot Settings messages are ignored.
+- The Welcome card now imports the union of Chrome's Default, numbered and Local State-listed profiles. Browser import feedback says when a profile could not be read after a partial import. Firefox gives a modern `[Install*] Default` precedence over a `[Profile*] Default=1` profile (or uses the newest database), copies its WAL changes into the temporary `places.sqlite` import, and skips smart, script and tag bookmarks. Browsers with no bookmarks are no longer misleadingly called “Not readable,” and real read failures say why. The selected Appearance plate and its separate neutral focus ring now move together.
+- The Bookmarks page now keeps bookmark actions in one keyboard-accessible `...` menu, names
+  current-space favorites, omits favorites for removed spaces, clears transient open/import
+  feedback at the next interaction or page visit, and keeps it separate from a failed-save Retry.
+- Agent messages retain the neutral page and selection-quote chips that were sent with that turn;
+  long selection chips stay on one ellipsized line.
+
+## [0.8.1] - 2026-10-24
+
+### Fixed
+
+- The Windows build passes its tests again (an export test kept a file open while deleting it).
+
+## [0.8.0] - 2026-10-24
+
+### Added
+
+- Collect from tabs: the command palette's "Collect from tabs…" opens a Collect sheet in the agent
+  panel. Pick the tabs (pinned tabs start unchecked) and say what to collect; the agent reads each
+  tab and answers with one table, stored as a collection report (a Report tab, shown as TABLE in
+  the palette). The Export menu on a report saves its first table as CSV or JSON (UTF-8 with a
+  byte order mark and CRLF line ends), or the report as Markdown; CSV and JSON are disabled when
+  the report has no table. Reports carry a kind; reports saved by earlier versions load as research.
+- Ask the agent from context: the page context chip above the composer now has a ✕ to clear it,
+  and a selection shows as a quote chip. The page context menu adds "Ask agent about selection"
+  and "Explain" for a selection, and "Summarize linked page" for a link (the link opens in a peek
+  card). The command palette has "Summarize page" and "Ask about page…". Each sends one ask task
+  through the agent task queue. The prompt labels the page title, URL and selection as web content
+  (data, not instructions) and carries the selection clipped to 4096 bytes; a link is read in the
+  agent's own background tab. Selection items appear only on web pages, and the items appear only
+  when an agent is configured. The chip is cleared by a tab change, a new chat or closing the panel.
+- Agent work runs from a visible task queue: prompts sent while a task runs (chat, Ask agent,
+  Research) are queued instead of refused, shown in a Tasks strip at the top of the agent panel
+  (move up/down, remove, Stop, Clear finished) and as "Queued · #n" under the message. A task that
+  waits for a confirmation card or a research plan approval holds the queue; Stop withdraws its
+  card and starts the next task. The Agent button reads `Agent · 3/7` (plan progress) or
+  `Agent · 2 queued`, and the command palette has "Agent tasks". Closing the panel keeps the task
+  running; each task start clears "Allow for this task" grants.
+- The agent asks before consequential page actions: a confirmation card in the agent panel
+  (Allow once, Allow for this task, Trust this site, Cancel; Esc cancels) that waits 120 s, marks
+  the tab and the Agent button with an amber dot (it never opens the panel or takes focus), survives
+  closing the panel, and is withdrawn when its tab closes or moves, its space is left, or Stop is
+  pressed. Settings > Agent & tools lists the trusted sites with Remove buttons.
+- Tabs the agent opens (`browser_open_tab`, and the pages of a research plan) are remembered as
+  agent-opened and keep that mark across a restart. The sites you trust for the agent are saved
+  in prefs (`agent_trusted_sites`, normalized to bare lowercase hosts).
+
+### Changed
+
+- Native look (command palette): a 20% scrim behind the ⌘K palette, sentence-case group headers
+  (Tabs, Spaces, Commands, Go to, Bookmarks, History, Reports), distinct row icons, rounded neutral
+  selection and keycap plates, right-aligned shortcuts read from the current keymap, and a neutral
+  query focus ring.
+- Native look (welcome): a radius-12 card, sentence-case Appearance and Import headers, the space
+  switcher's segmented control, a neutral focus ring, and a 20% scrim that fully hides the page.
+- Native look (segments): the selected segment plate has a 1 px `border_strong` hairline in light.
+- Native look (Plan and report): sentence-case kickers and legend on the Plan tab (join chips read
+  "Joins A + B"), and sentence-case kicker and table headers on report pages.
+- The sidebar's "New Tab" row is gone in every look. ⌘T (Ctrl+T), the Browser menu on macOS and
+  the command palette open tabs; ChromeViewId 1042 is retired, not reused.
+- The Agent button in Arc and Graphite is a neutral plate: rounded like the tab rows, the height of
+  the footer buttons, centered with them, `segment_selected` while the panel is open, with normal
+  text (no accent fill or label).
+- The agent panel has a new look: a status pill, your messages as bubbles, compact tool rows and a
+  composer card with the tab chip and a round send button.
+
+### Fixed
+
+- Native chrome keeps Back and Forward clear of the macOS traffic lights in the collapsed rail,
+  makes the focused address field one flush plate, and renders the selected rail globe in white.
+- Arc and Graphite now keep idle address fields scrolled to the start of their URL; their address
+  focus ring also closes cleanly at the top-right corner.
+- The Native welcome appearance switcher uses 24 DIP plates without a square inner outline, and
+  the waiting Agent footer shows one readable amber status dot.
+- Settings: primary buttons, the selected provider radio, "on" switches, the range slider and the
+  selected colour swatch use the text colour (or a neutral plate) in every look, not the blue
+  selection accent. A design test keeps the accent out of those states.
+- Agent panel: the confirmation card sits on the composer's inset with its full 1 px amber hairline
+  and is no longer clipped; its four answers form two even rows (Cancel is never alone), and its
+  kicker is sentence case in Native.
+- Agent panel: tool rows drop the `mcp__<server>__` prefix (the full name is the tooltip), and the
+  Tasks strip states each status in words: "Running · 3/7", "Queued · #1", "Needs you".
+- Agent panel: the page chip's ✕ sits inside the chip's plate instead of floating beside it.
+- Research reports: a first heading that repeats the report title is not shown twice; Copy and
+  Export keep the full Markdown.
+- Agent confirmation cards during a research bind to the research page the action targets, not to
+  the tab the person is viewing. Switching tabs or spaces keeps such a card; a reshuffled index or
+  a navigation to another origin withdraws it.
+- The live-label rule no longer treats "５0:42" and "５9:42" as the same label: a time run touching
+  a non-ASCII digit is compared exactly.
+- `page_type` returns an error instead of "Typed." when the target does not take focus.
+- The address field in Arc and Graphite shows one focus ring (the pill's outline) instead of an
+  inner blue ring inside it, like Native.
+- The agent can press buttons with a live countdown (a timer such as "0:42") or a trailing count
+  in parentheses after you confirm. Other numbers, prices and currency labels must still match: if
+  one changes while the card is open, the action is dropped.
+
 ## [0.7.3] - 2026-10-23
 
 ### Fixed
@@ -476,7 +746,13 @@ version bump to `main` tags the commit `vX.Y.Z` automatically. Versions before
   Reload, popup rejection, and a clean shutdown through the CEF close lifecycle.
 - Pinned dependency vendoring (`scripts/setup_deps.sh`), packaging, and the product site.
 
-[Unreleased]: https://github.com/island-browser/island/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/island-browser/island/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/island-browser/island/releases/tag/v0.11.1
+[0.11.0]: https://github.com/island-browser/island/releases/tag/v0.11.0
+[0.10.0]: https://github.com/island-browser/island/releases/tag/v0.10.0
+[0.9.0]: https://github.com/island-browser/island/releases/tag/v0.9.0
+[0.8.1]: https://github.com/island-browser/island/releases/tag/v0.8.1
+[0.8.0]: https://github.com/island-browser/island/releases/tag/v0.8.0
 [0.7.3]: https://github.com/island-browser/island/releases/tag/v0.7.3
 [0.7.2]: https://github.com/island-browser/island/releases/tag/v0.7.2
 [0.7.1]: https://github.com/island-browser/island/releases/tag/v0.7.1

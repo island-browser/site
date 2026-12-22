@@ -65,14 +65,16 @@ const SENDS = [
   {
     what: "The agent",
     where: "The program you run",
-    when: "Questions, Research and the page text it reads through Island's tools go to the ACP agent you configured. The npx presets (Claude Code, Codex) fetch their package from the npm registry when they start. What the agent sends to its own provider is governed by its terms, not Island's.",
+    when: "Questions, Research and the page text it reads through Island's tools go to the ACP agent you configured. A project question sends the links, notes and memory entries you check. The npx presets (Claude Code, Codex) fetch their package from the npm registry when they start. What the agent sends to its own provider is governed by its terms, not Island's.",
   },
 ];
 
 const KEEPS = [
   "Browsing history: the address and title of http and https pages, up to 50,000 visits. Settings can stop recording or clear it.",
-  "Research reports in reports.json, listed in Settings → Reports.",
-  "Your session (spaces and tabs), your settings and shortcuts in prefs.json, and the cached blocklists.",
+  "Research reports in reports.json, listed in Settings → Agent & tools.",
+  "Website data such as cookies, separately for each space. Settings can sign one space out of every site. On macOS and Linux it is not encrypted with your login keychain.",
+  "Your bookmarks and favorites in bookmarks.json.",
+  "Your session (spaces, tabs, groups, and project notes, memory and automations), your settings and shortcuts in prefs.json, and the cached blocklists.",
   "The agent tools endpoint's port and token in agent-endpoint.json, readable only by your user. The endpoint listens on 127.0.0.1 only, and the token changes on every launch.",
 ];
 
@@ -142,7 +144,7 @@ export default function PrivacyPage() {
 
         <h3 className="label mt-10 mb-2 px-1">Product status</h3>
         <p className="max-w-[66ch] px-1 text-[14.5px] leading-relaxed text-fg-2">
-          Island is an unsigned prerelease. This page describes the repository as it stands; if a
+          Island builds are unsigned. This page describes the repository as it stands; if a
           later version sends anything else, this list changes with it.
         </p>
       </section>
