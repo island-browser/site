@@ -3,7 +3,8 @@
 // and the list of GitHub releases. Runs as `prebuild`.
 //
 // Files are read at the tag of the newest published vX.Y.Z release, so the site never shows a
-// version whose packages are not out yet (main may already carry the next VERSION). Without a
+// version whose packages are not out yet (main may already carry the next VERSION). When the
+// release list cannot be fetched, the tag comes from the committed data/releases.json. Without any
 // release they are read from `branch` in site.config.ts.
 //
 // Each file is resolved in order and the first good source wins:
@@ -85,7 +86,17 @@ if (!offline) {
     console.log(`[fetch-data] releases: github unavailable (${err.message})`);
   }
 }
-const ref = (releases && newestReleaseTag(releases)) || siteConfig.branch;
+// Without a fresh list (rate limit, outage) stay on the release the snapshot already names: main may
+// carry a VERSION that is not published yet.
+function snapshotReleases() {
+  try {
+    const list = JSON.parse(readFileSync(path.join(root, "data/releases.json"), "utf8"));
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+const ref = newestReleaseTag(releases ?? snapshotReleases()) || siteConfig.branch;
 
 const jobs = [
   {

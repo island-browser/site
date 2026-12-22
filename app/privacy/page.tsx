@@ -27,9 +27,11 @@ const SITE = [
     title: "Hosting and delivery",
     body: (
       <p>
-        When this site is served through GitHub Pages, GitHub and its delivery providers may process
-        ordinary web requests such as IP address, browser, and request-log information to operate and
-        secure the service. Island does not control that processing.
+        This site is served by Vercel, and its earlier address by GitHub Pages. The host and its
+        delivery providers may process ordinary web requests such as IP address, browser, and
+        request-log information to operate and secure the service. Island does not control that
+        processing. Vercel hosting is governed by the{" "}
+        <a href={links.vercelPrivacy}>Vercel Privacy Notice</a>.
       </p>
     ),
   },

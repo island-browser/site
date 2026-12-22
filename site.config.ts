@@ -18,7 +18,7 @@ export const siteConfig = {
    */
   designBranch: "main",
   /** Canonical public URL (overridable with NEXT_PUBLIC_SITE_URL). */
-  defaultSiteUrl: "https://island-browser.github.io/site",
+  defaultSiteUrl: "https://island.impelix.space",
 } as const;
 
 export const repoSlug = `${siteConfig.owner}/${siteConfig.repo}`;

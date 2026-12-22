@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// GitHub Pages serves this project site from /site (repository island-browser/site); locally it is served from the root.
+// Vercel and local runs serve the site from the root; the GitHub Pages copy sets /site.
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
