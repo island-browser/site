@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getVersion } from "@/lib/data";
 import { description, siteUrl, tagline } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-script";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${siteUrl}/`),
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter version={version} />
         </div>
         <RevealObserver />
+        <SpeedInsights />
       </body>
     </html>
   );
