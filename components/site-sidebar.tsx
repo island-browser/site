@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 
 import { GuideNav } from "@/components/docs/guide-sidebar";
 import { GitHubMark, IslandMark } from "@/components/logo";
@@ -38,6 +38,15 @@ const ON_HOME = [
 ];
 
 type Props = { version: string; guide: GuideSection[] };
+
+/** The router does not scroll again when the hash is already in the URL, so do it here. */
+function rescroll(e: MouseEvent<HTMLAnchorElement>) {
+  const { pathname, hash } = e.currentTarget;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (pathname !== location.pathname || hash !== location.hash) return;
+  e.preventDefault();
+  document.getElementById(hash.slice(1))?.scrollIntoView();
+}
 
 /** Primary links, then either the home page's anchors or the user guide's contents. */
 function PanelLinks({ path, guide }: { path: string; guide: GuideSection[] }) {
@@ -71,7 +80,7 @@ function PanelLinks({ path, guide }: { path: string; guide: GuideSection[] }) {
           <ul className="space-y-0.5">
             {ON_HOME.map(({ href, label, Icon }) => (
               <li key={href}>
-                <Link href={href} className="nav-row">
+                <Link href={href} className="nav-row" onClick={rescroll}>
                   <Icon aria-hidden />
                   {label}
                 </Link>
@@ -94,7 +103,7 @@ function PanelFooter() {
   return (
     <div className="flex flex-col gap-2">
       <ThemeSwitcher />
-      <Link href="/download/" className="btn btn-primary panel-download">
+      <Link href="/download/" className="btn btn-primary">
         <Download className="size-4" aria-hidden />
         Download
       </Link>
@@ -118,6 +127,7 @@ export function SiteSidebar({ version, guide }: Props) {
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const toggle = useRef<HTMLButtonElement>(null);
+  const scroller = useRef<HTMLElement>(null);
   const menuId = useId();
 
   // Close the menu after navigating.
@@ -126,6 +136,18 @@ export function SiteSidebar({ version, guide }: Props) {
     setOpen(false);
   }
 
+  // Bring the current row into view inside the panel's own scroll box, never the window.
+  useEffect(() => {
+    const box = scroller.current;
+    const row = box?.querySelector('[aria-current="page"]');
+    if (!box || !row) return;
+    const view = box.getBoundingClientRect();
+    const { top, bottom } = row.getBoundingClientRect();
+    if (top < view.top || bottom > view.bottom) {
+      box.scrollTop += (top + bottom - view.top - view.bottom) / 2;
+    }
+  }, [pathname]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -133,13 +155,39 @@ export function SiteSidebar({ version, guide }: Props) {
       setOpen(false);
       toggle.current?.focus();
     };
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => wide.matches && setOpen(false);
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      root.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
+
+  // Any followed link closes the menu: same-page anchors do not change the path.
+  function onMenuClick(e: MouseEvent) {
+    const link = (e.target as Element).closest("a");
+    if (!link) return;
+    setOpen(false);
+    // After an in-page link, focus goes to its section rather than to <body>.
+    if (link.pathname !== location.pathname || !link.hash) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
 
   return (
     <>
-      <header className="topbar lg:hidden">
+      <header
+        className="topbar lg:hidden"
+        // The page behind the menu is locked, so the menu closes once focus moves there.
+        onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+      >
         <Brand />
         <Link href="/download/" className="btn btn-primary ml-auto !h-11">
           <Download className="size-4" aria-hidden />
@@ -160,8 +208,7 @@ export function SiteSidebar({ version, guide }: Props) {
           id={menuId}
           hidden={!open}
           className="topbar-menu"
-          // Same-page anchors do not change the path, so any followed link closes the menu.
-          onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}
+          onClick={onMenuClick}
         >
           <nav aria-label="Primary">
             <PanelLinks path={path} guide={guide} />
@@ -170,7 +217,7 @@ export function SiteSidebar({ version, guide }: Props) {
             Version {version}: what&rsquo;s new
           </Link>
           <div className="mt-2">
-            <PanelFooter />
+            <ThemeSwitcher />
           </div>
         </div>
       </header>
@@ -186,7 +233,7 @@ export function SiteSidebar({ version, guide }: Props) {
             {version}
           </Link>
         </div>
-        <nav aria-label="Primary" className="panel-scroll">
+        <nav ref={scroller} aria-label="Primary" className="panel-scroll">
           <PanelLinks path={path} guide={guide} />
         </nav>
         <PanelFooter />

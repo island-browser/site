@@ -48,7 +48,7 @@ export default function DocsLandingPage() {
                     <Link href={item.href} className="flex-1 text-fg hover:underline">
                       {item.title}
                     </Link>
-                    {item.planned && <span className="text-[11px] text-fg-3">Planned</span>}
+                    {item.planned && <span className="text-[11px] text-fg-2">Planned</span>}
                   </li>
                 ))}
               </ul>

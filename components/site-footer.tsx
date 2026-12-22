@@ -14,7 +14,7 @@ export function SiteFooter() {
     <footer className="gutter flex flex-wrap items-center gap-x-7 border-t border-line py-4 text-sm">
       <p className="mr-auto py-2 text-fg-2">Island is open source under the MIT license.</p>
       <nav aria-label="Footer">
-        <ul className="flex flex-wrap gap-x-7">
+        <ul className="flex flex-wrap gap-x-4 sm:gap-x-7">
           {ITEMS.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className="inline-flex min-h-11 items-center hover:underline">

@@ -260,7 +260,8 @@ export function PrivacySection() {
         ))}
       </ul>
       <p className="mt-3 text-[13px] text-fg-2">
-        Shown for macOS; on Windows and Linux use <Key k="Ctrl" /> for <Key k="Cmd" />.{" "}
+        Shown for macOS; on Windows and Linux use <Key k="Ctrl" /> for <Key k="Cmd" /> and{" "}
+        <Key k="Alt" /> for <Key k="Opt" />.{" "}
         <Link href="/docs/technical/#shortcuts" className="link">
           All shortcuts
         </Link>
@@ -298,7 +299,8 @@ export function Availability({ version }: { version: string }) {
                 {r.name}
               </th>
               <td className="pr-4 sm:w-32 sm:py-4">{r.details.join(", ")}</td>
-              <td className={`max-sm:w-full sm:py-4 ${r.verified ? "text-success" : "text-fg-2"}`}>
+              <td className={`max-sm:w-full sm:py-4 ${r.verified ? "text-fg" : "text-fg-2"}`}>
+                {r.verified && <span className="dot text-success mr-2 align-middle" aria-hidden />}
                 {r.verified ? "Built and run on real hardware" : "Packaged, not verified"}
                 {r.name === "Windows" && ". The agent does not work here yet"}
               </td>

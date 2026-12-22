@@ -306,8 +306,7 @@
     min-height: 44px;
   }
 
-  .topbar-menu .segmented > button,
-  .topbar-menu .panel-download {
+  .topbar-menu .segmented > button {
     height: 44px;
   }
 
@@ -565,7 +564,7 @@
     padding-inline: 8px;
     border-radius: 999px;
     background: var(--fill);
-    color: var(--text-2);
+    color: var(--text);
     font-size: 12px;
     font-weight: 500;
     line-height: 1;
@@ -644,14 +643,10 @@
     height: 26px;
     padding-inline: 12px;
     border-radius: 6px;
-    color: var(--text-2);
+    color: var(--text);
     font-size: 13px;
     white-space: nowrap;
     transition: color var(--motion-fast) var(--ease-out);
-  }
-
-  .segmented :is(a, button, span):hover {
-    color: var(--text);
   }
 
   .segmented [aria-current="page"],
@@ -945,7 +940,7 @@
   .guide-body h2,
   .guide-body h3,
   .guide-body h4 {
-    scroll-margin-top: 88px;
+    scroll-margin-top: 16px;
     color: var(--text);
   }
 

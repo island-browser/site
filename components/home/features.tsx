@@ -191,7 +191,7 @@ export function ComingNext() {
         {NEXT.map((n, i) => (
           <li key={n.title} className="rounded-[10px] border border-dashed border-line-strong p-4" data-reveal>
             <p className="flex items-baseline gap-2">
-              <span className="text-[12px] font-semibold text-fg-3">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-[12px] font-semibold text-fg-2">{String(i + 1).padStart(2, "0")}</span>
               <b className="text-[15px] font-semibold">{n.title}</b>
             </p>
             <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{n.text}</p>

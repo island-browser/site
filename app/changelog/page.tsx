@@ -72,7 +72,7 @@ export default function ChangelogPage() {
             <li
               key={entry.version}
               id={anchor}
-              className="grid grid-cols-1 scroll-mt-20 border-b border-line last:border-b-0 lg:grid-cols-[260px_minmax(0,1fr)]"
+              className="grid grid-cols-1 border-b border-line last:border-b-0 lg:grid-cols-[260px_minmax(0,1fr)]"
             >
               <div className="gutter pt-10 lg:border-r lg:border-line lg:!pr-8 lg:pb-12">
                 <div className="lg:sticky lg:top-6">
