@@ -10,7 +10,7 @@ function PagerLink({ item, dir }: { item: GuideItem; dir: "prev" | "next" }) {
     <Link
       href={item.href}
       rel={dir}
-      className={`card flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-hover ${next ? "items-end text-right sm:col-start-2" : ""}`}
+      className={`card flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-hover ${next ? "col-start-2 items-end text-right" : ""}`}
     >
       <span className="flex items-center gap-1.5 text-xs text-fg-2">
         {!next && <ArrowLeft className="size-3.5" aria-hidden />}
@@ -40,7 +40,7 @@ export function GuideView({
 }) {
   return (
     <div className="frame">
-      <div className="gutter py-10 sm:py-14">
+      <div className="gutter py-10 max-sm:pt-7 sm:py-14">
         <article className="guide mx-auto max-w-[760px]">
           <header className="mb-8">
             <p className="label mb-3 flex items-center gap-2">
@@ -57,7 +57,7 @@ export function GuideView({
               Edit this page on GitHub
             </a>
             {(prev || next) && (
-              <nav aria-label="Pages" className="mt-6 grid gap-3 sm:grid-cols-2">
+              <nav aria-label="Pages" className="mt-6 grid grid-cols-2 gap-3">
                 {prev && <PagerLink item={prev} dir="prev" />}
                 {next && <PagerLink item={next} dir="next" />}
               </nav>

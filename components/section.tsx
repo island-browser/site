@@ -40,7 +40,7 @@ export function SectionHeader({
 }) {
   const Heading = `h${level}` as const;
   return (
-    <div className="gutter flex flex-col gap-6 pt-16 pb-8 sm:pt-20 lg:flex-row lg:items-end lg:justify-between" data-reveal>
+    <div className={`gutter flex flex-col gap-6 pt-16 pb-8 max-sm:pb-6 sm:pt-20 lg:flex-row lg:items-end lg:justify-between ${level === 1 ? "max-sm:pt-7" : "max-sm:pt-11"}`} data-reveal>
       <div className="max-w-[680px]">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <p className="label">{label}</p>

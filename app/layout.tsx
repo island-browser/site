@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
+import { MobileHeader, MobileNav } from "@/components/mobile-nav";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteSidebar } from "@/components/site-sidebar";
@@ -34,7 +35,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
+    // Phones show the window grey above the page card; wider screens keep the lighter surface.
+    { media: "(max-width: 639px) and (prefers-color-scheme: light)", color: "#EBEBEF" },
+    { media: "(max-width: 639px) and (prefers-color-scheme: dark)", color: "#2A2A2D" },
     { media: "(prefers-color-scheme: light)", color: "#F6F6F8" },
     { media: "(prefers-color-scheme: dark)", color: "#252527" },
   ],
@@ -42,6 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const version = getVersion();
+  const guide = getGuideSections();
   return (
     <html lang="en" className={GeistMono.variable} suppressHydrationWarning>
       <head>
@@ -52,13 +58,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a className="skip-link" href="#main">
             Skip to content
           </a>
-          <SiteSidebar version={version} guide={getGuideSections()} />
+          <SiteSidebar version={version} guide={guide} />
+          <MobileHeader version={version} />
           <div className="page-card">
             <main id="main" className="flex-1" tabIndex={-1}>
               {children}
             </main>
             <SiteFooter />
           </div>
+          <MobileNav guide={guide} />
         </div>
         <RevealObserver />
       </body>

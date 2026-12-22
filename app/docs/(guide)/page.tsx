@@ -44,8 +44,8 @@ export default function DocsLandingPage() {
               <p className="label border-b border-line px-4 py-2.5">{section.title}</p>
               <ul className="plain">
                 {section.items.map((item) => (
-                  <li key={item.file} className="card-row !min-h-0 py-2 text-sm">
-                    <Link href={item.href} className="flex-1 text-fg hover:underline">
+                  <li key={item.file} className="card-row !min-h-0 py-2 text-sm max-sm:!min-h-12 max-sm:!py-0 max-sm:text-[15px]">
+                    <Link href={item.href} className="flex-1 text-fg hover:underline max-sm:flex max-sm:min-h-12 max-sm:items-center">
                       {item.title}
                     </Link>
                     {item.planned && <span className="text-[11px] text-fg-2">Planned</span>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownToLine, Check } from "lucide-react";
+import { ArrowDownToLine, Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -75,7 +75,9 @@ export function PlatformGrid({ cards, hasRelease }: { cards: PlatformCard[]; has
     detected !== null && c.os === detected.os && (detected.arch === null || c.arch === detected.arch);
 
   return (
-    <ul className="gutter grid grid-cols-1 gap-4 pb-10 sm:grid-cols-2 lg:grid-cols-3">
+    <>
+    <PlatformList cards={cards} hasRelease={hasRelease} isMine={isMine} />
+    <ul className="gutter grid grid-cols-1 gap-4 pb-10 max-sm:hidden sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c) => {
         const mine = isMine(c);
         return (
@@ -141,5 +143,81 @@ export function PlatformGrid({ cards, hasRelease }: { cards: PlatformCard[]; has
         );
       })}
     </ul>
+    </>
+  );
+}
+
+/** Phones: one grouped list. A row downloads; file names and portable builds sit behind it. */
+function PlatformList({
+  cards,
+  hasRelease,
+  isMine,
+}: {
+  cards: PlatformCard[];
+  hasRelease: boolean;
+  isMine: (c: PlatformCard) => boolean;
+}) {
+  return (
+    <div className="gutter pb-8 sm:hidden">
+      <ul className="card">
+        {cards.map((c) => {
+          const summary = (
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-semibold">
+                {c.name} <span className="font-normal text-fg-2">· {c.detail}</span>
+              </span>
+              <span className="block text-[13px] text-fg-2">
+                {c.url ? (
+                  <>
+                    {c.kind ?? "Download"}
+                    {c.size ? ` · ${formatSize(c.size)}` : ""}
+                  </>
+                ) : hasRelease ? (
+                  "Not in this release"
+                ) : (
+                  "Not published yet"
+                )}
+              </span>
+              <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-fg-2">
+                <span className={`dot ${c.verified ? "text-success" : "text-fg-3"}`} aria-hidden="true" />
+                {c.verified ? "Verified" : "Unverified"}
+                {isMine(c) && <span className="tag tag-new ml-1">Your system</span>}
+              </span>
+            </span>
+          );
+          return (
+            <li key={c.target} className="border-t border-line first:border-t-0">
+              {c.url ? (
+                <a href={c.url} className="flex items-center gap-3 px-4 pt-3">
+                  {summary}
+                  <ArrowDownToLine className="size-5 flex-none text-accent" aria-hidden />
+                </a>
+              ) : (
+                <div className="flex px-4 pt-3">{summary}</div>
+              )}
+              <details className="group px-4">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[13px] text-fg-2 [&::-webkit-details-marker]:hidden">
+                  File details
+                  <ChevronDown className="size-3.5 group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="pb-3 text-[13px] text-fg-2">
+                  <p className="font-mono text-[12px] break-all">{c.file}</p>
+                  {c.portable && (
+                    <a href={c.portable.url} className="link inline-flex min-h-11 items-center">
+                      Portable {c.portable.file.endsWith(".tar.gz") ? ".tar.gz" : ".zip"} · {formatSize(c.portable.size)}
+                    </a>
+                  )}
+                  {!c.url && (
+                    <Link href="/docs/technical/#quick-start" className="link inline-flex min-h-11 items-center">
+                      Build from source
+                    </Link>
+                  )}
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

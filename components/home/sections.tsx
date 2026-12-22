@@ -13,10 +13,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Key, Keys } from "@/components/keys";
+import { ShareButton } from "@/components/share-button";
+import { SnapRow } from "@/components/snap-row";
 import { acpProviders, comboFor, shortcuts } from "@/lib/content";
 import { PLATFORMS } from "@/lib/platforms";
 
 import h from "./home.module.css";
+import { PhonePlan } from "./phone-plan";
 import { ResearchPlan } from "./research-plan";
 
 function DownloadButton({ version }: { version: string }) {
@@ -30,24 +33,33 @@ function DownloadButton({ version }: { version: string }) {
 
 export function Hero({ version }: { version: string }) {
   return (
-    <section aria-labelledby="hero-title" className="gutter flex flex-col items-center pt-14 pb-12 text-center sm:pt-20">
-      <div className={`flex flex-col items-center ${h.heroCopy}`}>
+    <section aria-labelledby="hero-title" className="gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
+      <div className={`flex flex-col items-center max-sm:items-stretch ${h.heroCopy}`}>
         <h1 id="hero-title" className={h.title}>
           A browser for research.
         </h1>
-        <p className="mt-5 max-w-[58ch] text-[17px] text-fg-2 text-pretty sm:text-[20px]">
+        <p className="mt-5 max-w-[58ch] text-[18px] text-fg-2 text-pretty max-sm:mt-4 sm:text-[20px]">
           Ask a question. Your agent opens the sources, compares them and writes a report you can
           check.
         </p>
-        <div className="mt-7">
+        <div className="mt-7 max-sm:hidden">
           <DownloadButton version={version} />
         </div>
-        <p className="mt-3 text-xs text-fg-2">
+        {/* A phone cannot run Island: hand the link to a computer instead. */}
+        <div className="mt-6 sm:hidden">
+          <ShareButton path="/download/" className="btn btn-primary !h-[52px] w-full !rounded-[14px] !text-base">
+            Send to my computer
+          </ShareButton>
+          <Link href="/download/" className="link mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm">
+            See downloads <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <p className="mt-3 text-xs text-fg-2 max-sm:mt-0">
           Unsigned builds for macOS, Windows and Linux. The agent does not run on Windows yet.
         </p>
       </div>
       {/* A picture of the start page, not an input. */}
-      <div aria-hidden="true" className="mt-10 flex w-full max-w-[680px] flex-col items-center gap-4">
+      <div aria-hidden="true" className="mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 max-sm:hidden">
         <div className="segmented">
           <span>Search</span>
           <span>Ask Agent</span>
@@ -64,17 +76,21 @@ export function Hero({ version }: { version: string }) {
   );
 }
 
+const PLAN_LABEL =
+  "Sample plan in an Island window, paused until you approve it. The question, which laptop fits my budget and work, leads to a shortlist of current laptops and three branches: professional reviews with battery and keyboard tests, retailer prices with stock and return policies, and owner forums. The branches join to weigh reviews, prices and owners, and the result is a recommendation.";
+
 export function Research() {
   return (
-    <section id="research" aria-labelledby="research-title" className="pb-14">
+    <section id="research" aria-labelledby="research-title" className="pb-14 max-sm:pb-11">
       <h2 id="research-title" className="sr-only">
         Research
       </h2>
       <div className="px-3 sm:px-6 lg:px-10" data-reveal>
+        <PhonePlan label={PLAN_LABEL} />
         <div
           role="img"
-          aria-label="Sample plan in an Island window, paused until you approve it. The question, which laptop fits my budget and work, leads to a shortlist of current laptops and three branches: professional reviews with battery and keyboard tests, retailer prices with stock and return policies, and owner forums. The branches join to weigh reviews, prices and owners, and the result is a recommendation."
-          className={h.window}
+          aria-label={PLAN_LABEL}
+          className={`${h.window} max-sm:hidden`}
         >
           <div className={h.toolbar}>
             <ChevronLeft className="size-4 flex-none text-fg-2" />
@@ -89,7 +105,7 @@ export function Research() {
           <ResearchPlan />
         </div>
       </div>
-      <div className="gutter mt-6 grid gap-7 md:grid-cols-2 md:gap-14" data-reveal>
+      <SnapRow label="How research works" className="snap-cards gutter mt-6 grid gap-7 max-sm:mt-4 max-sm:flex md:grid-cols-2 md:gap-14">
         <div>
           <h3 className="text-[19px] font-semibold">You approve the plan</h3>
           <p className={h.note}>
@@ -104,7 +120,7 @@ export function Research() {
             continue in the agent panel. Island keeps the five previous versions.
           </p>
         </div>
-      </div>
+      </SnapRow>
     </section>
   );
 }
@@ -117,16 +133,19 @@ function Split({
   children,
   extra,
   top = false,
+  picture = false,
 }: {
   id: string;
   title: ReactNode;
   text: ReactNode;
   extra?: ReactNode;
   top?: boolean;
+  /** The children are a drawing: phones show it above the words. */
+  picture?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="gutter border-t border-line py-16 sm:py-[72px]">
+    <section id={id} aria-labelledby={`${id}-title`} className="gutter border-t border-line py-16 max-sm:py-11 sm:py-[72px]">
       <div className={`flex flex-wrap gap-x-14 gap-y-8 ${top ? "items-start" : "items-center"}`} data-reveal>
         <div className="flex min-w-0 flex-[1_1_300px] flex-col items-start gap-4">
           <h2 id={`${id}-title`} className={h.heading}>
@@ -135,7 +154,7 @@ function Split({
           <p className="max-w-[58ch] text-[17px] text-fg-2 text-pretty">{text}</p>
           {extra}
         </div>
-        <div className="min-w-0 flex-[1_1_360px]">{children}</div>
+        <div className={`min-w-0 flex-[1_1_360px] ${picture ? "max-sm:order-first" : ""}`}>{children}</div>
       </div>
     </section>
   );
@@ -152,6 +171,7 @@ export function Agents() {
   return (
     <Split
       id="agents"
+      picture
       title="Your agent, next to the page."
       text={
         <>
@@ -207,6 +227,7 @@ export function Spaces() {
   return (
     <Split
       id="spaces"
+      picture
       title="A space for each part of life."
       text="Give work, travel and study a space each. Every space keeps its own tabs and website sign-ins."
     >
@@ -252,8 +273,11 @@ export function PrivacySection() {
       }
     >
       <ul>
-        {HOME_SHORTCUTS.map((id) => (
-          <li key={id} className="keys-lg flex items-center justify-between gap-4 border-b border-line-strong py-3.5">
+        {HOME_SHORTCUTS.map((id, i) => (
+          <li
+            key={id}
+            className={`keys-lg flex items-center justify-between gap-4 border-b border-line-strong py-3.5 ${i > 2 ? "max-sm:hidden" : ""}`}
+          >
             <span>{shortcuts.find((s) => s.id === id)!.action}</span>
             <Keys combo={comboFor(id)} />
           </li>
@@ -288,7 +312,18 @@ export function Availability({ version }: { version: string }) {
       top
       title="Early, and honest about it."
       text="Island is before 1.0 and its builds are not signed yet. Only macOS on Apple silicon has been run by hand so far."
-      extra={<DownloadButton version={version} />}
+      extra={
+        <>
+          <div className="max-sm:hidden">
+            <DownloadButton version={version} />
+          </div>
+          <div className="sm:hidden">
+            <ShareButton path="/download/" className="btn btn-primary !h-11">
+              Send to my computer
+            </ShareButton>
+          </div>
+        </>
+      }
     >
       <table className="w-full border-t border-line-strong text-left text-[15px]">
         <caption className="sr-only">Platforms and how far each one is verified</caption>

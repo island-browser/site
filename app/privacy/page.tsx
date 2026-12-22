@@ -84,7 +84,7 @@ export default function PrivacyPage() {
   const version = getVersion();
   return (
     <div className="frame">
-      <div className="gutter border-b border-line py-16 sm:py-20">
+      <div className="gutter border-b border-line py-16 max-sm:pt-7 max-sm:pb-8 sm:py-20">
         <p className="label mb-3">Privacy</p>
         <h1 className="h1">A quiet site, and a quiet browser.</h1>
         <p className="lede mt-5 max-w-[62ch]">
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
         </p>
       </div>
 
-      <section aria-labelledby="privacy-site" className="gutter border-b border-line py-14">
+      <section aria-labelledby="privacy-site" className="gutter border-b border-line py-14 max-sm:py-10">
         <h2 id="privacy-site" className="h2">
           This site
         </h2>
@@ -108,7 +108,7 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <section id="browser" aria-labelledby="privacy-browser" className="gutter py-14">
+      <section id="browser" aria-labelledby="privacy-browser" className="gutter py-14 max-sm:py-10">
         <h2 id="privacy-browser" className="h2">
           The browser
         </h2>

@@ -154,7 +154,15 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 72px;
+    scroll-padding-top: 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Keep focused and linked content clear of the bottom bar. */
+  @media (max-width: 1023px) {
+    html.js {
+      scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
   }
 
   @media (min-width: 1024px) {
@@ -206,9 +214,9 @@
   .skip-link {
     position: fixed;
     left: 16px;
-    top: 12px;
+    top: calc(12px + env(safe-area-inset-top));
     z-index: 100;
-    transform: translateY(-200%);
+    transform: translateY(calc(-200% - env(safe-area-inset-top)));
     padding: 8px 12px;
     border-radius: var(--radius-sm);
     background: var(--text);
@@ -277,39 +285,6 @@
     overflow-y: auto;
   }
 
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 56px;
-    padding-inline: 16px 8px;
-    background: var(--background);
-  }
-
-  .topbar-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    max-height: calc(100dvh - 56px);
-    padding: 8px 12px 16px;
-    overflow-y: auto;
-    border-bottom: 1px solid var(--border-strong);
-    background: var(--background);
-    box-shadow: var(--shadow-window);
-  }
-
-  .topbar-menu .nav-row {
-    min-height: 44px;
-  }
-
-  .topbar-menu .segmented > button {
-    height: 44px;
-  }
-
   /* A source-list row: neutral selection, never accent (DESIGN.md). */
   .nav-row {
     display: flex;
@@ -323,8 +298,10 @@
     transition: background-color var(--motion-fast) var(--ease-out);
   }
 
-  .nav-row:hover {
-    background: var(--hover);
+  @media (hover: hover) {
+    .nav-row:hover {
+      background: var(--hover);
+    }
   }
 
   .nav-row[aria-current] {
@@ -440,8 +417,10 @@
     text-decoration-thickness: 1px;
   }
 
-  .link:hover {
-    text-decoration-line: underline;
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-line: underline;
+    }
   }
 
   /* Buttons: primary follows the foreground, secondary a hairline-outlined surface. */
@@ -476,8 +455,10 @@
     color: var(--surface);
   }
 
-  .btn-primary:hover {
-    opacity: 0.85;
+  @media (hover: hover) {
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
   }
 
   .btn-secondary {
@@ -487,8 +468,10 @@
     box-shadow: var(--shadow-card);
   }
 
-  .btn-secondary:hover {
-    background: var(--surface-2);
+  @media (hover: hover) {
+    .btn-secondary:hover {
+      background: var(--surface-2);
+    }
   }
 
   .icon-btn {
@@ -504,9 +487,11 @@
       background-color var(--motion-fast) var(--ease-out);
   }
 
-  .icon-btn:hover {
-    color: var(--text);
-    background: var(--hover);
+  @media (hover: hover) {
+    .icon-btn:hover {
+      color: var(--text);
+      background: var(--hover);
+    }
   }
 
   .kbd {
@@ -1096,5 +1081,111 @@
 
   .prose ul.plain > li + li {
     margin-top: 0;
+  }
+}
+
+/* ------------------------------------------------------ below 1024px */
+
+@layer components {
+  @media (max-width: 1023px) {
+    /* Landscape phones: keep the page out from under the notch. */
+    .shell {
+      padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .js .page-card {
+      margin-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (hover: none) {
+    :where(a, button, summary):active {
+      opacity: 0.6;
+    }
+  }
+
+  /* Phones: the page is one full-width sheet with the bar floating over it. */
+  @media (max-width: 639px) {
+    .page-card {
+      border-radius: 18px 18px 0 0;
+      box-shadow: var(--shadow-window);
+    }
+
+    .js .page-card {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    .gutter {
+      padding-inline: 20px;
+    }
+
+    .cell-pad {
+      padding-inline: 20px;
+    }
+
+    .h1 {
+      font-size: 34px;
+    }
+
+    .card,
+    .table-wrap,
+    .codeblock {
+      border-radius: 14px;
+    }
+
+    .card-row {
+      min-height: 48px;
+    }
+
+    .js .foot-dup {
+      display: none;
+    }
+
+    .guide .guide-body {
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .guide .callout :is(p, li) {
+      font-size: 15px;
+    }
+
+    /* The two notes under the sample plan swipe sideways, the next one peeking in. */
+    .snap-cards {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 20px;
+      scrollbar-width: none;
+    }
+
+    .snap-cards:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .snap-cards > * {
+      flex: 0 0 calc(100% - 24px);
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      scroll-snap-align: start;
+    }
+
+    /* Older releases fold away until asked for; without JavaScript they stay open. */
+    .js .release-fold:not([data-open]) .release-body {
+      display: none;
+    }
+
+    .js .release-fold:not([data-open]) {
+      padding-bottom: 20px;
+    }
+  }
+
+  .js .foot-nojs {
+    display: none;
   }
 }

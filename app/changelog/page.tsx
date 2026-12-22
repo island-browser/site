@@ -1,6 +1,7 @@
 import { ArrowUpRight, Link2 } from "lucide-react";
 import type { Metadata } from "next";
 
+import { ReleaseFold } from "@/components/release-fold";
 import { getChangelog, getVersion } from "@/lib/data";
 import { links } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -40,7 +41,7 @@ export default function ChangelogPage() {
 
   return (
     <div className="frame">
-      <div className="gutter border-b border-line py-16 sm:py-20">
+      <div className="gutter border-b border-line py-16 max-sm:pt-7 max-sm:pb-8 sm:py-20">
         <p className="label mb-3">Changelog</p>
         <h1 className="h1">What changed, release by release.</h1>
         <p className="lede mt-5 max-w-[64ch]">
@@ -66,7 +67,7 @@ export default function ChangelogPage() {
       </div>
 
       <ol aria-label="Releases">
-        {entries.map((entry) => {
+        {entries.map((entry, index) => {
           const anchor = /^\d/.test(entry.version) ? `v${entry.version}` : entry.version.toLowerCase();
           return (
             <li
@@ -74,7 +75,7 @@ export default function ChangelogPage() {
               id={anchor}
               className="grid grid-cols-1 border-b border-line last:border-b-0 lg:grid-cols-[260px_minmax(0,1fr)]"
             >
-              <div className="gutter pt-10 lg:border-r lg:border-line lg:!pr-8 lg:pb-12">
+              <div className="gutter pt-10 max-sm:pt-6 lg:border-r lg:border-line lg:!pr-8 lg:pb-12">
                 <div className="lg:sticky lg:top-6">
                   <h2 className="group flex items-center gap-2 text-2xl font-bold tracking-[-0.015em]">
                     <a href={`#${anchor}`} className="rounded-sm">
@@ -100,7 +101,7 @@ export default function ChangelogPage() {
                   )}
                 </div>
               </div>
-              <div className="gutter pt-6 pb-12 lg:pt-10">
+              <ReleaseFold anchor={anchor} folds={index >= 3} className="gutter pt-6 pb-12 max-sm:pt-4 max-sm:pb-8 lg:pt-10">
                 <div className="max-w-[720px] space-y-8">
                   {entry.groups.map((group) => (
                     <section key={group.title} aria-label={`${group.title} in ${entry.version}`}>
@@ -116,7 +117,7 @@ export default function ChangelogPage() {
                     </section>
                   ))}
                 </div>
-              </div>
+              </ReleaseFold>
             </li>
           );
         })}
