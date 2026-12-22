@@ -27,6 +27,7 @@ export const links = {
   keepAChangelog: "https://keepachangelog.com/en/1.1.0/",
   githubPrivacy:
     "https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement",
+  vercelPrivacy: "https://vercel.com/legal/privacy-notice",
 };
 
 export const tagline = "A calm native browser with a built-in AI agent";

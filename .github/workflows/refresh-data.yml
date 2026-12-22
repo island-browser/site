@@ -1,0 +1,51 @@
+name: Refresh release data
+
+# Vercel builds the site on every push to main. This workflow gives it something to build when the
+# browser repo publishes: it runs scripts/fetch-data.mjs and commits data/ when anything changed.
+# Pushes made with the workflow token do not start other workflows, so deploy.yml is unaffected.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  # The browser repo can ask for a refresh right after a release, see README.md.
+  repository_dispatch:
+    types:
+      - island-release
+      - island-updated
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Fetch the newest release data
+        run: node scripts/fetch-data.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # A push that lost a race with another commit fails here; the next hourly run repeats it.
+      - name: Commit data/ when it changed
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo "data/ is up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh data for Island $(cat data/VERSION)"
+          git push origin HEAD:main

@@ -3,7 +3,8 @@
 The product website for [Island](https://github.com/island-browser/island), a calm native desktop
 browser built on CEF with a built-in AI agent. It is a static Next.js site (App Router,
 `output: "export"`) styled with Tailwind CSS v4 and the Native look tokens from Island's
-`DESIGN.md`, deployed to GitHub Pages at <https://island-browser.github.io/site>.
+`DESIGN.md`, deployed to Vercel at <https://island.impelix.space>. GitHub Pages still serves a copy
+at <https://island-browser.github.io/site> until the old address redirects.
 
 No analytics, no trackers, no remote fonts or images: text uses the system font stack, like the
 browser's Native look, and Geist Mono (for code) is self-hosted from the
@@ -57,7 +58,7 @@ python3 -m http.server 4200 --directory /tmp/pages   # open http://localhost:420
 | Variable                | Default                                 | Purpose                                   |
 | ----------------------- | --------------------------------------- | ----------------------------------------- |
 | `NEXT_PUBLIC_BASE_PATH` | empty                                   | Path prefix; `/site` on Pages             |
-| `NEXT_PUBLIC_SITE_URL`  | `https://island-browser.github.io/site` | Canonical URLs, sitemap, OpenGraph        |
+| `NEXT_PUBLIC_SITE_URL`  | `https://island.impelix.space`          | Canonical URLs, sitemap, OpenGraph        |
 | `ISLAND_READ_TOKEN`     | unset                                   | Read token for the browser repo           |
 | `GITHUB_TOKEN`          | unset                                   | Fallback token for GitHub requests        |
 | `ISLAND_DATA_OFFLINE`   | unset                                   | `1` skips the network in `fetch-data`     |
@@ -100,6 +101,17 @@ Pull requests run lint, the token check, and the build, but never deploy.
 from (`main`); the check prints a warning whenever it differs from `branch`.
 
 ## Deploy
+
+Vercel builds `main` for <https://island.impelix.space> on every push and gives each pull request a
+preview. It needs no environment variables: the site is served from the root and
+`defaultSiteUrl` is the production address.
+
+`.github/workflows/refresh-data.yml` runs every hour (minute 23) and on the `island-release`
+dispatch. It fetches the release data and commits `data/` to `main` when something changed, and
+Vercel builds that commit, so a new release reaches the site within about an hour. The build also
+fetches the data itself and falls back to the committed snapshot when GitHub limits its requests.
+
+### GitHub Pages copy
 
 `.github/workflows/deploy.yml` lints, checks the tokens, builds with
 `NEXT_PUBLIC_BASE_PATH=/site`, and deploys `out/` with GitHub Pages. It runs on every push to
