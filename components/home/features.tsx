@@ -118,14 +118,25 @@ export function Features({ version }: { version: string }) {
         title={`Everything in Island ${version}.`}
         lede="Every row is in the current release. The agent rows need macOS or Linux: the agent does not run on Windows yet."
       />
-      <div className="gutter grid grid-cols-1 gap-6 pb-16 sm:pb-20 lg:grid-cols-2">
+      <nav aria-label="Feature groups" className="pb-5 sm:hidden">
+        <ul className="flex gap-1.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+          {[...GROUPS.map((g) => ({ href: `#feature-${g.id}`, title: g.title })), { href: "#next", title: "Next" }].map((c) => (
+            <li key={c.href} className="flex-none">
+              <a href={c.href} className="flex h-11 min-w-14 items-center justify-center rounded-full bg-fill px-3 text-sm font-medium">
+                {c.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="gutter grid grid-cols-1 gap-6 pb-16 max-sm:pb-11 sm:pb-20 lg:grid-cols-2">
         {GROUPS.map((g) => (
           <section key={g.id} id={`feature-${g.id}`} aria-labelledby={`feature-${g.id}-title`} data-reveal>
             <div className="mb-2 flex items-baseline justify-between gap-4 px-1">
               <h3 id={`feature-${g.id}-title`} className="label">
                 {g.title}
               </h3>
-              <Link href={g.href} className="link text-[13px]">
+              <Link href={g.href} className="link text-[13px] max-sm:-my-2 max-sm:py-2">
                 In the docs
               </Link>
             </div>
@@ -187,7 +198,7 @@ export function ComingNext() {
         title="Work in progress"
         lede="These plans may change before release."
       />
-      <ol className="gutter grid grid-cols-1 gap-3 pb-16 sm:pb-20 md:grid-cols-2">
+      <ol className="gutter grid grid-cols-1 gap-3 pb-16 max-sm:pb-11 sm:pb-20 md:grid-cols-2">
         {NEXT.map((n, i) => (
           <li key={n.title} className="rounded-[10px] border border-dashed border-line-strong p-4" data-reveal>
             <p className="flex items-baseline gap-2">

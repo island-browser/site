@@ -1,8 +1,9 @@
-import { ArrowRight, ArrowUpRight, FileCheck2, Hammer, ShieldAlert } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, FileCheck2, Hammer, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "@/components/code-block";
+import { ShareButton } from "@/components/share-button";
 import { type PlatformCard, PlatformGrid } from "@/components/download/platform-grid";
 import { Band } from "@/components/section";
 import { getLatestRelease, getNightlyRelease, getVersion, type Release } from "@/lib/data";
@@ -17,6 +18,45 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Download the latest Island build for macOS, Windows, or Linux. Builds are unsigned; checksums are published with every release.",
 });
+
+/** How to get past the first-launch warning, per system. */
+const FIRST_LAUNCH = [
+  {
+    os: "macOS",
+    body: (
+      <>
+        Open the <code className="icode">.dmg</code> and drag Island onto Applications. On
+        the first launch macOS says it cannot verify the app: open{" "}
+        <strong className="font-medium text-fg">System Settings › Privacy &amp; Security</strong>{" "}
+        and choose <strong className="font-medium text-fg">Open Anyway</strong>.
+      </>
+    ),
+  },
+  {
+    os: "Windows",
+    body: (
+      <>
+        Run the <code className="icode">-setup.exe</code>; it installs for your user, no
+        administrator rights needed. SmartScreen shows &ldquo;Windows protected your
+        PC&rdquo;: choose{" "}
+        <strong className="font-medium text-fg">More info</strong>, then{" "}
+        <strong className="font-medium text-fg">Run anyway</strong>.
+      </>
+    ),
+  },
+  {
+    os: "Linux",
+    body: (
+      <>
+        Install the package with{" "}
+        <code className="icode">sudo apt install ./island_browser-…-linux64.deb</code>, then
+        start Island from the app menu or with <code className="icode">island-browser</code>.
+        Or extract the portable <code className="icode">.tar.gz</code> and run{" "}
+        <code className="icode">island_browser</code> inside it.
+      </>
+    ),
+  },
+];
 
 function formatDate(iso: string | null) {
   if (!iso) return null;
@@ -75,7 +115,7 @@ export default function DownloadPage() {
 
   return (
     <div className="frame">
-      <div className="gutter py-16 sm:py-20">
+      <div className="gutter py-16 max-sm:pt-7 max-sm:pb-6 sm:py-20">
         <p className="label mb-3">Download</p>
         <h1 className="h1">Get Island.</h1>
         {release ? (
@@ -93,6 +133,18 @@ export default function DownloadPage() {
             per platform, with a checksum file next to them.
           </p>
         )}
+        <div className="mt-6 rounded-[14px] border border-line-strong p-4 sm:hidden">
+          <h2 className="h3 !text-[17px]">Island is a desktop browser</h2>
+          <p className="mt-1 text-sm text-fg-2">It runs on macOS, Windows and Linux.</p>
+          <div className="mt-4 grid gap-2">
+            <ShareButton path="/download/" className="btn btn-primary !h-[52px] w-full !rounded-[14px] !text-base">
+              Send to my computer
+            </ShareButton>
+            <ShareButton path="/download/" copyOnly className="btn btn-secondary !h-11 w-full !rounded-[12px]">
+              Copy link
+            </ShareButton>
+          </div>
+        </div>
       </div>
 
       {!release && (
@@ -118,13 +170,13 @@ export default function DownloadPage() {
       )}
 
       <Band labelledBy="platforms-title">
-        <div className="gutter flex flex-wrap items-end justify-between gap-4 py-8">
+        <div className="gutter flex flex-wrap items-end justify-between gap-4 py-8 max-sm:items-center max-sm:py-4">
           <h2 id="platforms-title" className="label">
             Platforms
             {release && <> · {release.tag_name}</>}
           </h2>
           {sums ? (
-            <a href={sums.browser_download_url} className="inline-flex items-center gap-1.5 font-mono text-xs text-fg-2 hover:text-fg">
+            <a href={sums.browser_download_url} className="inline-flex items-center gap-1.5 font-mono text-xs text-fg-2 hover:text-fg max-sm:min-h-11">
               <FileCheck2 className="size-3.5" aria-hidden /> SHA256SUMS.txt
             </a>
           ) : release ? (
@@ -136,7 +188,7 @@ export default function DownloadPage() {
 
       <Band labelledBy="unsigned-title">
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="gutter py-14 lg:border-r lg:border-line">
+          <div className="gutter py-14 max-sm:py-10 lg:border-r lg:border-line">
             <div className="flex items-center gap-2">
               <ShieldAlert className="size-4 text-warning-text" aria-hidden />
               <h2 id="unsigned-title" className="h3">
@@ -150,44 +202,32 @@ export default function DownloadPage() {
               <code className="icode">signed: false</code>). Your operating system will warn before
               the first launch.
             </p>
-            <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
-              <div className="grid gap-1 py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
-                <dt className="font-medium">macOS</dt>
-                <dd className="text-fg-2">
-                  Open the <code className="icode">.dmg</code> and drag Island onto Applications. On
-                  the first launch macOS says it cannot verify the app: open{" "}
-                  <strong className="font-medium text-fg">System Settings › Privacy &amp; Security</strong>{" "}
-                  and choose <strong className="font-medium text-fg">Open Anyway</strong>.
-                </dd>
-              </div>
-              <div className="grid gap-1 py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
-                <dt className="font-medium">Windows</dt>
-                <dd className="text-fg-2">
-                  Run the <code className="icode">-setup.exe</code>; it installs for your user, no
-                  administrator rights needed. SmartScreen shows &ldquo;Windows protected your
-                  PC&rdquo;: choose{" "}
-                  <strong className="font-medium text-fg">More info</strong>, then{" "}
-                  <strong className="font-medium text-fg">Run anyway</strong>.
-                </dd>
-              </div>
-              <div className="grid gap-1 py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
-                <dt className="font-medium">Linux</dt>
-                <dd className="text-fg-2">
-                  Install the package with{" "}
-                  <code className="icode">sudo apt install ./island_browser-…-linux64.deb</code>, then
-                  start Island from the app menu or with <code className="icode">island-browser</code>.
-                  Or extract the portable <code className="icode">.tar.gz</code> and run{" "}
-                  <code className="icode">island_browser</code> inside it.
-                </dd>
-              </div>
+            <dl className="mt-6 divide-y divide-line border-y border-line text-sm max-sm:hidden">
+              {FIRST_LAUNCH.map(({ os, body }) => (
+                <div key={os} className="grid gap-1 py-4 sm:grid-cols-[120px_1fr] sm:gap-4">
+                  <dt className="font-medium">{os}</dt>
+                  <dd className="text-fg-2">{body}</dd>
+                </div>
+              ))}
             </dl>
+            <div className="card mt-5 sm:hidden">
+              {FIRST_LAUNCH.map(({ os, body }) => (
+                <details key={os} className="group border-t border-line first:border-t-0">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+                    {os}
+                    <ChevronDown className="size-4 text-fg-2 group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <p className="px-4 pb-4 text-sm leading-relaxed text-fg-2">{body}</p>
+                </details>
+              ))}
+            </div>
             <p className="mt-6 text-[13px] text-fg-2">
               Only macOS on Apple silicon has been run by hand so far. The other five targets are
               built, tested and packaged by CI but still need platform verification. On Windows the
               agent, Research and the MCP tools do not work yet.
             </p>
           </div>
-          <div className="gutter border-t border-line py-14 lg:border-t-0">
+          <div className="gutter border-t border-line py-14 max-sm:py-10 lg:border-t-0">
             <h2 className="h3">Verify the checksum</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-fg-2">
               Every release publishes <code className="icode">SHA256SUMS.txt</code>. Download it next
@@ -206,7 +246,7 @@ export default function DownloadPage() {
       </Band>
 
       <Band labelledBy="nightly-title">
-        <div className="gutter flex flex-col gap-6 py-14 sm:flex-row sm:items-center sm:justify-between">
+        <div className="gutter flex flex-col gap-6 py-14 max-sm:py-10 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-[64ch]">
             <h2 id="nightly-title" className="h3 flex items-center gap-2">
               Nightly <span className="tag">Moving tag</span>

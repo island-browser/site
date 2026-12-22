@@ -119,7 +119,7 @@ export default function TechnicalReferencePage() {
   const version = getVersion();
   return (
     <div className="frame">
-      <div className="gutter border-b border-line py-16 sm:py-20">
+      <div className="gutter border-b border-line py-16 max-sm:pt-7 max-sm:pb-8 sm:py-20">
         <p className="label mb-3">Technical reference</p>
         <h1 className="h1">How Island works.</h1>
         <p className="lede mt-5 max-w-[64ch]">

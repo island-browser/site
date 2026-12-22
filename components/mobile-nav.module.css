@@ -1,0 +1,304 @@
+/* The phone and tablet chrome: a header row, the bottom bar and its sheet. */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 20px 0;
+}
+
+.bar {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 480px;
+  height: 56px;
+  margin-inline: auto;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+}
+
+/* Without JavaScript the sheet cannot open; the footer links take over. */
+:global(html:not(.js)) .bar {
+  display: none;
+}
+
+.address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 14px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.address > svg {
+  color: var(--text-2);
+}
+
+:global(.dark) .address > svg {
+  color: var(--text);
+}
+
+.share {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 560px;
+  height: fit-content;
+  max-height: 82dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--background);
+  color: var(--text);
+  box-shadow: var(--shadow-window);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+
+.sheet[open] {
+  display: flex;
+  animation: up var(--motion-enter) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 82dvh;
+}
+
+.top {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 4px 8px 0;
+}
+
+.grabber {
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.body {
+  min-height: 0;
+  padding: 4px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.tile[aria-current] {
+  border-color: var(--segment-outline);
+  background: var(--segment-selected);
+  font-weight: 600;
+}
+
+.tile > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.section {
+  margin-top: 20px;
+}
+
+.section :global(.nav-label) {
+  padding: 0 16px 6px;
+  font-size: 13px;
+}
+
+/* Grouped rows, as in iOS Settings. */
+.rows,
+.guide ul,
+.guide > div > div > a {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.rows > li,
+.guide ul > li {
+  margin: 0;
+}
+
+/* The landing page is the "Guide" tile, so its group is empty here. */
+.guide > div > div:has(> ul:empty) {
+  display: none;
+}
+
+.rows > li + li,
+.guide ul > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.rows :global(.nav-row),
+.guide :global(.nav-row) {
+  gap: 12px;
+  min-height: 48px;
+  padding-right: 16px;
+  padding-block: 8px;
+  border-radius: 0;
+  font-size: 16px;
+}
+
+.rows :global(.nav-row),
+.guide :global(.nav-row):not([style]) {
+  padding-left: 16px;
+}
+
+/* The ring must not be clipped by the group's rounded box. */
+.rows :global(.nav-row):focus-visible,
+.guide ul :global(.nav-row):focus-visible {
+  outline-offset: -2px;
+}
+
+.theme :global(.segmented) {
+  border-radius: 12px;
+}
+
+.theme :global(.segmented) > button {
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* The grey of the sheet is close to the control's fill: draw the control on the surface. */
+.theme :global(.segmented) {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.more > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.more > a[aria-current] {
+  background: var(--segment-selected);
+}
+
+.more svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) {
+  .address:hover,
+  .share:hover,
+  .close:hover,
+  .more > a:hover {
+    background-color: var(--hover);
+  }
+
+  .address:hover {
+    background-color: var(--fill);
+  }
+}
+
+.address:active,
+.share:active,
+.close:active,
+.tile:active,
+.more > a:active {
+  background-color: var(--segment-selected);
+}
+
+@media (min-width: 1024px) {
+  .header,
+  .bar,
+  .sheet[open] {
+    display: none;
+  }
+}

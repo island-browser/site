@@ -14,7 +14,7 @@ export function DocsToc({ items }: { items: TocItem[] }) {
         <ul className="grid gap-x-2 sm:grid-cols-2">
           {items.map((item) => (
             <li key={item.id}>
-              <a href={`#${item.id}`} className="nav-row text-fg-2">
+              <a href={`#${item.id}`} className="nav-row text-fg-2 max-sm:min-h-12">
                 {item.label}
               </a>
             </li>

@@ -25,6 +25,7 @@ Product website for the Island browser: Next.js App Router, static export (`out/
 - Describe only what is in `data/VERSION`. Anything later sits in the "Coming next"
   section of `/features/`, and leaves it once released. Never hand-edit `data/` to claim an unreleased version.
 - Every internal link goes through `next/link` so `NEXT_PUBLIC_BASE_PATH` is respected.
-- The site is laid out like the browser: `components/site-sidebar.tsx` is a side panel (a top bar
-  with a menu below 1024px) and the page sits on a card. There is no top header, and never a second
-  side column: the user guide's contents go into that panel, a page's own contents go on the page.
+- The site is laid out like the browser: `components/site-sidebar.tsx` is a side panel (below
+  1024px, `components/mobile-nav.tsx` is a bottom bar with a sheet instead) and the page sits on a
+  card. There is no top header, and never a second side column: the user guide's contents go into
+  that panel, a page's own contents go on the page.
