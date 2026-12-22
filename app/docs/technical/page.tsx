@@ -9,10 +9,8 @@ import {
   acpProviders,
   comboFor,
   type Combo,
-  hasSeven,
   macCombo,
   mcpBridgeConfig,
-  sevenLabel,
   shortcutCount,
   shortcutGroups,
   shortcuts,
@@ -119,8 +117,6 @@ const otherCombo = (chord: string): Combo => chord.split(/\+(?!$)/).map((k) => O
 
 export default function TechnicalReferencePage() {
   const version = getVersion();
-  const seven = sevenLabel(version);
-  const sevenTag = <span className="tag tag-new align-[1px]">{seven}</span>;
   return (
     <div className="frame">
       <div className="gutter border-b border-line py-16 sm:py-20">
@@ -128,14 +124,7 @@ export default function TechnicalReferencePage() {
         <h1 className="h1">How Island works.</h1>
         <p className="lede mt-5 max-w-[64ch]">
           Version <span className="font-mono text-[0.9em] text-fg">{version}</span>. Everything below
-          {hasSeven(version) ? (
-            <>is in this release; parts marked {sevenTag} arrived with 0.7.</>
-          ) : (
-            <>
-              is in this release unless it carries the {sevenTag} pill. Those parts are merged and
-              ship with the next version.
-            </>
-          )}{" "}
+          is in this release.{" "}
           If a claim here and the repository disagree, the repository wins.
         </p>
       </div>
@@ -151,7 +140,7 @@ export default function TechnicalReferencePage() {
           <div className="max-w-[760px]">
             <DocSection id="quick-start" title="Quick start">
               <p>
-                The quickest way in is a prerelease from the <Link href="/download/">download
+                The quickest way in is a release from the <Link href="/download/">download
                 page</Link>: a disk image for macOS, an installer for Windows, a Debian package for
                 Linux, and portable archives for all six targets. They are unsigned, so the page also
                 explains how to get past Gatekeeper or SmartScreen and how to check the checksum.
@@ -191,7 +180,7 @@ $ open build/src/main/island_browser.app`}
                 browsers found on your machine to import from (see <a href="#import">Import</a>).
               </p>
               <p>
-                Press <Keys combo={["Esc"]} /> or choose &ldquo;Just start browsing&rdquo; to skip it.
+                Press <Keys combo={["Esc"]} /> or choose &ldquo;Start browsing&rdquo; to skip it.
                 &ldquo;Show Welcome…&rdquo; in the browser menu reopens it, and Settings can import
                 again at any time.
               </p>
@@ -199,13 +188,13 @@ $ open build/src/main/island_browser.app`}
 
             <DocSection id="looks" title="Looks">
               <p>
-                {sevenTag} Settings → Appearance starts with a <strong>Look</strong> preset:
+                Settings → Appearance starts with a <strong>Look</strong> preset:
               </p>
               <ul>
                 <li>
                   <strong>Native</strong>, the default for new profiles: a grey source-list sidebar,
                   a segmented space switcher (initials only beyond four spaces), the New Tab row
-                  under the tabs, one full-width Agent button at the bottom, system-blue selected
+                  under the tabs, one full-width Agent button at the bottom, neutral selected
                   rows, and an address field that shows page state as indicators: a shield with the
                   blocked-request count, Reader on pages that have a reader view, and an agent dot
                   (blue while the agent works, orange while it waits for you). Native has no space
@@ -217,8 +206,8 @@ $ open build/src/main/island_browser.app`}
                   and a soft shadow, and a frameless window on macOS.
                 </li>
                 <li>
-                  <strong>Graphite</strong>: neutral greys and hairlines, the sidebar Island 0.6
-                  ships with.
+                  <strong>Graphite</strong>: neutral greys and hairlines, the original Island
+                  sidebar.
                 </li>
               </ul>
               <p>
@@ -228,12 +217,6 @@ $ open build/src/main/island_browser.app`}
                 card&rsquo;s shadow and full bleed. Changing any of them labels the look{" "}
                 <strong>Custom</strong>. Native hides the space color and tint controls.
               </p>
-              {!hasSeven(version) && (
-                <p>
-                  Until 0.7, Island {version} has one look: the Graphite sidebar tinted by the
-                  space, with the theme set to System, Light or Dark.
-                </p>
-              )}
             </DocSection>
 
             <DocSection id="tabs" title="Tabs and spaces">
@@ -242,7 +225,21 @@ $ open build/src/main/island_browser.app`}
                   <strong>Spaces</strong> are named groups of tabs. <Keys combo={comboFor("new_space")} />{" "}
                   makes one, <Keys combo={comboFor("rename_space")} /> renames it, and{" "}
                   <Keys combo={comboFor("next_space")} /> / <Keys combo={comboFor("previous_space")} />{" "}
-                  move between them.
+                  move between them. Each space keeps its own website sign-ins; Settings →
+                  Privacy &amp; blocking signs one space out of every site.
+                </li>
+                <li>
+                  <strong>Site routing</strong>: assign a site to a space from the page menu or the
+                  command palette, and its new tabs open there. Settings → Tabs lists the rules.
+                </li>
+                <li>
+                  <strong>Groups and projects</strong>: All tabs has New group and New project.
+                  Both fold in the sidebar. A project also holds notes, linked reports, memory
+                  entries and <a href="#projects">questions for an agent</a>.
+                </li>
+                <li>
+                  <strong>Bookmarks and favorites</strong>: a local library with folders. A favorite
+                  belongs to every space or to one, sits above the tabs and opens in its own tab.
                 </li>
                 <li>
                   <strong>Pinned tabs</strong> (<Keys combo={comboFor("toggle_pin")} />) stay first
@@ -279,7 +276,7 @@ $ open build/src/main/island_browser.app`}
                   <strong>Peek</strong>: <Keys combo={["Cmd"]} />-click or middle-click a link, or
                   choose &ldquo;Open in peek&rdquo;, and the page opens in a floating card over the
                   current one, with &ldquo;Open as tab&rdquo; and &ldquo;Close&rdquo;. Links a page
-                  opens in a new tab peek too. <Keys combo={["Esc"]} /> closes it.
+                  opens in a new tab become ordinary tabs. <Keys combo={["Esc"]} /> closes it.
                 </li>
                 <li>
                   <strong>Session restore</strong>: after a clean quit Island rebuilds your spaces,
@@ -294,20 +291,21 @@ $ open build/src/main/island_browser.app`}
               <p>
                 New tabs open on Island&rsquo;s own start page, a local document that requests
                 nothing until you submit. One field has three modes: <strong>Search</strong> opens
-                the results in that tab, <strong>Ask agent</strong> sends the text to the agent
+                the results or a web address in that tab, <strong>Ask agent</strong> sends the text to the agent
                 panel, and <strong>Research</strong> starts a <a href="#research">research</a> turn.
                 The last mode is remembered.
               </p>
               <p>
-                {sevenTag} The modes become a segmented control (Tab and Shift+Tab step through them
-                while the field has focus), and six speed-dial tiles show your most visited sites,
-                one per host, taken from history. Clearing history clears the tiles.
+                The magnifier switches modes. The sliders at the upper right turn on lists of
+                favorites, recent projects, active tasks and your most visited sites; all of them
+                start hidden. Most visited shows up to six sites, one per host, taken from history,
+                and clearing history clears it.
               </p>
               <p>
                 The address bar searches when the text is not an address: <code>weather in
                 oslo</code> opens a results page. Bare hosts such as <code>example.com</code> open
                 over https, localhost and IP addresses over http. Choose Google (the default),
-                DuckDuckGo or Yandex in the Search section of Settings.{" "}
+                DuckDuckGo or Yandex in Settings → General.{" "}
                 <Keys combo={comboFor("search_palette")} /> opens the search palette.
               </p>
             </DocSection>
@@ -335,10 +333,10 @@ $ open build/src/main/island_browser.app`}
               <p>
                 Island blocks ads and trackers natively: Brave&rsquo;s <code>adblock</code> engine
                 checks EasyList and EasyPrivacy before a page&rsquo;s subresources load. Settings →
-                Privacy turns ads and trackers on or off separately and keeps a per-site allowlist,
-                and All tabs shows each tab&rsquo;s blocked count. {sevenTag} In the Native look the
+                Privacy &amp; blocking turns ads and trackers on or off separately and keeps a per-site allowlist,
+                and All tabs shows each tab&rsquo;s blocked count. In the Native look the
                 count also sits in a shield at the left of the address field; clicking it opens
-                Settings → Privacy.
+                the same settings.
               </p>
               <p>
                 The lists are downloaded at runtime, refreshed in the background at most every four
@@ -368,14 +366,13 @@ $ open build/src/main/island_browser.app`}
                 space named after the question, several sources in tabs, compared. The agent
                 finishes with a Markdown report that cites every claim, and the report opens in a{" "}
                 <strong>Report</strong> tab with Copy Markdown, Save as .md… and Continue in agent
-                panel. Reports are kept in <code>reports.json</code> and listed in Settings → Reports
-                and in <Keys combo={comboFor("command_palette")} />.
+                panel. You can edit a report and restore any of its five previous versions. Reports
+                are kept in <code>reports.json</code> and listed in Settings → Agent &amp; tools and
+                in <Keys combo={comboFor("command_palette")} />.
               </p>
-              <h3 id="plan-tab">
-                The Plan tab {sevenTag}
-              </h3>
+              <h3 id="plan-tab">The Plan tab</h3>
               <p>
-                In 0.7 the agent first proposes a plan, and nothing runs until you approve it. The
+                The agent first proposes a plan, and nothing runs until you approve it. The
                 plan opens in a <strong>Plan</strong> tab, pinned first in the space, as a graph or a
                 list of steps, branches, a join and a result, with at most three levels of branching.
                 While it waits, the agent panel says &ldquo;Waiting for approval&rdquo;.
@@ -391,13 +388,19 @@ $ open build/src/main/island_browser.app`}
               <p>
                 Each research reuses its one Plan tab. Plans from other ACP agents open in List view.
               </p>
+              <p>
+                Research reads a source while its space is shown. If you switch to another space, the
+                pages that have not opened yet are reported as unread.
+              </p>
             </DocSection>
 
             <DocSection id="agents" title="AI agents">
               <p>
                 Island works with agents in two directions: an agent can run <em>inside</em> the
                 browser, in the sidebar, and any agent you already use can drive the browser from
-                outside through its tools.
+                outside through its tools. Both need macOS or Linux. On Windows Island cannot start
+                an agent or serve the tools yet, so the agent panel, Research, project questions and
+                MCP do not work there.
               </p>
 
               <h3 id="acp">The agent in the sidebar (ACP)</h3>
@@ -408,7 +411,7 @@ $ open build/src/main/island_browser.app`}
                 Agent &amp; tools; a custom command or <code>ISLAND_AGENT_COMMAND</code> runs any
                 other ACP agent. Replies stream in as Markdown, tool calls that need approval ask
                 first, <Keys combo={["Esc"]} /> stops a turn, and the agent is told which tab you are
-                looking at. {sevenTag} In the Native look the Agent button sits at the bottom of the
+                looking at. In the Native look the Agent button sits at the bottom of the
                 sidebar.
               </p>
               <div className="table-wrap">
@@ -433,6 +436,32 @@ $ open build/src/main/island_browser.app`}
                   </tbody>
                 </table>
               </div>
+
+              <h3 id="confirmations">Confirmations and tasks</h3>
+              <p>
+                The agent asks before it submits a form, presses a button such as Buy, Send or
+                Delete, runs a script, or navigates or closes one of your tabs. You can allow it once,
+                for the task, or trust the site. Card fields always ask, and Island refuses to type
+                into password fields. These checks cover Island&rsquo;s own tools, not the tools an
+                agent brings itself. Prompts sent while a task runs wait in a visible queue.
+              </p>
+              <h3 id="collect">Ask from a page, collect from tabs</h3>
+              <p>
+                Right-click a selection to ask about it or explain it, or a link to summarize the
+                page behind it. &ldquo;Collect from tabs…&rdquo; in the command palette reads up to 30
+                tabs into one table, which you can export as CSV, JSON or Markdown.
+              </p>
+              <h3 id="projects">Project questions and automations</h3>
+              <p>
+                A question asked from a project runs in its own agent process, so several can run at
+                once. The agent gets only the links, notes and memory entries you check, and not
+                Island&rsquo;s browser tools. An answer can be saved as a report.
+              </p>
+              <p>
+                An automation saves the text of an approved project tab as a local report when it
+                changes, daily or on Mondays. It calls no AI provider, and it runs only while Island
+                is open with that tab awake.
+              </p>
 
               <h3 id="mcp">Island&rsquo;s tools for any agent (MCP)</h3>
               <p>
@@ -520,7 +549,7 @@ $ open build/src/main/island_browser.app`}
 
             <DocSection id="shortcuts" title="Keyboard shortcuts">
               <p>
-                These are the default bindings ({shortcutCount(version)} in Island {version}), shown
+                These are the default bindings ({shortcutCount} in Island {version}), shown
                 for macOS. On Windows and
                 Linux use <Keys combo={["Ctrl"]} /> wherever the table shows <Keys combo={["Cmd"]} />{" "}
                 and <Keys combo={["Alt"]} /> for <Keys combo={["Opt"]} />;{" "}
@@ -550,7 +579,7 @@ $ open build/src/main/island_browser.app`}
                                 <Keys combo={macCombo(s.mac)} />
                               </td>
                               <td>
-                                {s.action} {s.since && sevenTag}
+                                {s.action}
                                 {s.other && (
                                   <span className="block text-[13px] text-fg-2">
                                     Windows and Linux: <Keys combo={otherCombo(s.other)} />
@@ -571,11 +600,11 @@ $ open build/src/main/island_browser.app`}
                 and press the new keys; <Keys combo={["Esc"]} /> cancels. Shortcuts need{" "}
                 <Keys combo={["Cmd"]} /> / <Keys combo={["Ctrl"]} />, <Keys combo={["Control"]} /> or{" "}
                 <Keys combo={["Alt"]} />, except the function keys. Each row, or all of them, can be
-                reset to the default. Changes are saved in <code>prefs.json</code>; on macOS the menu
-                picks them up at the next launch.
+                reset to the default. Changes are saved in <code>prefs.json</code> and update the macOS
+                menu at once.
               </p>
               <p>
-                {sevenTag} Keys you already use for another action are not taken silently: an amber
+                Keys you already use for another action are not taken silently: an amber
                 banner names the other action and offers Replace or Cancel. Unbound actions offer
                 &ldquo;Add shortcut&rdquo;, and <Keys combo={comboFor("cheatsheet")} /> (also Help →
                 Keyboard Shortcuts) shows a cheatsheet of the ten most-used bindings with your
@@ -600,7 +629,8 @@ $ open build/src/main/island_browser.app`}
                   profile.
                 </li>
                 <li>
-                  <strong>Arc</strong>: your spaces, with their names, colors and pinned tabs.
+                  <strong>Arc</strong>: your spaces, with their names, colors, pinned tabs, folders and
+                  favorites. Importing again skips what is already there.
                   Imported spaces are added next to yours and never replace them.
                 </li>
               </ul>
@@ -608,19 +638,25 @@ $ open build/src/main/island_browser.app`}
                 Downloads are saved straight into your Downloads folder under the suggested name; an
                 existing file is never overwritten (<code>name (1).ext</code>).
               </p>
+              <h3 id="backup">Backup</h3>
+              <p>
+                Settings → General → Backup saves one file with your spaces, tabs, bookmarks,
+                reports, preferences and local history. Website sign-ins are not in it. A restore
+                shows what will change first, applies after a restart and keeps the previous profile.
+              </p>
             </DocSection>
 
             <DocSection id="updates" title="Updates">
               <p>
                 Island checks its GitHub releases shortly after startup, at most once a day, or when
-                you ask in Settings → Updates. It downloads the archive for your platform, verifies
+                you ask in Settings → General. It downloads the archive for your platform, verifies
                 it against the release&rsquo;s <code>SHA256SUMS.txt</code>, and swaps it in only when
                 you choose <strong>Restart to update</strong>, keeping the previous version as a
                 backup until the new one starts. Prereleases are opt-in. Builds run from a CMake build
                 directory never update themselves.
               </p>
               <p>
-                Builds are unsigned prereleases for now, so macOS Gatekeeper and Windows SmartScreen
+                Builds are unsigned for now, so macOS Gatekeeper and Windows SmartScreen
                 warn before the first launch; the <Link href="/download/">download page</Link>{" "}
                 explains what to do. To turn the update checks off, set{" "}
                 <code>ISLAND_DISABLE_UPDATES=1</code> before launching.
@@ -724,9 +760,9 @@ $ python3 scripts/version.py check`}
 
             <DocSection id="status" title="Honest status">
               <p>
-                Island {version} is an unsigned prerelease. Every release is packaged for six
-                targets, but only macOS on Apple silicon has been built and run on real hardware;
-                the other five still need platform verification. There are no signed or notarized
+                Island {version} is an unsigned build. Every release is built, tested and packaged for
+                six targets, but only macOS on Apple silicon has been run by hand; the other five
+                still need platform verification. The agent does not run on Windows yet. There are no signed or notarized
                 builds yet, so the operating system warns before the first launch.
               </p>
               <p>

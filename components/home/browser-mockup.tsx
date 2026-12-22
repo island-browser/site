@@ -65,7 +65,7 @@ const NEW_TAB: MockTab = {
 const SPACES = ["Work", "Read", "Home"];
 
 /**
- * The Island window in its 0.7 default look ("Native"): a grey source-list sidebar with the tabs
+ * The Island window in its default look ("Native"): a grey source-list sidebar with the tabs
  * of one space, New Tab under them, the segmented space switcher and one Agent button at the
  * bottom; a toolbar whose address field carries the shield, Reader and agent indicators; and the
  * agent panel. Sidebar rows are WAI-ARIA tabs that switch the page, the address field and its

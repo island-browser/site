@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Native look design tokens (Island's 0.7 default look).
+ * Native look design tokens (Island's default look).
  * Colors must match the `design-tokens-native` block in Island's DESIGN.md exactly; radii,
  * spacing and motion are not part of the Native contract and still match the Graphite
  * `design-tokens` block. `npm run check:tokens` fails CI when either drifts.
@@ -446,7 +446,7 @@
     white-space: nowrap;
   }
 
-  /* "Coming in 0.7" / "New in 0.7": the soft accent pair the Native look uses for hints. */
+  /* The soft accent pair the Native look uses for hints, such as "Latest". */
   .tag-new {
     background: var(--accent-soft);
     color: var(--accent-text);

@@ -32,7 +32,7 @@ export function SectionHeader({
   lede?: ReactNode;
   id?: string;
   action?: ReactNode;
-  /** A status pill next to the label, such as "Coming in 0.7". */
+  /** A status pill next to the label, such as "Roadmap". */
   tag?: ReactNode;
 }) {
   return (

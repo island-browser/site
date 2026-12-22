@@ -11,11 +11,7 @@ export const siteConfig = {
   siteRepo: "site",
   /** Branch the build-time data is read from. */
   branch: "main",
-  /**
-   * Branch DESIGN.md is read from by `check:tokens`. The `design-tokens-native` block reaches
-   * `main` only with Island 0.7, so until then it is read from the branch that defines it.
-   * Set this back to "main" once 0.7 is merged there.
-   */
+  /** Branch DESIGN.md is read from by `check:tokens`. */
   designBranch: "main",
   /** Canonical public URL (overridable with NEXT_PUBLIC_SITE_URL). */
   defaultSiteUrl: "https://island-browser.github.io/site",

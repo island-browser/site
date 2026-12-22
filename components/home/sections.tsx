@@ -9,7 +9,6 @@ import {
   comboFor,
   mcpBridgeConfig,
   mcpHttpConfig,
-  sevenLabel,
   shortcutCount,
   shortcuts,
   toolCount,
@@ -41,7 +40,9 @@ export function Hero({ version }: { version: string }) {
             Read the guide <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
-        <p className="mt-4 text-xs text-fg-2">Unsigned builds for macOS, Windows and Linux</p>
+        <p className="mt-4 text-xs text-fg-2">
+          Unsigned builds for macOS, Windows and Linux. The agent does not run on Windows yet.
+        </p>
       </div>
       <figure id="workspace" className={h.mockupIn}>
         <GuideWorkspace topics={getGuideTopics()} />
@@ -58,30 +59,25 @@ const STEPS = [
     kicker: "Ask",
     title: "Ask on the start page",
     text: "Pick Research and type the question. The agent opens a new space named after it.",
-    seven: false,
   },
   {
     kicker: "Plan",
     title: "Review the plan",
     text: "Steps, branches, a join and a result in a Plan tab, as a graph or a list. Skip, restore, branch or expand a step.",
-    seven: true,
   },
   {
     kicker: "Approve",
     title: "Run when you say so",
     text: "Nothing runs until you choose Run plan or Run one branch only. Cancel stops it.",
-    seven: true,
   },
   {
     kicker: "Report",
     title: "Read the report",
     text: "Markdown that cites every claim, in a Report tab: copy it, save it as .md, or continue in the panel.",
-    seven: false,
   },
 ];
 
-export function Research({ version }: { version: string }) {
-  const seven = sevenLabel(version);
+export function Research() {
   return (
     <Band id="research" labelledBy="research-title">
       <SectionHeader
@@ -91,8 +87,8 @@ export function Research({ version }: { version: string }) {
         lede={
           <>
             Research sends a question to your agent with Island&rsquo;s browser tools: it opens
-            sources in tabs, compares them and finishes with a cited report. In 0.7 the agent first
-            proposes a plan, at most three levels of branching deep, and waits for you.
+            sources in tabs, compares them and finishes with a cited report. The agent first proposes a
+            plan, at most three levels of branching deep, and waits for you.
           </>
         }
         action={
@@ -108,7 +104,6 @@ export function Research({ version }: { version: string }) {
               <span className="text-[12px] font-semibold text-fg-2">
                 {i + 1}. {st.kicker}
               </span>
-              {st.seven && <span className="tag tag-new">{seven}</span>}
             </span>
             <b className="mt-2 block text-[15px] font-semibold">{st.title}</b>
             <span className="mt-1 block text-[13.5px] leading-snug text-fg-2">{st.text}</span>
@@ -124,7 +119,7 @@ const LOOKS = [
     id: "native",
     name: "Native",
     note: "Default for new profiles",
-    text: "A grey source-list sidebar, a segmented space switcher, system-blue selection, and page state as indicators in the address field. No space colors.",
+    text: "A grey source-list sidebar, a segmented space switcher, neutral selection, and page state as indicators in the address field. No space colors.",
   },
   {
     id: "arc",
@@ -135,19 +130,17 @@ const LOOKS = [
   {
     id: "graphite",
     name: "Graphite",
-    note: "The 0.6 sidebar",
+    note: "The original sidebar",
     text: "Neutral greys and hairlines, a near-white sidebar, and an outlined selected row.",
   },
 ] as const;
 
-export function Looks({ version }: { version: string }) {
-  const seven = sevenLabel(version);
+export function Looks() {
   return (
     <Band id="looks" labelledBy="looks-title">
       <SectionHeader
         id="looks-title"
         label="Looks"
-        tag={<span className="tag tag-new">{seven}</span>}
         title="Three looks, one browser."
         lede="Settings → Appearance starts with a look preset. Change any control (space color, tint, sidebar side, corner radius, density, font, shadow, full bleed) and the look becomes Custom."
       />
@@ -221,9 +214,10 @@ export function Agents() {
         lede={
           <>
             <Keys combo={comboFor("toggle_agent")} /> opens an Agent Client Protocol agent beside the
-            page. Replies stream in as Markdown and tool calls ask before they act. Any MCP client can
+            page. Replies stream in as Markdown, and it asks before it submits, buys, posts or deletes. Any MCP client can
             use the same tools: Island listens on <code className="icode">127.0.0.1</code> only,
-            behind a bearer token that changes on every launch.
+            behind a bearer token that changes on every launch. Both work on macOS and Linux, not on
+            Windows yet.
           </>
         }
         action={
@@ -293,7 +287,6 @@ const HOME_SHORTCUTS = [
 ];
 
 export function KeyboardSection({ version }: { version: string }) {
-  const seven = sevenLabel(version);
   const items = HOME_SHORTCUTS.map((id) => shortcuts.find((s) => s.id === id)!);
   return (
     <Band id="keyboard" labelledBy="keyboard-title">
@@ -303,7 +296,7 @@ export function KeyboardSection({ version }: { version: string }) {
         title="One keystroke from anything."
         lede={
           <>
-            Island {version} has {shortcutCount(version)} actions with a default binding, and each one can be re-recorded in
+            Island {version} has {shortcutCount} actions with a default binding, and each one can be re-recorded in
             Settings → Shortcuts. Shown for macOS; on Windows and Linux use{" "}
             <Keys combo={["Ctrl"]} /> for <Keys combo={["Cmd"]} /> and <Keys combo={["Alt"]} /> for{" "}
             <Keys combo={["Opt"]} />.
@@ -320,7 +313,6 @@ export function KeyboardSection({ version }: { version: string }) {
           <li key={s.id} className="card keys-lg flex min-h-[104px] flex-col justify-between gap-5 p-4" data-reveal>
             <span className="flex items-start justify-between gap-2">
               <Keys combo={comboFor(s.id)} />
-              {s.since && <span className="tag tag-new">{seven}</span>}
             </span>
             <span className="text-[14px] text-fg-2">{s.action}</span>
           </li>
@@ -341,9 +333,9 @@ export function Availability({ version }: { version: string }) {
               Six targets, one verified.
             </h2>
             <p className="lede mt-4">
-              Since 0.5 every release is packaged for macOS, Windows and Linux, on x64 and arm64, as
-              unsigned prereleases with a checksum file. Only macOS on Apple silicon has been built
-              and run on real hardware so far.
+              Every release is built, tested and packaged for macOS, Windows and Linux, on x64 and
+              arm64, as unsigned builds with a checksum file. Only macOS on Apple silicon has been
+              run by hand so far. On Windows the agent, Research and the MCP tools do not work yet.
             </p>
           </div>
           <ul className="card">
@@ -405,7 +397,7 @@ export function Availability({ version }: { version: string }) {
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="btn btn-primary btn-sm">Import and start</span>
-              <span className="btn btn-secondary btn-sm">Just start browsing</span>
+              <span className="btn btn-secondary btn-sm">Start browsing</span>
             </div>
           </div>
         </div>
@@ -416,16 +408,16 @@ export function Availability({ version }: { version: string }) {
 
 const NEXT = [
   {
-    title: "A simpler workspace",
-    text: "Try the preview at the top of this page. Tabs fold into groups, and the space name sits at the bottom of the sidebar.",
-  },
-  {
     title: "Everyday browsing",
-    text: "A favorites grid shared by every space, folders for pinned tabs, a downloads popover, a now-playing control with per-tab mute, and optional auto-archive of old tabs.",
+    text: "Folders for pinned tabs, a downloads popover, a now-playing control with per-tab mute, and optional auto-archive of old tabs.",
   },
   {
-    title: "Reading and a Library",
-    text: "Highlights with notes, Read later as an offline Reader copy, and island://library to search reports, highlights, saved pages and archived tabs together, all on the device.",
+    title: "Reading",
+    text: "Highlights with notes, and Read later as an offline Reader copy.",
+  },
+  {
+    title: "A Library",
+    text: "island://library, to search reports, highlights, saved pages and archived tabs together, all on the device.",
   },
   {
     title: "Release readiness",

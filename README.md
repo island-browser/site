@@ -83,10 +83,8 @@ The changelog page, the version badge, the JSON-LD `softwareVersion`, and the do
 read these files. An empty `data/releases.json` (`[]`) renders the download page's "no builds
 published yet — build from source" state.
 
-**The browser repository is private for now**, so unauthenticated fetches return 404 and the build
-uses the committed snapshot. To build from live data in CI, add a fine-grained personal access
-token with read-only *Contents* access to `island-browser/island` as the repository secret
-`ISLAND_READ_TOKEN`. Refresh the snapshot locally with `npm run fetch-data` and commit `data/`.
+The browser repository is public, so no token is needed; `ISLAND_READ_TOKEN` or `GITHUB_TOKEN` only
+raises the API rate limit. Refresh the snapshot locally with `npm run fetch-data` and commit `data/`.
 
 ## Design tokens
 
@@ -120,7 +118,7 @@ gh api repos/island-browser/site/dispatches -f event_type=island-release
 ```
 
 One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**, and add
-the `ISLAND_READ_TOKEN` secret while the browser repo is private.
+the `ISLAND_READ_TOKEN` secret: the hourly release check and the token check skip without it.
 
 ## License
 
