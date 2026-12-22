@@ -33,7 +33,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Keys } from "@/components/keys";
-import { SectionHeader } from "@/components/section";
+import { Band, SectionHeader } from "@/components/section";
 import { comboFor, toolCount } from "@/lib/content";
 
 type Row = {
@@ -113,6 +113,7 @@ export function Features({ version }: { version: string }) {
     <>
       <SectionHeader
         id="features-title"
+        level={1}
         label="The browser, today"
         title={`Everything in Island ${version}.`}
         lede="Every row is in the current release. The agent rows need macOS or Linux: the agent does not run on Windows yet."
@@ -154,5 +155,49 @@ export function Features({ version }: { version: string }) {
         ))}
       </div>
     </>
+  );
+}
+
+const NEXT = [
+  {
+    title: "Everyday browsing",
+    text: "Folders for pinned tabs, a downloads popover, a now-playing control with per-tab mute, and optional auto-archive of old tabs.",
+  },
+  {
+    title: "Reading",
+    text: "Highlights with notes, and Read later as an offline Reader copy.",
+  },
+  {
+    title: "A Library",
+    text: "island://library, to search reports, highlights, saved pages and archived tabs together, all on the device.",
+  },
+  {
+    title: "Release readiness",
+    text: "Updates checked against Island's own signed manifest, history import from Chrome, Safari and Firefox, and local crash reports that are uploaded only if you agree.",
+  },
+];
+
+export function ComingNext() {
+  return (
+    <Band id="next" labelledBy="next-title">
+      <SectionHeader
+        id="next-title"
+        label="Coming next"
+        tag={<span className="tag tag-next">Roadmap · not in a release</span>}
+        title="Work in progress"
+        lede="These plans may change before release."
+      />
+      <ol className="gutter grid grid-cols-1 gap-3 pb-16 sm:pb-20 md:grid-cols-2">
+        {NEXT.map((n, i) => (
+          <li key={n.title} className="rounded-[10px] border border-dashed border-line-strong p-4" data-reveal>
+            <p className="flex items-baseline gap-2">
+              <span className="text-[12px] font-semibold text-fg-3">{String(i + 1).padStart(2, "0")}</span>
+              <b className="text-[15px] font-semibold">{n.title}</b>
+            </p>
+            <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{n.text}</p>
+          </li>
+        ))}
+      </ol>
+    </Band>
   );
 }

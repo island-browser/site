@@ -1,181 +1,257 @@
-/* ------------------------------------------------------------------ hero */
+/* Home page. All colors come from the Native tokens in globals.css. */
 
-.heroCopy > * {
-  animation: rise var(--motion-enter) var(--ease-out) both;
+.title {
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 620;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.heroCopy > :nth-child(2) {
-  animation-delay: 60ms;
+.heading {
+  max-width: 14em;
+  font-size: clamp(30px, 3.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.heroCopy > :nth-child(3) {
-  animation-delay: 120ms;
+.note {
+  max-width: 58ch;
+  margin-top: 8px;
+  color: var(--text-2);
+  text-wrap: pretty;
 }
 
-.heroCopy > :nth-child(n + 4) {
-  animation-delay: 180ms;
+/* The start page's field, drawn. */
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  outline: 4px solid var(--accent-soft);
+  font-size: clamp(15px, 2vw, 18px);
+  text-align: left;
 }
 
-.mockupIn {
-  animation: rise var(--motion-reveal) var(--ease-out) 240ms both;
+.go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.window {
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fill);
+  font-size: 13px;
+}
+
+.paused {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 13px;
+}
+
+.plan {
+  container-type: inline-size;
+  padding: 22px 18px;
+}
+
+.graph {
+  position: relative;
+  width: 924px;
+  height: 440px;
+  margin-inline: auto;
+}
+
+.column {
+  display: none;
+}
+
+@container (max-width: 923px) {
+  .graph {
+    display: none;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+
+/* The column's connectors: a short line above every block but the first. */
+.column > * + * {
+  position: relative;
+  margin-top: 20px;
+}
+
+.column > * + *::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 24px;
+  width: 2px;
+  height: 20px;
+  background: var(--border-strong);
+}
+
+.branches {
+  display: grid;
+  gap: 8px;
+}
+
+@container (min-width: 560px) {
+  .branches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.node {
+  width: 100%;
+  padding: 12px 12px 12px 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.graph .node {
+  width: 148px;
+  height: 108px;
+  overflow: hidden;
+}
+
+/* The colored bar at the left edge; the node keeps its own hairline. */
+.step,
+.a,
+.b,
+.c,
+.join,
+.result {
+  box-shadow: inset 3px 0 0 var(--bar);
+}
+
+.step,
+.join {
+  --bar: var(--text-2);
+}
+
+.a {
+  --bar: var(--branch-a);
+}
+
+.b {
+  --bar: var(--branch-b);
+}
+
+.c {
+  --bar: var(--branch-c);
+}
+
+.result {
+  --bar: var(--success);
+}
+
+.question {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.nodeLabel {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.question .nodeLabel {
+  color: var(--accent-text);
+}
+
+.nodeTitle {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.edge-step,
+.edge-join,
+.edge-question {
+  stroke: var(--text-2);
+}
+
+.edge-a {
+  stroke: var(--branch-a);
+}
+
+.edge-b {
+  stroke: var(--branch-b);
+}
+
+.edge-c {
+  stroke: var(--branch-c);
+}
+
+.edge-result {
+  stroke: var(--success);
+}
+
+/* A piece of the browser's chrome, on its own grey. */
+.sidePicture {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy {
+    animation: rise var(--motion-enter) var(--ease-out) both;
+  }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ------------------------------------------------------------- research */
-
-/* The research turn as a plan: four steps joined by hairline connectors. */
-.lane {
-  display: grid;
-  gap: 12px;
-  counter-reset: step;
-}
-
-@media (min-width: 960px) {
-  .lane {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .step:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 30px;
-    right: -25px;
-    width: 24px;
-    height: 1px;
-    background: var(--border-strong);
-  }
-}
-
-.step {
-  position: relative;
-  padding: 16px;
-}
-
-/* ---------------------------------------------------------------- looks */
-
-/* A schematic of each look's window: sidebar rows and the page, drawn with neutral tokens. */
-.look {
-  display: grid;
-  grid-template-columns: 34% 1fr;
-  height: 132px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
-  user-select: none;
-}
-
-.lookSide {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 14px 8px;
-}
-
-.lookSide i {
-  display: block;
-  height: 10px;
-  border-radius: 4px;
-  background: var(--fill);
-}
-
-.lookSide i:nth-child(2) {
-  width: 80%;
-}
-
-.lookPage {
-  margin: 0;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.lookPage::before {
-  content: "";
-  display: block;
-  height: 18px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-}
-
-/* Native: a selected row in system blue, the full-bleed page. */
-.native .selected {
-  background: var(--selection);
-}
-
-/* Arc: the page floats on a rounded card inset in the window canvas. */
-.arc .lookPage {
-  margin: 8px 8px 8px 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: var(--shadow-card);
-}
-
-.arc .lookPage::before {
-  border-radius: 8px 8px 0 0;
-}
-
-.arc .selected {
-  background: var(--surface);
-}
-
-/* Graphite: the near-white sidebar with a hairline-outlined selected row. */
-.graphite .lookSide {
-  background: var(--surface-2);
-}
-
-.graphite .selected {
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-}
-
-/* ------------------------------------------------------------- first run */
-
-.welcome {
-  width: 100%;
-  max-width: 420px;
-  padding: 20px;
-  user-select: none;
-}
-
-.importRows {
-  margin: 12px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--border);
-  list-style: none;
-}
-
-.importRows li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  border-bottom: 1px solid var(--border);
-  font-size: 12.5px;
-}
-
-.box {
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  font-size: 10px;
-  line-height: 1;
-}
-
-.boxOn {
-  border-color: var(--selection);
-  background: var(--selection);
-  color: #FFFFFF;
 }

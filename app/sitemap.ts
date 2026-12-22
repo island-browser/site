@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: [string, number][] = [
     ["/", 1],
     ["/download/", 0.8],
+    ["/features/", 0.7],
     ["/docs/", 0.7],
     ...getGuideItems()
       .filter((item) => item.slug)

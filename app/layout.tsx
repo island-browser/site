@@ -5,8 +5,9 @@ import "./globals.css";
 
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteSidebar } from "@/components/site-sidebar";
 import { getVersion } from "@/lib/data";
+import { getGuideSections } from "@/lib/guide";
 import { description, siteUrl, tagline } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-script";
 
@@ -47,16 +48,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        {/* overflow-x: clip trims the cross markers at narrow widths without breaking sticky. */}
-        <div className="flex min-h-dvh flex-col overflow-x-clip">
+        <div className="shell">
           <a className="skip-link" href="#main">
             Skip to content
           </a>
-          <SiteHeader version={version} />
-          <main id="main" className="flex-1" tabIndex={-1}>
-            {children}
-          </main>
-          <SiteFooter version={version} />
+          <SiteSidebar version={version} guide={getGuideSections()} />
+          <div className="page-card">
+            <main id="main" className="flex-1" tabIndex={-1}>
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
         </div>
         <RevealObserver />
       </body>

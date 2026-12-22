@@ -129,15 +129,9 @@ export default function TechnicalReferencePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[264px_minmax(0,1fr)]">
-        <aside className="gutter border-b border-line py-6 lg:border-r lg:border-b-0 lg:!pr-6 lg:py-14">
-          <div className="lg:sticky lg:top-20">
-            <DocsToc items={TOC} />
-          </div>
-        </aside>
-
-        <div className="gutter min-w-0 py-14">
+      <div className="gutter min-w-0 py-10 sm:py-14">
           <div className="max-w-[760px]">
+            <DocsToc items={TOC} />
             <DocSection id="quick-start" title="Quick start">
               <p>
                 The quickest way in is a release from the <Link href="/download/">download
@@ -768,12 +762,11 @@ $ python3 scripts/version.py check`}
               <p>
                 Island does not support browser-store extensions, and it declines site permission
                 requests for now. Nothing on this site is a promise about dates or platforms, only a description
-                of the repository as it stands; <Link href="/#next">Coming next</Link> is a
+                of the repository as it stands; <Link href="/features/#next">Coming next</Link> is a
                 direction, not a schedule.
               </p>
             </DocSection>
           </div>
-        </div>
       </div>
     </div>
   );
