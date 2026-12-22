@@ -108,7 +108,7 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <section id="browser" aria-labelledby="privacy-browser" className="gutter scroll-mt-20 py-14">
+      <section id="browser" aria-labelledby="privacy-browser" className="gutter py-14">
         <h2 id="privacy-browser" className="h2">
           The browser
         </h2>

@@ -195,7 +195,7 @@ function summarize(md: string, fallback: string) {
   return fallback;
 }
 
-/** The home page only needs short summaries. Keep the rendered articles on their own routes. */
+/** Guide search only needs short summaries. Keep the rendered articles on their own routes. */
 export function getGuideTopics(): GuideTopic[] {
   return getGuideSections().flatMap(({ title: group, items }) =>
     items

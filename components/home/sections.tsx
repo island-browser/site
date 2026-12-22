@@ -1,477 +1,313 @@
-import { ArrowRight, ArrowUpRight, Check, Download } from "lucide-react";
-import Link from "next/link";
-
-import { Keys } from "@/components/keys";
-import { Band, SectionHeader } from "@/components/section";
 import {
-  acpCommand,
-  acpProviders,
-  comboFor,
-  mcpBridgeConfig,
-  mcpHttpConfig,
-  shortcutCount,
-  shortcuts,
-  toolCount,
-  toolGroups,
-} from "@/lib/content";
-import { getGuideTopics } from "@/lib/guide";
-import { PLATFORMS } from "@/lib/platforms";
-import { links } from "@/lib/site";
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  CornerDownLeft,
+  Download,
+  Globe,
+  Plus,
+  Sparkles,
+} from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { AgentTabs } from "./agent-tabs";
-import { BrowserMockup } from "./browser-mockup";
-import { GuideWorkspace } from "./guide-workspace";
+import { Key, Keys } from "@/components/keys";
+import { acpProviders, comboFor, shortcuts } from "@/lib/content";
+import { PLATFORMS } from "@/lib/platforms";
+
 import h from "./home.module.css";
+import { ResearchPlan } from "./research-plan";
+
+function DownloadButton({ version }: { version: string }) {
+  return (
+    <Link href="/download/" className="btn btn-primary !h-11">
+      <Download className="size-4" aria-hidden />
+      Download {version}
+    </Link>
+  );
+}
 
 export function Hero({ version }: { version: string }) {
   return (
-    <section aria-labelledby="hero-title" className="gutter pb-14">
-      <div className={`flex flex-col items-center pt-12 pb-9 text-center sm:pt-16 sm:pb-12 ${h.heroCopy}`}>
-        <h1 id="hero-title" className="display">A browser for research.</h1>
-        <p className="lede mt-4 max-w-[48ch]">
-          Group your tabs into spaces. Ask your agent to compare sources and write a report you can check.
+    <section aria-labelledby="hero-title" className="gutter flex flex-col items-center pt-14 pb-12 text-center sm:pt-20">
+      <div className={`flex flex-col items-center ${h.heroCopy}`}>
+        <h1 id="hero-title" className={h.title}>
+          A browser for research.
+        </h1>
+        <p className="mt-5 max-w-[58ch] text-[17px] text-fg-2 text-pretty sm:text-[20px]">
+          Ask a question. Your agent opens the sources, compares them and writes a report you can
+          check.
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
-          <Link href="/download/" className="btn btn-primary">
-            <Download className="size-4" aria-hidden />
-            Download {version}
-          </Link>
-          <Link href="/docs/" className="flex items-center gap-2 text-sm hover:underline">
-            Read the guide <ArrowRight className="size-4" aria-hidden />
-          </Link>
+        <div className="mt-7">
+          <DownloadButton version={version} />
         </div>
-        <p className="mt-4 text-xs text-fg-2">
+        <p className="mt-3 text-xs text-fg-2">
           Unsigned builds for macOS, Windows and Linux. The agent does not run on Windows yet.
         </p>
       </div>
-      <figure id="workspace" className={h.mockupIn}>
-        <GuideWorkspace topics={getGuideTopics()} />
-        <figcaption className="mt-4 text-center text-[13px] text-fg-2">
-          Workspace preview · Search the Island guide and open a result in a tab.
-        </figcaption>
-      </figure>
+      {/* A picture of the start page, not an input. */}
+      <div aria-hidden="true" className="mt-10 flex w-full max-w-[680px] flex-col items-center gap-4">
+        <div className="segmented">
+          <span>Search</span>
+          <span>Ask Agent</span>
+          <span aria-checked="true">Research</span>
+        </div>
+        <div className={h.ask}>
+          <span className="min-w-0 flex-1">Which laptop fits my budget and work?</span>
+          <span className={h.go}>
+            <ArrowRight className="size-5" />
+          </span>
+        </div>
+      </div>
     </section>
   );
 }
 
-const STEPS = [
-  {
-    kicker: "Ask",
-    title: "Ask on the start page",
-    text: "Pick Research and type the question. The agent opens a new space named after it.",
-  },
-  {
-    kicker: "Plan",
-    title: "Review the plan",
-    text: "Steps, branches, a join and a result in a Plan tab, as a graph or a list. Skip, restore, branch or expand a step.",
-  },
-  {
-    kicker: "Approve",
-    title: "Run when you say so",
-    text: "Nothing runs until you choose Run plan or Run one branch only. Cancel stops it.",
-  },
-  {
-    kicker: "Report",
-    title: "Read the report",
-    text: "Markdown that cites every claim, in a Report tab: copy it, save it as .md, or continue in the panel.",
-  },
-];
-
 export function Research() {
   return (
-    <Band id="research" labelledBy="research-title">
-      <SectionHeader
-        id="research-title"
-        label="Research"
-        title="Research that is planned before it runs."
-        lede={
-          <>
-            Research sends a question to your agent with Island&rsquo;s browser tools: it opens
-            sources in tabs, compares them and finishes with a cited report. The agent first proposes a
-            plan, at most three levels of branching deep, and waits for you.
-          </>
-        }
-        action={
-          <Link href="/docs/technical/#research" className="btn btn-secondary">
-            How research works <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
-      />
-      <ol className={`gutter pb-16 sm:pb-20 ${h.lane}`} aria-label="A research turn">
-        {STEPS.map((st, i) => (
-          <li key={st.kicker} className={`card ${h.step}`} data-reveal>
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-semibold text-fg-2">
-                {i + 1}. {st.kicker}
-              </span>
-            </span>
-            <b className="mt-2 block text-[15px] font-semibold">{st.title}</b>
-            <span className="mt-1 block text-[13.5px] leading-snug text-fg-2">{st.text}</span>
-          </li>
-        ))}
-      </ol>
-    </Band>
-  );
-}
-
-const LOOKS = [
-  {
-    id: "native",
-    name: "Native",
-    note: "Default for new profiles",
-    text: "A grey source-list sidebar, a segmented space switcher, neutral selection, and page state as indicators in the address field. No space colors.",
-  },
-  {
-    id: "arc",
-    name: "Arc",
-    note: "Existing profiles keep it",
-    text: "The sidebar and window margin tinted by the space, the page on an inset rounded card, and a frameless window on macOS.",
-  },
-  {
-    id: "graphite",
-    name: "Graphite",
-    note: "The original sidebar",
-    text: "Neutral greys and hairlines, a near-white sidebar, and an outlined selected row.",
-  },
-] as const;
-
-export function Looks() {
-  return (
-    <Band id="looks" labelledBy="looks-title">
-      <SectionHeader
-        id="looks-title"
-        label="Looks"
-        title="Three looks, one browser."
-        lede="Settings → Appearance starts with a look preset. Change any control (space color, tint, sidebar side, corner radius, density, font, shadow, full bleed) and the look becomes Custom."
-      />
-      <ul className="gutter grid grid-cols-1 gap-4 pb-16 sm:pb-20 md:grid-cols-3">
-        {LOOKS.map((l) => (
-          <li key={l.id} className="card" data-reveal>
-            <div className={`${h.look} ${h[l.id]}`} aria-hidden="true">
-              <div className={h.lookSide}>
-                <i />
-                <i className={h.selected} />
-                <i />
-                <i />
-              </div>
-              <div className={h.lookPage} />
-            </div>
-            <div className="p-4">
-              <p className="flex items-baseline justify-between gap-3">
-                <b className="text-[15px] font-semibold">{l.name}</b>
-                <span className="text-[12px] text-fg-2">{l.note}</span>
-              </p>
-              <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{l.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <details className="gutter pb-12">
-        <summary className="cursor-pointer text-sm font-medium">Explore the Native sidebar</summary>
-        <div className="mt-6"><BrowserMockup /></div>
-      </details>
-    </Band>
-  );
-}
-
-export function Agents() {
-  const tabs = [
-    {
-      id: "acp",
-      label: "ACP agents",
-      short: "ACP",
-      filename: "the agent that runs in the sidebar",
-      lang: "shell" as const,
-      code: acpCommand,
-      note: "Island hands every provider the browser tools and tells it which tab you are looking at.",
-    },
-    {
-      id: "http",
-      label: "HTTP (MCP)",
-      short: "HTTP",
-      filename: "mcp.json · Claude Code, Cursor, any MCP client",
-      lang: "json" as const,
-      code: mcpHttpConfig,
-      note: "Settings → Agent & tools shows this config with the current token, ready to copy. The port is 9223 unless it is taken.",
-    },
-    {
-      id: "stdio",
-      label: "stdio bridge",
-      short: "stdio",
-      filename: "mcp.json · clients that only speak stdio",
-      lang: "json" as const,
-      code: mcpBridgeConfig,
-      note: "The bundled island_mcp_bridge reads the port and token from agent-endpoint.json for you.",
-    },
-  ];
-
-  return (
-    <Band id="agents" labelledBy="agents-title">
-      <SectionHeader
-        id="agents-title"
-        label="Made for agents"
-        title="Bring your agent. Lend it the browser."
-        lede={
-          <>
-            <Keys combo={comboFor("toggle_agent")} /> opens an Agent Client Protocol agent beside the
-            page. Replies stream in as Markdown, and it asks before it submits, buys, posts or deletes. Any MCP client can
-            use the same tools: Island listens on <code className="icode">127.0.0.1</code> only,
-            behind a bearer token that changes on every launch. Both work on macOS and Linux, not on
-            Windows yet.
-          </>
-        }
-        action={
-          <Link href="/docs/technical/#agents" className="btn btn-secondary">
-            Set up an agent <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
-      />
-      <div className="gutter grid grid-cols-1 gap-6 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6" data-reveal>
-          <AgentTabs tabs={tabs} />
-          <div>
-            <div className="mb-2 flex items-baseline justify-between gap-4 px-1">
-              <h3 className="label">ACP providers</h3>
-              <span className="text-[12px] text-fg-2">Settings → Agent &amp; tools</span>
-            </div>
-            <ul className="card">
-              {acpProviders.map((p) => (
-                <li key={p.id} className="card-row flex-col !items-start !gap-1 sm:flex-row sm:!items-center sm:justify-between sm:!gap-4">
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-[14px] font-semibold">{p.name}</span>
-                    <span className="text-[12px] text-fg-2">{p.needs}</span>
-                  </span>
-                  <code className="min-w-0 break-all font-mono text-[12px] sm:text-right">{p.command}</code>
-                </li>
-              ))}
-            </ul>
+    <section id="research" aria-labelledby="research-title" className="pb-14">
+      <h2 id="research-title" className="sr-only">
+        Research
+      </h2>
+      <div className="px-3 sm:px-6 lg:px-10" data-reveal>
+        <div
+          role="img"
+          aria-label="Sample plan in an Island window, paused until you approve it. The question, which laptop fits my budget and work, leads to a shortlist of current laptops and three branches: professional reviews with battery and keyboard tests, retailer prices with stock and return policies, and owner forums. The branches join to weigh reviews, prices and owners, and the result is a recommendation."
+          className={h.window}
+        >
+          <div className={h.toolbar}>
+            <ChevronLeft className="size-4 flex-none text-fg-2" />
+            <ChevronRight className="size-4 flex-none text-fg-2" />
+            <span className={h.address}>Research plan</span>
           </div>
-        </div>
-        <div className="min-w-0" data-reveal>
-          <div className="mb-2 flex items-baseline justify-between gap-4 px-1">
-            <h3 className="label">All {toolCount} tools</h3>
-            <span className="font-mono text-[12px] text-fg-2">browser_* · page_*</span>
+          <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
+            <b className="text-[15px] font-semibold">Sample plan</b>
+            <span className={h.paused}>Paused · nothing runs until you approve</span>
+            <span className="btn btn-primary btn-sm ml-auto">Run plan</span>
           </div>
-          <dl className="card">
-            {toolGroups.map((g) => (
-              <div key={g.label} className="card-row !items-start">
-                <dt className="w-[68px] flex-none pt-0.5 text-[13px] font-semibold">{g.label}</dt>
-                <dd className="min-w-0">
-                  <ul className="flex flex-wrap gap-1.5">
-                    {g.tools.map((t) => (
-                      <li key={t}>
-                        <code className="inline-flex h-6 items-center rounded-[5px] bg-fill px-1.5 font-mono text-[11.5px]">{t}</code>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-1.5 text-[13px] text-fg-2">{g.summary}</p>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ResearchPlan />
         </div>
       </div>
-    </Band>
+      <div className="gutter mt-6 grid gap-7 md:grid-cols-2 md:gap-14" data-reveal>
+        <div>
+          <h3 className="text-[19px] font-semibold">You approve the plan</h3>
+          <p className={h.note}>
+            The agent proposes a plan first. Skip a step, branch from one or give a step an
+            instruction. Nothing runs until you press Run plan.
+          </p>
+        </div>
+        <div>
+          <h3 className="text-[19px] font-semibold">You can check the answer</h3>
+          <p className={h.note}>
+            The answer opens as a report that cites every claim. Edit it, save it as Markdown or
+            continue in the agent panel. Island keeps the five previous versions.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** A heading and text on one side, a picture or table on the other; stacked when narrow. */
+function Split({
+  id,
+  title,
+  text,
+  children,
+  extra,
+  top = false,
+}: {
+  id: string;
+  title: ReactNode;
+  text: ReactNode;
+  extra?: ReactNode;
+  top?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="gutter border-t border-line py-16 sm:py-[72px]">
+      <div className={`flex flex-wrap gap-x-14 gap-y-8 ${top ? "items-start" : "items-center"}`} data-reveal>
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col items-start gap-4">
+          <h2 id={`${id}-title`} className={h.heading}>
+            {title}
+          </h2>
+          <p className="max-w-[58ch] text-[17px] text-fg-2 text-pretty">{text}</p>
+          {extra}
+        </div>
+        <div className="min-w-0 flex-[1_1_360px]">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+const PROMPTS = [
+  "Summarize this page in five bullet points",
+  "Find the pricing on this site and compare the plans",
+  "List my open tabs and group them into spaces",
+];
+
+export function Agents() {
+  const names = acpProviders.map((p) => p.name);
+  return (
+    <Split
+      id="agents"
+      title="Your agent, next to the page."
+      text={
+        <>
+          Run {names.slice(0, -1).join(", ")} or {names.at(-1)} beside the page. Island does not
+          bundle a model: it starts the agent you already use. It works on macOS and Linux, not on
+          Windows yet.
+        </>
+      }
+      extra={
+        <>
+          <p className="keys-lg flex items-center gap-3">
+            <Keys combo={comboFor("toggle_agent")} /> opens it
+          </p>
+          <Link href="/docs/technical/#agents" className="link inline-flex min-h-11 items-center gap-1.5">
+            Set up an agent <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </>
+      }
+    >
+      <div role="img" aria-label="The agent panel with three suggested requests" className={h.sidePicture}>
+        <p className="flex items-center gap-2.5 text-sm font-semibold">
+          <Sparkles className="size-4" /> Claude Code
+        </p>
+        <p className="text-lg font-semibold">What should we do?</p>
+        <ul className="card">
+          {PROMPTS.map((p) => (
+            <li key={p} className="card-row !min-h-11 text-sm">
+              <ArrowRight className="size-3.5 flex-none text-fg-2" />
+              {p}
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-surface p-3.5 text-sm text-fg-2">
+          Ask anything, or tell it what to do
+          <span className="kbd">
+            <CornerDownLeft className="size-3" />
+          </span>
+        </div>
+      </div>
+    </Split>
+  );
+}
+
+const TREE = [
+  { label: "Laptop research", Icon: BookOpen, selected: true },
+  { label: "Professional reviews", Icon: Globe, child: true },
+  { label: "Retailer prices", Icon: Globe, child: true },
+  { label: "Project notes", Icon: BookOpen, child: true },
+  { label: "New Tab", Icon: Plus },
+];
+
+export function Spaces() {
+  return (
+    <Split
+      id="spaces"
+      title="A space for each part of life."
+      text="Give work, travel and study a space each. Every space keeps its own tabs and website sign-ins."
+    >
+      <div role="img" aria-label="Island's sidebar with a Work space and its tabs" className={h.sidePicture}>
+        <div>
+          <p className="nav-label pt-1">Work · Tabs</p>
+          {TREE.map(({ label, Icon, selected, child }) => (
+            <p key={label} className={`nav-row ${child ? "!pl-7" : ""}`} aria-current={selected || undefined}>
+              <Icon />
+              {label}
+            </p>
+          ))}
+        </div>
+        <div className="segmented [&>span]:flex-1">
+          <span aria-checked="true">Work</span>
+          <span>Travel</span>
+          <span>Study</span>
+        </div>
+      </div>
+    </Split>
   );
 }
 
 const HOME_SHORTCUTS = [
   "command_palette",
   "toggle_agent",
-  "toggle_sidebar",
   "toggle_split",
-  "find_in_page",
   "reader_mode",
+  "toggle_sidebar",
   "tab_overview",
-  "cheatsheet",
 ];
 
-export function KeyboardSection({ version }: { version: string }) {
-  const items = HOME_SHORTCUTS.map((id) => shortcuts.find((s) => s.id === id)!);
+export function PrivacySection() {
   return (
-    <Band id="keyboard" labelledBy="keyboard-title">
-      <SectionHeader
-        id="keyboard-title"
-        label="Keyboard first"
-        title="One keystroke from anything."
-        lede={
-          <>
-            Island {version} has {shortcutCount} actions with a default binding, and each one can be re-recorded in
-            Settings → Shortcuts. Shown for macOS; on Windows and Linux use{" "}
-            <Keys combo={["Ctrl"]} /> for <Keys combo={["Cmd"]} /> and <Keys combo={["Alt"]} /> for{" "}
-            <Keys combo={["Opt"]} />.
-          </>
-        }
-        action={
-          <Link href="/docs/technical/#shortcuts" className="btn btn-secondary">
-            All shortcuts <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
-      />
-      <ul className="gutter grid grid-cols-2 gap-3 pb-16 sm:pb-20 lg:grid-cols-4">
-        {items.map((s) => (
-          <li key={s.id} className="card keys-lg flex min-h-[104px] flex-col justify-between gap-5 p-4" data-reveal>
-            <span className="flex items-start justify-between gap-2">
-              <Keys combo={comboFor(s.id)} />
-            </span>
-            <span className="text-[14px] text-fg-2">{s.action}</span>
+    <Split
+      id="privacy"
+      title="Your history stays on your computer."
+      text="Ads and trackers are blocked before they load. History search runs on your computer, and your history stays there."
+      extra={
+        <Link href="/privacy/#browser" className="link inline-flex min-h-11 items-center gap-1.5">
+          What Island sends and keeps <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      }
+    >
+      <ul>
+        {HOME_SHORTCUTS.map((id) => (
+          <li key={id} className="keys-lg flex items-center justify-between gap-4 border-b border-line-strong py-3.5">
+            <span>{shortcuts.find((s) => s.id === id)!.action}</span>
+            <Keys combo={comboFor(id)} />
           </li>
         ))}
       </ul>
-    </Band>
+      <p className="mt-3 text-[13px] text-fg-2">
+        Shown for macOS; on Windows and Linux use <Key k="Ctrl" /> for <Key k="Cmd" /> and{" "}
+        <Key k="Alt" /> for <Key k="Opt" />.{" "}
+        <Link href="/docs/technical/#shortcuts" className="link">
+          All shortcuts
+        </Link>
+      </p>
+    </Split>
   );
+}
+
+/** Platforms that share a name and a status read as one row: "Windows · x64, arm64". */
+function platformRows() {
+  const rows: { name: string; details: string[]; verified: boolean }[] = [];
+  for (const p of PLATFORMS) {
+    const row = rows.find((r) => r.name === p.name && r.verified === p.verified && p.name !== "macOS");
+    if (row) row.details.push(p.detail);
+    else rows.push({ name: p.name, details: [p.detail], verified: p.verified });
+  }
+  return rows;
 }
 
 export function Availability({ version }: { version: string }) {
   return (
-    <Band id="availability" labelledBy="availability-title">
-      <div className="gutter grid grid-cols-1 gap-10 py-16 sm:py-20 lg:grid-cols-2">
-        <div className="flex flex-col gap-8" data-reveal>
-          <div>
-            <p className="label mb-3">Availability</p>
-            <h2 id="availability-title" className="h2">
-              Six targets, one verified.
-            </h2>
-            <p className="lede mt-4">
-              Every release is built, tested and packaged for macOS, Windows and Linux, on x64 and
-              arm64, as unsigned builds with a checksum file. Only macOS on Apple silicon has been
-              run by hand so far. On Windows the agent, Research and the MCP tools do not work yet.
-            </p>
-          </div>
-          <ul className="card">
-            {PLATFORMS.map((p) => (
-              <li key={p.target} className="card-row justify-between">
-                <span className="text-[14px] font-semibold">
-                  {p.name} <span className="font-normal text-fg-2">· {p.detail}</span>
-                </span>
-                <span className="tag">
-                  <span className={`dot ${p.verified ? "text-success" : "text-fg-3"}`} aria-hidden="true" />
-                  {p.verified ? "Verified" : "Packaged, unverified"}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div>
-            <Link href="/download/" className="btn btn-primary">
-              <Download className="size-4" aria-hidden /> Download {version}
-            </Link>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-8" data-reveal>
-          <div>
-            <p className="label mb-3">First run</p>
-            <h2 className="h2">A welcome that offers, never blocks.</h2>
-            <p className="lede mt-4">
-              A fresh install shows one card: pick a theme, tick the browsers to import from, and
-              start browsing. Escape skips it, and Settings can import again at any time.
-            </p>
-          </div>
-          <div className={`card ${h.welcome}`} aria-hidden="true">
-            <p className="text-[15px] font-semibold">Welcome to Island</p>
-            <p className="mt-1 text-[12.5px] text-fg-2">
-              Choose how Island looks, and bring your bookmarks and spaces from the browser you were
-              using.
-            </p>
-            <div className="segmented mt-4 w-full [&>span]:flex-1">
-              <span aria-checked="true">System</span>
-              <span>Light</span>
-              <span>Dark</span>
-            </div>
-            <ul className={h.importRows}>
-              <li>
-                <span className={`${h.box} ${h.boxOn}`}>
-                  <Check className="size-3" />
-                </span>{" "}
-                Arc — 4 spaces, 23 pinned tabs
-              </li>
-              <li>
-                <span className={`${h.box} ${h.boxOn}`}>
-                  <Check className="size-3" />
-                </span>{" "}
-                Google Chrome
-              </li>
-              <li>
-                <span className={h.box} /> Firefox
-              </li>
-            </ul>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="btn btn-primary btn-sm">Import and start</span>
-              <span className="btn btn-secondary btn-sm">Start browsing</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Band>
-  );
-}
-
-const NEXT = [
-  {
-    title: "Everyday browsing",
-    text: "Folders for pinned tabs, a downloads popover, a now-playing control with per-tab mute, and optional auto-archive of old tabs.",
-  },
-  {
-    title: "Reading",
-    text: "Highlights with notes, and Read later as an offline Reader copy.",
-  },
-  {
-    title: "A Library",
-    text: "island://library, to search reports, highlights, saved pages and archived tabs together, all on the device.",
-  },
-  {
-    title: "Release readiness",
-    text: "Updates checked against Island's own signed manifest, history import from Chrome, Safari and Firefox, and local crash reports that are uploaded only if you agree.",
-  },
-];
-
-export function ComingNext() {
-  return (
-    <Band id="next" labelledBy="next-title">
-      <SectionHeader
-        id="next-title"
-        label="Coming next"
-        tag={<span className="tag tag-next">Roadmap · not in a release</span>}
-        title="Work in progress"
-        lede="These plans may change before release."
-      />
-      <ol className="gutter grid grid-cols-1 gap-3 pb-16 sm:pb-20 md:grid-cols-2">
-        {NEXT.map((n, i) => (
-          <li key={n.title} className="rounded-[10px] border border-dashed border-line-strong p-4" data-reveal>
-            <p className="flex items-baseline gap-2">
-              <span className="text-[12px] font-semibold text-fg-3">{String(i + 1).padStart(2, "0")}</span>
-              <b className="text-[15px] font-semibold">{n.title}</b>
-            </p>
-            <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{n.text}</p>
-          </li>
-        ))}
-      </ol>
-    </Band>
-  );
-}
-
-export function OpenSource() {
-  return (
-    <Band labelledBy="source-title">
-      <div className="gutter flex flex-col items-start gap-8 py-16 sm:py-24 lg:flex-row lg:items-end lg:justify-between" data-reveal>
-        <div className="max-w-[640px]">
-          <p className="label mb-3">Source code</p>
-          <h2 id="source-title" className="h1">
-            Build Island locally.
-          </h2>
-          <p className="lede mt-5">
-            Island uses the MIT license. The repository includes the source, design notes and build instructions.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <a href={links.repo} className="btn btn-primary">
-            Visit the repository <ArrowUpRight className="size-4" aria-hidden />
-          </a>
-          <Link href="/docs/technical/#quick-start" className="btn btn-secondary">
-            Build from source
-          </Link>
-        </div>
-      </div>
-    </Band>
+    <Split
+      id="availability"
+      top
+      title="Early, and honest about it."
+      text="Island is before 1.0 and its builds are not signed yet. Only macOS on Apple silicon has been run by hand so far."
+      extra={<DownloadButton version={version} />}
+    >
+      <table className="w-full border-t border-line-strong text-left text-[15px]">
+        <caption className="sr-only">Platforms and how far each one is verified</caption>
+        <tbody>
+          {platformRows().map((r) => (
+            <tr key={r.name + r.details[0]} className="border-b border-line-strong align-baseline max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:py-3">
+              <th scope="row" className="w-24 font-semibold sm:py-4">
+                {r.name}
+              </th>
+              <td className="pr-4 sm:w-32 sm:py-4">{r.details.join(", ")}</td>
+              <td className={`max-sm:w-full sm:py-4 ${r.verified ? "text-fg" : "text-fg-2"}`}>
+                {r.verified && <span className="dot text-success mr-2 align-middle" aria-hidden />}
+                {r.verified ? "Built and run on real hardware" : "Packaged, not verified"}
+                {r.name === "Windows" && ". The agent does not work here yet"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Split>
   );
 }

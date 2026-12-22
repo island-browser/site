@@ -1,77 +1,41 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import type { GuideSection } from "@/lib/guide";
 
-function List({ sections, current }: { sections: GuideSection[]; current: string }) {
+/** The user guide's contents (from SUMMARY.md), shown inside the site panel on /docs/ pages. */
+export function GuideNav({ sections, path }: { sections: GuideSection[]; path: string }) {
+  const current = (href: string) => (href === path ? "page" : undefined);
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {sections.map((section) => (
         <div key={section.title ?? "top"}>
-          {section.title && <p className="label mb-1.5 px-2.5">{section.title}</p>}
-          <ul className="space-y-0.5 text-sm">
-            {section.items.map((item) => {
-              const active = item.slug === current;
-              return (
+          {section.title && <p className="nav-label">{section.title}</p>}
+          <ul className="space-y-0.5">
+            {section.items
+              // The landing page is the "Guide" row above.
+              .filter((item) => item.slug)
+              .map((item) => (
                 <li key={item.file}>
                   <Link
                     href={item.href}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={current(item.href)}
                     style={item.depth ? { paddingLeft: `${10 + item.depth * 12}px` } : undefined}
-                    className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 transition-colors ${
-                      active ? "bg-fill font-semibold text-fg" : "text-fg-2 hover:bg-hover hover:text-fg"
-                    }`}
+                    className="nav-row justify-between"
                   >
                     <span>{item.title}</span>
-                    {item.planned && <span className="text-[11px] font-normal text-fg-3">Planned</span>}
+                    {item.planned && <span className="text-[11px] font-normal text-fg-2">Planned</span>}
                   </Link>
                 </li>
-              );
-            })}
+              ))}
           </ul>
         </div>
       ))}
       <div>
-        <p className="label mb-1.5 px-2.5">More</p>
-        <ul className="space-y-0.5 text-sm">
-          <li>
-            <Link href="/docs/technical/" className="block rounded-md px-2.5 py-1.5 text-fg-2 transition-colors hover:bg-hover hover:text-fg">
-              Technical reference
-            </Link>
-          </li>
-        </ul>
+        <p className="nav-label">More</p>
+        <Link href="/docs/technical/" className="nav-row" aria-current={current("/docs/technical/")}>
+          Technical reference
+        </Link>
       </div>
     </div>
-  );
-}
-
-/** Guide navigation built from SUMMARY.md: a sticky column on wide screens, a disclosure on phones. */
-export function GuideSidebar({
-  sections,
-  current,
-  currentTitle,
-}: {
-  sections: GuideSection[];
-  current: string;
-  currentTitle: string;
-}) {
-  return (
-    <>
-      <nav aria-label="User guide" className="hidden lg:block">
-        <List sections={sections} current={current} />
-      </nav>
-      <details className="card group lg:hidden">
-        <summary className="flex h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
-          <span className="truncate">
-            <span className="text-fg-2">Guide: </span>
-            {currentTitle}
-          </span>
-          <ChevronDown className="size-4 flex-none text-fg-2 group-open:rotate-180" aria-hidden />
-        </summary>
-        <nav aria-label="User guide (mobile)" className="border-t border-line px-2 py-3">
-          <List sections={sections} current={current} />
-        </nav>
-      </details>
-    </>
   );
 }

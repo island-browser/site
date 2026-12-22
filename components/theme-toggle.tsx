@@ -1,26 +1,9 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
+import type { KeyboardEvent } from "react";
 
 import { type ThemePreference, useTheme } from "@/lib/theme";
-
-/** Header button: flips between light and dark. */
-export function ThemeToggle() {
-  const { resolved, setTheme } = useTheme();
-  const next = resolved === "dark" ? "light" : "dark";
-  return (
-    <button
-      type="button"
-      className="icon-btn"
-      onClick={() => setTheme(next)}
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
-    >
-      <Sun className="size-4 hidden dark:block" aria-hidden />
-      <Moon className="size-4 dark:hidden" aria-hidden />
-    </button>
-  );
-}
 
 const OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
   { value: "system", label: "System", Icon: Monitor },
@@ -28,14 +11,27 @@ const OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
   { value: "dark", label: "Dark", Icon: Moon },
 ];
 
-/** Footer control: system / light / dark as a segmented radio group. */
+/** Panel control: system / light / dark as a segmented radio group. */
 export function ThemeSwitcher() {
   const { preference, setTheme } = useTheme();
+
+  // Arrow keys move and select, wrapping around.
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const from = OPTIONS.findIndex((o) => o.value === preference);
+    const to = (from + step + OPTIONS.length) % OPTIONS.length;
+    setTheme(OPTIONS[to].value);
+    (e.currentTarget.children[to] as HTMLElement).focus();
+  }
+
   return (
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="segmented"
+      onKeyDown={onKeyDown}
+      className="segmented w-full [&>button]:flex-1 [&>button]:!px-1"
     >
       {OPTIONS.map(({ value, label, Icon }) => {
         const active = preference === value;
@@ -45,12 +41,13 @@ export function ThemeSwitcher() {
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active ? 0 : -1}
             title={label}
             onClick={() => setTheme(value)}
             className="gap-1.5"
           >
             <Icon className="size-3.5" aria-hidden />
-            <span className="max-sm:sr-only">{label}</span>
+            <span>{label}</span>
           </button>
         );
       })}

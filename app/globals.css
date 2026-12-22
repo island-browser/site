@@ -154,7 +154,13 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 72px;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 8px;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -164,7 +170,7 @@
   }
 
   body {
-    background: var(--surface);
+    background: var(--background);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -216,15 +222,134 @@
     transform: translateY(0);
   }
 
+  /* The site is laid out like the browser: a side panel, and the page on a card beside it. */
+  .shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .page-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    /* clip, not hidden: rounded corners without breaking sticky children. */
+    overflow: clip;
+  }
+
+  @media (min-width: 640px) {
+    .page-card {
+      margin: 0 8px 8px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-window);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shell {
+      flex-direction: row;
+    }
+
+    .page-card {
+      margin: 8px 8px 8px 0;
+    }
+  }
+
+  .panel {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 248px;
+    height: 100dvh;
+    padding: 12px;
+  }
+
+  .panel-scroll {
+    flex: 1;
+    min-height: 0;
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-y: auto;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 56px;
+    padding-inline: 16px 8px;
+    background: var(--background);
+  }
+
+  .topbar-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100dvh - 56px);
+    padding: 8px 12px 16px;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--background);
+    box-shadow: var(--shadow-window);
+  }
+
+  .topbar-menu .nav-row {
+    min-height: 44px;
+  }
+
+  .topbar-menu .segmented > button {
+    height: 44px;
+  }
+
+  /* A source-list row: neutral selection, never accent (DESIGN.md). */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+    transition: background-color var(--motion-fast) var(--ease-out);
+  }
+
+  .nav-row:hover {
+    background: var(--hover);
+  }
+
+  .nav-row[aria-current] {
+    background: var(--segment-selected);
+    box-shadow: inset 0 0 0 1px var(--segment-outline);
+    font-weight: 550;
+  }
+
+  .nav-row > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: var(--text-2);
+  }
+
+  .nav-label {
+    padding: 0 10px 4px;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
   /* The 1200px column every section sits in, on the page. */
   .frame {
     position: relative;
-    margin-inline: auto;
-    width: 100%;
-    max-width: 1200px;
-  }
-
-  .frame-inner {
     margin-inline: auto;
     width: 100%;
     max-width: 1200px;
@@ -439,7 +564,7 @@
     padding-inline: 8px;
     border-radius: 999px;
     background: var(--fill);
-    color: var(--text-2);
+    color: var(--text);
     font-size: 12px;
     font-weight: 500;
     line-height: 1;
@@ -518,14 +643,10 @@
     height: 26px;
     padding-inline: 12px;
     border-radius: 6px;
-    color: var(--text-2);
+    color: var(--text);
     font-size: 13px;
     white-space: nowrap;
     transition: color var(--motion-fast) var(--ease-out);
-  }
-
-  .segmented :is(a, button, span):hover {
-    color: var(--text);
   }
 
   .segmented [aria-current="page"],
@@ -819,7 +940,7 @@
   .guide-body h2,
   .guide-body h3,
   .guide-body h4 {
-    scroll-margin-top: 88px;
+    scroll-margin-top: 16px;
     color: var(--text);
   }
 

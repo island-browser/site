@@ -31,7 +31,6 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   if (!page) notFound();
   return (
     <GuideView
-      item={page.item}
       title={page.title}
       planned={page.item.planned}
       editUrl={page.editUrl}

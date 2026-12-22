@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { GuideSearch } from "@/components/docs/guide-search";
 import { GuideView } from "@/components/docs/guide-view";
-import { getGuideLanding, getGuidePage, getGuideSections } from "@/lib/guide";
+import { getGuideLanding, getGuidePage, getGuideSections, getGuideTopics } from "@/lib/guide";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,13 +23,13 @@ export default function DocsLandingPage() {
 
   return (
     <GuideView
-      item={page.item}
       title={page.title}
       planned={false}
       editUrl={page.editUrl}
       prev={null}
       next={sections[0]?.items[0] ?? null}
     >
+      <GuideSearch topics={getGuideTopics()} />
       <div className="prose guide-body" dangerouslySetInnerHTML={{ __html: page.html }} />
       <div className="prose guide-body mt-11">
 
@@ -47,7 +48,7 @@ export default function DocsLandingPage() {
                     <Link href={item.href} className="flex-1 text-fg hover:underline">
                       {item.title}
                     </Link>
-                    {item.planned && <span className="text-[11px] text-fg-3">Planned</span>}
+                    {item.planned && <span className="text-[11px] text-fg-2">Planned</span>}
                   </li>
                 ))}
               </ul>

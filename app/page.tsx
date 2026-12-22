@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 
-import { Features } from "@/components/home/features";
 import {
   Agents,
   Availability,
-  ComingNext,
   Hero,
-  KeyboardSection,
-  Looks,
-  OpenSource,
+  PrivacySection,
   Research,
+  Spaces,
 } from "@/components/home/sections";
-import { Band } from "@/components/section";
+import { OldAnchors } from "@/components/old-anchors";
 import { getVersion } from "@/lib/data";
 import { absoluteUrl, description, links } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -48,17 +45,13 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+      <OldAnchors />
       <Hero version={version} />
-      <Band id="features" labelledBy="features-title">
-        <Features version={version} />
-      </Band>
       <Research />
       <Agents />
-      <Looks />
-      <KeyboardSection version={version} />
+      <Spaces />
+      <PrivacySection />
       <Availability version={version} />
-      <ComingNext />
-      <OpenSource />
     </div>
   );
 }

@@ -26,6 +26,7 @@ export function SectionHeader({
   id,
   action,
   tag,
+  level = 2,
 }: {
   label: string;
   title: ReactNode;
@@ -34,7 +35,10 @@ export function SectionHeader({
   action?: ReactNode;
   /** A status pill next to the label, such as "Roadmap". */
   tag?: ReactNode;
+  /** 1 when this header opens the page. */
+  level?: 1 | 2;
 }) {
+  const Heading = `h${level}` as const;
   return (
     <div className="gutter flex flex-col gap-6 pt-16 pb-8 sm:pt-20 lg:flex-row lg:items-end lg:justify-between" data-reveal>
       <div className="max-w-[680px]">
@@ -42,9 +46,9 @@ export function SectionHeader({
           <p className="label">{label}</p>
           {tag}
         </div>
-        <h2 id={id} className="h2">
+        <Heading id={id} className={level === 1 ? "h1" : "h2"}>
           {title}
-        </h2>
+        </Heading>
         {lede && <p className="lede mt-4">{lede}</p>}
       </div>
       {action && <div className="flex-none">{action}</div>}
