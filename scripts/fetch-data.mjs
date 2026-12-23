@@ -51,7 +51,7 @@ function readLocal(file) {
 
 const isVersionTag = (tag) => /^v\d+\.\d+\.\d+/.test(tag ?? "");
 
-// Newest published vX.Y.Z release; the hourly deploy gate in deploy.yml picks the same one.
+// Newest published vX.Y.Z release.
 function newestReleaseTag(list) {
   const versioned = list.filter((r) => isVersionTag(r.tag_name));
   versioned.sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""));

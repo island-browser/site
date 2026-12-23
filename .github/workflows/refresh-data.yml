@@ -2,7 +2,7 @@ name: Refresh release data
 
 # Vercel builds the site on every push to main. This workflow gives it something to build when the
 # browser repo publishes: it runs scripts/fetch-data.mjs and commits data/ when anything changed.
-# Pushes made with the workflow token do not start other workflows, so deploy.yml is unaffected.
+# Pushes made with the workflow token do not start other workflows, so check.yml does not run on them.
 
 on:
   schedule:
