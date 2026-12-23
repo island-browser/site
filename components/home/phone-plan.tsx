@@ -33,7 +33,7 @@ export function PhonePlan({ label }: { label: string }) {
         </div>
       </div>
       <div className={h.phoneRun}>
-        <span>Nothing runs until you approve</span>
+        <span>Waiting for your approval</span>
         <span className="btn btn-primary flex-none">Run plan</span>
       </div>
     </div>

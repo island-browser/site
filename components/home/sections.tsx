@@ -109,8 +109,8 @@ export function Research() {
         <div>
           <h3 className="text-[19px] font-semibold">You approve the plan</h3>
           <p className={h.note}>
-            The agent proposes a plan first. Skip a step, branch from one or give a step an
-            instruction. Nothing runs until you press Run plan.
+            The agent is told to propose a plan first. Skip a step, branch from one or give a step
+            an instruction. Island sends the plan to be carried out only when you press Run plan.
           </p>
         </div>
         <div>
