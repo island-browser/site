@@ -72,7 +72,7 @@ const GROUPS: Group[] = [
       { Icon: TextSearch, title: "Address bar search", text: "Type words, not an address, and get results from Google, DuckDuckGo or Yandex." },
       { Icon: BookOpen, title: "Reader view", text: "The article alone, with text size, width and Auto, Light, Sepia or Dark.", keys: "reader_mode" },
       { Icon: Search, title: "Find in page", text: "A match count and match case, with next and previous.", keys: "find_in_page" },
-      { Icon: Shield, title: "Ad and tracker blocking", text: "EasyList and EasyPrivacy in Brave's adblock engine, with a per-site allowlist.", value: "On" },
+      { Icon: Shield, title: "Ad and tracker blocking", text: "EasyList and EasyPrivacy in Brave's adblock engine, with a per-site allowlist. Works in tabs, not in Peek yet.", value: "On" },
       { Icon: Bookmark, title: "Bookmarks and favorites", text: "A local library with folders, and favorites for every space or just one." },
       { Icon: History, title: "History search", text: "Up to 50,000 visits, kept on this device and searched from the command palette.", keys: "command_palette" },
     ],
