@@ -84,7 +84,7 @@ const GROUPS: Group[] = [
     rows: [
       { Icon: Sparkles, title: "Agent in the sidebar", text: "Claude Code, Codex, OpenCode, Gemini CLI, Qwen Code, Goose or any ACP agent.", keys: "toggle_agent" },
       { Icon: Wrench, title: "Browser tools over MCP", text: "Island's tools for any agent, on 127.0.0.1 behind a per-launch token.", value: `${toolCount} tools` },
-      { Icon: FileText, title: "Research and reports", text: "Several sources compared, then a Markdown report that cites every claim.", value: "Report tab" },
+      { Icon: FileText, title: "Research and reports", text: "Several sources compared, then a Markdown report that cites every claim and lists its sources.", value: "Report tab" },
       { Icon: Waypoints, title: "Plan tab", text: "The agent's research plan as a graph or a list. Nothing runs until you approve it." },
       { Icon: ShieldCheck, title: "Confirmations", text: "The agent asks before it submits a form, buys, posts or deletes, unless you trust the site." },
       { Icon: Table, title: "Collect from tabs", text: "Several tabs read into one table, exported as CSV, JSON or Markdown.", value: "Up to 30 tabs" },

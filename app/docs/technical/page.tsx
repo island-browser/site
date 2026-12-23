@@ -364,6 +364,12 @@ $ open build/src/main/island_browser.app`}
                 are kept in <code>reports.json</code> and listed in Settings → Agent &amp; tools and
                 in <Keys combo={comboFor("command_palette")} />.
               </p>
+              <p>
+                A report lists its <strong>Sources</strong>: the pages the agent opened during the
+                research, or the links selected for a project question. Island saves their full
+                addresses with the report on this computer. They can contain private information such
+                as an access key, and they are part of a backup, but not of Copy or Export.
+              </p>
               <h3 id="plan-tab">The Plan tab</h3>
               <p>
                 The agent first proposes a plan, and nothing runs until you approve it. The
@@ -433,9 +439,9 @@ $ open build/src/main/island_browser.app`}
 
               <h3 id="confirmations">Confirmations and tasks</h3>
               <p>
-                The agent asks before it submits a form, presses a button such as Buy, Send or
-                Delete, runs a script, or navigates or closes one of your tabs. You can allow it once,
-                for the task, or trust the site. Card fields always ask, and Island refuses to type
+                The agent asks before it submits a form, activates a button such as Buy, Send
+                or Delete with a click or a key, runs a script, or navigates or closes one of your
+                tabs. You can allow it once, for the task, or trust the site. Card fields always ask, and Island refuses to type
                 into password fields. These checks cover Island&rsquo;s own tools, not the tools an
                 agent brings itself. Prompts sent while a task runs wait in a visible queue.
               </p>

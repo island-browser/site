@@ -73,7 +73,7 @@ const SENDS = [
 
 const KEEPS = [
   "Browsing history: the address and title of http and https pages, up to 50,000 visits. Settings can stop recording or clear it.",
-  "Research reports in reports.json, listed in Settings → Agent & tools.",
+  "Reports in reports.json, listed in Settings → Agent & tools. Each keeps the full addresses of its sources, even with history off, and an address can contain private information such as an access key. Deleting a report removes them.",
   "Website data such as cookies, separately for each space. Settings can sign one space out of every site. On macOS and Linux it is not encrypted with your login keychain.",
   "Your bookmarks and favorites in bookmarks.json.",
   "Your session (spaces, tabs, groups, and project notes, memory and automations), your settings and shortcuts in prefs.json, and the cached blocklists.",
