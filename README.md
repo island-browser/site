@@ -3,8 +3,8 @@
 The product website for [Island](https://github.com/island-browser/island), a calm native desktop
 browser built on CEF with a built-in AI agent. It is a static Next.js site (App Router,
 `output: "export"`) styled with Tailwind CSS v4 and the Native look tokens from Island's
-`DESIGN.md`, deployed to Vercel at <https://island.impelix.space>. GitHub Pages still serves a copy
-at <https://island-browser.github.io/site> until the old address redirects.
+`DESIGN.md`, deployed to Vercel at <https://island.impelix.space>. The old address,
+<https://island-browser.github.io/site>, redirects there.
 
 No analytics, no trackers, no remote fonts or images: text uses the system font stack, like the
 browser's Native look, and Geist Mono (for code) is self-hosted from the
@@ -40,7 +40,7 @@ npm run check:tokens # CSS tokens vs. Island's DESIGN.md
 npm run build        # static export into out/
 ```
 
-To check the export under the GitHub Pages base path, build with it and serve `out/` mounted at
+To check that links respect a base path, build with it and serve `out/` mounted at
 `/site`:
 
 ```bash
@@ -53,7 +53,7 @@ python3 -m http.server 4200 --directory /tmp/pages   # open http://localhost:420
 
 | Variable                | Default                                 | Purpose                                   |
 | ----------------------- | --------------------------------------- | ----------------------------------------- |
-| `NEXT_PUBLIC_BASE_PATH` | empty                                   | Path prefix; `/site` on Pages             |
+| `NEXT_PUBLIC_BASE_PATH` | empty                                   | Path prefix when not at the root          |
 | `NEXT_PUBLIC_SITE_URL`  | `https://island.impelix.space`          | Canonical URLs, sitemap, OpenGraph        |
 | `ISLAND_READ_TOKEN`     | unset                                   | Read token for the browser repo           |
 | `GITHUB_TOKEN`          | unset                                   | Fallback token for GitHub requests        |
@@ -91,7 +91,7 @@ Graphite radii, spacing and motion as CSS variables. `npm run check:tokens` read
 `DESIGN.md` (from `../island/DESIGN.md` if present, otherwise from the browser repo on GitHub with
 `ISLAND_READ_TOKEN`) and fails with a per-token diff if anything drifted. In CI the check runs
 only when the `ISLAND_READ_TOKEN` secret is set; without it the workflow skips it with a warning.
-Pull requests run lint, the token check, and the build, but never deploy.
+Pull requests run lint, the token check, and the build; Vercel gives each one a preview.
 
 `designBranch` in `site.config.ts` names the browser branch the remote check reads DESIGN.md
 from (`main`); the check prints a warning whenever it differs from `branch`.
@@ -102,21 +102,11 @@ Vercel builds `main` for <https://island.impelix.space> on every push and gives 
 preview. It needs no environment variables: the site is served from the root and
 `defaultSiteUrl` is the production address.
 
-`.github/workflows/refresh-data.yml` runs every hour (minute 23) and on the `island-release`
+`.github/workflows/refresh-data.yml` is scheduled every hour and also runs on the `island-release`
 dispatch. It fetches the release data and commits `data/` to `main` when something changed, and
-Vercel builds that commit, so a new release reaches the site within about an hour. The build also
-fetches the data itself and falls back to the committed snapshot when GitHub limits its requests.
-
-### GitHub Pages copy
-
-`.github/workflows/deploy.yml` lints, checks the tokens, builds with
-`NEXT_PUBLIC_BASE_PATH=/site`, and deploys `out/` with GitHub Pages. It runs on every push to
-`main`, daily at 06:17 UTC, on `workflow_dispatch`, and on a `repository_dispatch` event of type
-`island-release`. An hourly scheduled run (minute 41) compares the newest release tag of the
-browser repo with the live site's `/release.txt` and builds only when they differ, so a new
-release reaches the site within an hour. On scheduled and dispatched runs a design-token drift is
-reported (the step shows as failed) but does not block the deploy; pushes and pull requests still
-fail on it.
+Vercel builds that commit. GitHub skips many scheduled runs, so a new release usually reaches the
+site within several hours, sometimes most of a day. The build also fetches the data itself and
+falls back to the committed snapshot when GitHub limits its requests.
 
 For an update right after a release, the browser repo can send the dispatch itself (this needs a
 token with access to this repository):
@@ -125,8 +115,15 @@ token with access to this repository):
 gh api repos/island-browser/site/dispatches -f event_type=island-release
 ```
 
-One-time setup: in the repository settings, set **Pages → Source** to **GitHub Actions**, and add
-the `ISLAND_READ_TOKEN` secret: the hourly release check and the token check skip without it.
+`.github/workflows/check.yml` lints, checks the tokens and builds on pushes to `main` and on pull
+requests. The token check needs the `ISLAND_READ_TOKEN` secret and is skipped without it.
+
+### Old address
+
+`.github/workflows/pages-redirect.yml` publishes the pages written by
+`scripts/build-pages-redirect.mjs` to GitHub Pages. Each sends visitors to the same path on
+`defaultSiteUrl`. It runs when the script or the workflow changes; start it by hand after changing
+`defaultSiteUrl`. Keep **Pages → Source** set to **GitHub Actions**.
 
 ## License
 
