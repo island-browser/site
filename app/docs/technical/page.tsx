@@ -330,7 +330,8 @@ $ open build/src/main/island_browser.app`}
                 Privacy &amp; blocking turns ads and trackers on or off separately and keeps a per-site allowlist,
                 and All tabs shows each tab&rsquo;s blocked count. In the Native look the
                 count also sits in a shield at the left of the address field; clicking it opens
-                the same settings.
+                the same settings. Pages opened in Peek are not covered yet: ads and trackers load
+                there.
               </p>
               <p>
                 The lists are downloaded at runtime, refreshed in the background at most every four

@@ -265,7 +265,7 @@ export function PrivacySection() {
     <Split
       id="privacy"
       title="Your history stays on your computer."
-      text="Ads and trackers are blocked before they load. History search runs on your computer, and your history stays there."
+      text="Ads and trackers are blocked in tabs before they load, but not in Peek yet. History search runs on your computer, and your history stays there."
       extra={
         <Link href="/privacy/#browser" className="link inline-flex min-h-11 items-center gap-1.5">
           What Island sends and keeps <ArrowRight className="size-4" aria-hidden />
