@@ -366,15 +366,17 @@ $ open build/src/main/island_browser.app`}
               </p>
               <p>
                 A report lists its <strong>Sources</strong>: the pages the agent opened during the
-                research, or the links selected for a project question. Island saves their full
-                addresses with the report on this computer. They can contain private information such
-                as an access key, and they are part of a backup, but not of Copy or Export.
+                research, the links selected for a project question, or the tab an automation saved.
+                Island saves their full addresses with the report on this computer. They can contain
+                private information such as an access key, and they are part of a backup, but not of
+                Copy or Export.
               </p>
               <h3 id="plan-tab">The Plan tab</h3>
               <p>
-                The agent first proposes a plan, and nothing runs until you approve it. The
-                plan opens in a <strong>Plan</strong> tab, pinned first in the space, as a graph or a
-                list of steps, branches, a join and a result, with at most three levels of branching.
+                The agent is told to propose a plan first, and Island sends it to be carried out only
+                when you approve it. The plan opens in a <strong>Plan</strong> tab, pinned first in
+                the space, as a graph or a list of steps, branches, a join and a result, with at most
+                three levels of branching.
                 While it waits, the agent panel says &ldquo;Waiting for approval&rdquo;.
               </p>
               <ul>
@@ -439,11 +441,12 @@ $ open build/src/main/island_browser.app`}
 
               <h3 id="confirmations">Confirmations and tasks</h3>
               <p>
-                The agent asks before it submits a form, activates a button such as Buy, Send
-                or Delete with a click or a key, runs a script, or navigates or closes one of your
-                tabs. You can allow it once, for the task, or trust the site. Card fields always ask, and Island refuses to type
-                into password fields. These checks cover Island&rsquo;s own tools, not the tools an
-                agent brings itself. Prompts sent while a task runs wait in a visible queue.
+                Island asks before the agent submits a form, activates a button such as Buy, Send or
+                Delete with a click or a key, runs a script, or navigates or closes one of your tabs.
+                You can allow it once, for the task, or trust the site. Card fields always ask, and
+                Island refuses to type into password fields. These checks do not cover every action,
+                such as pressing an icon without a label or opening a new tab, and they do not cover
+                the tools an agent brings itself. Prompts sent while a task runs wait in a visible queue.
               </p>
               <h3 id="collect">Ask from a page, collect from tabs</h3>
               <p>
