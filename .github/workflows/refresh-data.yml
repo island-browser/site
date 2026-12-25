@@ -1,13 +1,15 @@
 name: Refresh release data
 
-# Vercel builds the site on every push to main. This workflow gives it something to build when the
-# browser repo publishes: it runs scripts/fetch-data.mjs and commits data/ when anything changed.
-# Pushes made with the workflow token do not start other workflows, so check.yml does not run on them.
+# Vercel builds the site on every push to main. This workflow is the fallback for the deploy hook
+# and keeps the data/ snapshot current: it runs scripts/fetch-data.mjs and commits data/ when
+# anything changed. Pushes made with the workflow token do not start other workflows, so check.yml
+# does not run on them.
 
 on:
   schedule:
     - cron: "23 * * * *"
-  # The browser repo can ask for a refresh right after a release, see README.md.
+  # Releases reach the site through a Vercel deploy hook, see README.md. This dispatch is a manual
+  # way to start the same refresh.
   repository_dispatch:
     types:
       - island-release
