@@ -114,8 +114,8 @@ fails, the release is not affected.
 
 As a fallback, `.github/workflows/refresh-data.yml` is scheduled every hour. It fetches the data and
 commits `data/` to `main` when something changed, and Vercel builds that commit. GitHub skips many
-scheduled runs, so on this path alone an update can take several hours. The workflow also keeps the
-snapshot current. To start it by hand:
+scheduled runs, so on this path alone an update can take several hours, sometimes most of a day. The
+workflow also keeps the snapshot current. To start it by hand:
 
 ```bash
 gh workflow run refresh-data.yml --repo island-browser/site
