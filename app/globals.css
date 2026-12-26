@@ -178,7 +178,8 @@
   }
 
   body {
-    background: var(--background);
+    /* One canvas behind the panel and around the page card, as in the browser. */
+    background: var(--surface-2);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -314,6 +315,45 @@
     flex: none;
     width: 15px;
     height: 15px;
+    color: var(--text-2);
+  }
+
+  /* The three tiles at the top of the panel, like the browser's favorites. */
+  .fav-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .fav-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--hover);
+    font-size: 11.5px;
+    transition: background-color var(--motion-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .fav-tile:hover {
+      background: var(--fill);
+    }
+  }
+
+  .fav-tile[aria-current] {
+    background: var(--segment-selected);
+    box-shadow: inset 0 0 0 1px var(--segment-outline);
+    font-weight: 550;
+  }
+
+  .fav-tile > svg {
+    width: 16px;
+    height: 16px;
     color: var(--text-2);
   }
 

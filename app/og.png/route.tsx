@@ -13,8 +13,10 @@ const size = { width: 1200, height: 630 };
 const fontDir = path.join(process.cwd(), "node_modules/geist/dist/fonts");
 const font = (file: string) => readFileSync(path.join(fontDir, file));
 
+const appIcon = `data:image/svg+xml;base64,${readFileSync(path.join(process.cwd(), "app/icon.svg")).toString("base64")}`;
+
 // Native dark tokens (design-tokens-native).
-const BG = "#2A2A2D";
+const BG = "#252527";
 const TEXT = "#F5F5F7";
 const TEXT_2 = "#98989D";
 const BORDER = "#38383A";
@@ -41,10 +43,9 @@ export function GET() {
         <Cross x={1120} y={96} />
         <Cross x={80} y={534} />
         <Cross x={1120} y={534} />
-        <div style={{ position: "absolute", left: 128, top: 34, display: "flex", alignItems: "center", gap: 14, color: TEXT, fontSize: 30, fontWeight: 600 }}>
-          <svg width="34" height="34" viewBox="0 0 32 32">
-            <path fill={TEXT} d="M5 20.5c3.2-1.1 5.3-4.2 6.2-9.4 3.5 1.9 5.5 5 6 9.4 3.6-1 6.7-.5 9.8 1.8-4.7 4.3-13.7 5.3-22 1.1Z" />
-          </svg>
+        <div style={{ position: "absolute", left: 128, top: 28, display: "flex", alignItems: "center", gap: 14, color: TEXT, fontSize: 30, fontWeight: 600 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG */}
+          <img src={appIcon} width={44} height={44} alt="" />
           Island
         </div>
         <div style={{ position: "absolute", right: 128, top: 40, display: "flex", fontFamily: "Geist Mono", fontSize: 20, color: TEXT_2, border: `1px solid ${BORDER}`, borderRadius: 999, padding: "4px 14px" }}>
