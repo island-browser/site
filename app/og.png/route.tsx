@@ -56,7 +56,7 @@ export function GET() {
             AN OPEN-SOURCE NATIVE BROWSER
           </div>
           <div style={{ marginTop: 28, fontSize: 84, fontWeight: 600, lineHeight: 1, letterSpacing: -4, color: TEXT }}>
-            A calm browser, with an agent that shows its work.
+            A browser for you and your agent.
           </div>
         </div>
         <div style={{ position: "absolute", left: 128, right: 128, bottom: 36, display: "flex", justifyContent: "space-between", fontFamily: "Geist Mono", fontSize: 20, color: TEXT_2 }}>

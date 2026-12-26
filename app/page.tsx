@@ -16,7 +16,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   path: "/",
   description,
-  socialTitle: "Island — a calm native browser",
+  socialTitle: "Island — a browser for you and your agent",
 });
 
 export default function HomePage() {
