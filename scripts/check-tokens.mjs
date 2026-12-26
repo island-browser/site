@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Asserts that the CSS custom properties in app/globals.css match the design-token contracts
-// published in Island's DESIGN.md: every color of the Native look (the fenced
-// `design-tokens-native` JSON block) in light, dark and the no-JS dark fallback, and the radii,
-// spacing and motion of the Graphite contract (`design-tokens`), which Native does not redefine.
+// Asserts that app/globals.css matches its token contracts:
+// - every color of the `design-tokens-site` block in this repository's DESIGN.md, in light, dark and
+//   the no-JS dark fallback, and that text keeps 4.5:1 on every surface it sits on;
+// - the radii, spacing and motion of Island's Graphite contract (`design-tokens`).
 //
-// DESIGN.md is read from a sibling checkout (../island/DESIGN.md, or ISLAND_LOCAL_CHECKOUT)
+// Island's DESIGN.md is read from a sibling checkout (../island/DESIGN.md, or ISLAND_LOCAL_CHECKOUT)
 // when present, otherwise fetched from the browser repo's `designBranch` (site.config.ts),
-// with ISLAND_READ_TOKEN (or GITHUB_TOKEN) when set.
+// with ISLAND_READ_TOKEN (or GITHUB_TOKEN) when set. Without access only that part is skipped.
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -85,18 +85,45 @@ function mediaBlock(css, query) {
 
 const norm = (v) => String(v).replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim().toUpperCase();
 
-// Native color keys whose CSS name is not simply the key with dashes.
-const RENAMED = {
-  surface_secondary: "--surface-2",
-  text_secondary: "--text-2",
-  text_tertiary: "--text-3",
-};
-const cssName = (key) => RENAMED[key] ?? `--${key.replace(/_/g, "-")}`;
+const cssName = (key) => `--${key.replace(/_/g, "-")}`;
+
+// [text, surfaces it sits on]; every pair needs WCAG AA for body text.
+const CONTRAST = [
+  ["text", ["surface", "surface_2", "background", "fill", "segment_selected"]],
+  ["text_2", ["surface", "surface_2", "background", "fill"]],
+  ["text_3", ["surface"]],
+  ["accent", ["surface"]],
+  ["surface", ["accent"]],
+  ["accent_text", ["accent_soft"]],
+  ["warning_text", ["warning_bg"]],
+  ["success", ["surface"]],
+  ["danger", ["surface"]],
+  ["branch_a", ["surface"]],
+  ["branch_b", ["surface"]],
+  ["branch_c", ["surface"]],
+  ["branch_d", ["surface"]],
+];
+
+function contrast(a, b) {
+  const lum = (hex) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 async function main() {
-  const { text, source } = await loadDesign();
-  const native = extractTokens(text, "design-tokens-native");
-  const tokens = extractTokens(text, "design-tokens");
+  const site = extractTokens(readFileSync(path.join(root, "DESIGN.md"), "utf8"), "design-tokens-site");
+  let tokens = null;
+  try {
+    tokens = extractTokens((await loadDesign()).text, "design-tokens");
+  } catch (err) {
+    console.warn(`check:tokens: radii, spacing and motion not checked: ${err.message}`);
+  }
   const css = readFileSync(cssPath, "utf8");
 
   const light = declarationsFor(css, ":root");
@@ -116,29 +143,42 @@ async function main() {
   };
 
   if (!light) throw new Error("app/globals.css has no `:root { ... }` block");
-  const keys = new Set([...Object.keys(native.colors.light), ...Object.keys(native.colors.dark)]);
+  const keys = new Set([...Object.keys(site.colors.light), ...Object.keys(site.colors.dark)]);
   for (const key of keys) {
-    expect(light, ":root", cssName(key), native.colors.light[key] ?? "(not in DESIGN.md)");
-    expect(dark, ":root.dark", cssName(key), native.colors.dark[key] ?? "(not in DESIGN.md)");
-    expect(darkMedia, "@media dark :root", cssName(key), native.colors.dark[key] ?? "(not in DESIGN.md)");
+    expect(light, ":root", cssName(key), site.colors.light[key] ?? "(not in DESIGN.md)");
+    expect(dark, ":root.dark", cssName(key), site.colors.dark[key] ?? "(not in DESIGN.md)");
+    expect(darkMedia, "@media dark :root", cssName(key), site.colors.dark[key] ?? "(not in DESIGN.md)");
   }
-  expect(light, ":root", "--radius-sm", `${tokens.radii.radius_small}px`);
-  expect(light, ":root", "--radius-md", `${tokens.radii.radius_medium}px`);
-  for (const [key, value] of Object.entries(tokens.spacing ?? {})) {
-    expect(light, ":root", `--${key.replace(/_/g, "-")}`, `${value}px`);
+  if (tokens) {
+    expect(light, ":root", "--radius-sm", `${tokens.radii.radius_small}px`);
+    expect(light, ":root", "--radius-md", `${tokens.radii.radius_medium}px`);
+    for (const [key, value] of Object.entries(tokens.spacing ?? {})) {
+      expect(light, ":root", `--${key.replace(/_/g, "-")}`, `${value}px`);
+    }
+    if (tokens.motion) {
+      expect(light, ":root", "--motion-fast", `${tokens.motion.fast_ms}ms`);
+      expect(light, ":root", "--motion-enter", `${tokens.motion.enter_ms}ms`);
+      expect(light, ":root", "--motion-reveal", `${tokens.motion.reveal_ms}ms`);
+      expect(light, ":root", "--ease-out", tokens.motion.ease_out);
+    }
   }
-  if (tokens.motion) {
-    expect(light, ":root", "--motion-fast", `${tokens.motion.fast_ms}ms`);
-    expect(light, ":root", "--motion-enter", `${tokens.motion.enter_ms}ms`);
-    expect(light, ":root", "--motion-reveal", `${tokens.motion.reveal_ms}ms`);
-    expect(light, ":root", "--ease-out", tokens.motion.ease_out);
+
+  const faint = [];
+  for (const [theme, colors] of Object.entries(site.colors)) {
+    for (const [fg, surfaces] of CONTRAST) {
+      for (const bg of surfaces) {
+        const ratio = contrast(colors[fg], colors[bg]);
+        if (ratio < 4.5) faint.push(`${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+      }
+    }
+  }
+  if (faint.length) {
+    console.error(`Text below 4.5:1:\n  ${faint.join("\n  ")}`);
+    process.exit(1);
   }
 
   const failed = rows.filter((r) => !r.ok);
-  console.log(
-    `check:tokens — ${native.contract} v${native.version} colors, ${tokens.contract} v${tokens.version} ` +
-      `radii/spacing/motion, from ${source}`,
-  );
+  console.log(`check:tokens — ${site.contract} v${site.version} colors`);
   if (failed.length) {
     const w = Math.max(...failed.map((r) => r.where.length));
     console.error(`\n${failed.length} of ${rows.length} tokens drifted from DESIGN.md:\n`);

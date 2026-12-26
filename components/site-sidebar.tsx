@@ -28,6 +28,10 @@ export const NAV = [
   { href: "/changelog/", label: "Changelog", Icon: Clock },
 ];
 
+// The panel's tiles; the rest of NAV stays in the row list, with GitHub as the third tile.
+const TILES = NAV.filter((n) => n.href === "/docs/" || n.href === "/changelog/");
+const ROWS = NAV.filter((n) => !TILES.includes(n));
+
 export const ON_HOME = [
   { href: "/#research", label: "Research", Icon: Search },
   { href: "/#agents", label: "Agent", Icon: Sparkles },
@@ -48,28 +52,38 @@ function rescroll(e: MouseEvent<HTMLAnchorElement>) {
 
 /** Primary links, then either the home page's anchors or the user guide's contents. */
 function PanelLinks({ path, guide }: { path: string; guide: GuideSection[] }) {
+  // The guide lives under /docs/, so every page below it keeps "Guide" current.
+  const current = (href: string) =>
+    path === href ? "page" : href === "/docs/" && path.startsWith(href) ? "true" : undefined;
+
   return (
     <>
-      <ul className="space-y-0.5">
-        {NAV.map(({ href, label, Icon }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className="nav-row"
-              // The guide lives under /docs/, so every page below it keeps "Guide" current.
-              aria-current={(href === "/docs/" ? path.startsWith(href) : path === href) ? (path === href ? "page" : "true") : undefined}
-            >
+      <ul className="fav-tiles">
+        {TILES.map(({ href, label, Icon }) => (
+          <li key={href} className="contents">
+            <Link href={href} className="fav-tile" aria-current={current(href)}>
               <Icon aria-hidden />
               {label}
             </Link>
           </li>
         ))}
-        <li>
-          <a href={links.repo} className="nav-row">
+        <li className="contents">
+          <a href={links.repo} className="fav-tile">
             <GitHubMark />
             GitHub
           </a>
         </li>
+      </ul>
+
+      <ul className="space-y-0.5">
+        {ROWS.map(({ href, label, Icon }) => (
+          <li key={href}>
+            <Link href={href} className="nav-row" aria-current={current(href)}>
+              <Icon aria-hidden />
+              {label}
+            </Link>
+          </li>
+        ))}
       </ul>
 
       {path === "/" && (
@@ -99,12 +113,12 @@ function PanelLinks({ path, guide }: { path: string; guide: GuideSection[] }) {
 
 function PanelFooter() {
   return (
-    <div className="flex flex-col gap-2">
-      <ThemeSwitcher />
+    <div className="flex flex-col gap-2 border-t border-line pt-3">
       <Link href="/download/" className="btn btn-primary">
         <Download className="size-4" aria-hidden />
         Download
       </Link>
+      <ThemeSwitcher compact />
     </div>
   );
 }

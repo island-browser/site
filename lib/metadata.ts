@@ -4,7 +4,7 @@ const OG_IMAGE = {
   url: "og.png",
   width: 1200,
   height: 630,
-  alt: "Island — a calm native browser with a built-in AI agent",
+  alt: "Island — your agent’s browser, too",
 };
 
 /**

@@ -11,8 +11,8 @@ const OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
   { value: "dark", label: "Dark", Icon: Moon },
 ];
 
-/** Panel control: system / light / dark as a segmented radio group. */
-export function ThemeSwitcher() {
+/** System / light / dark radio group. `compact` shows icons only, like the browser's space row. */
+export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
   const { preference, setTheme } = useTheme();
 
   // Arrow keys move and select, wrapping around.
@@ -31,7 +31,7 @@ export function ThemeSwitcher() {
       role="radiogroup"
       aria-label="Theme"
       onKeyDown={onKeyDown}
-      className="segmented w-full [&>button]:flex-1 [&>button]:!px-1"
+      className={compact ? "flex justify-center gap-1" : "segmented w-full [&>button]:flex-1 [&>button]:!px-1"}
     >
       {OPTIONS.map(({ value, label, Icon }) => {
         const active = preference === value;
@@ -44,10 +44,10 @@ export function ThemeSwitcher() {
             tabIndex={active ? 0 : -1}
             title={label}
             onClick={() => setTheme(value)}
-            className="gap-1.5"
+            className={compact ? "icon-btn aria-checked:bg-fill aria-checked:!text-fg" : "gap-1.5"}
           >
-            <Icon className="size-3.5" aria-hidden />
-            <span>{label}</span>
+            <Icon className={compact ? "size-4" : "size-3.5"} aria-hidden />
+            <span className={compact ? "sr-only" : undefined}>{label}</span>
           </button>
         );
       })}

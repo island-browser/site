@@ -1,10 +1,9 @@
-/** The island mark from the original site, drawn in the current text color. */
+import icon from "@/app/icon.svg";
+
+/** The browser's app icon (Island's resources/brand/app-icon.svg, cropped to its body). */
 export function IslandMark({ className = "size-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" fill="currentColor">
-      <path d="M5 20.5c3.2-1.1 5.3-4.2 6.2-9.4 3.5 1.9 5.5 5 6 9.4 3.6-1 6.7-.5 9.8 1.8-4.7 4.3-13.7 5.3-22 1.1Z" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- a local SVG, nothing to optimise
+  return <img src={icon.src} alt="" className={`flex-none ${className}`} />;
 }
 
 /** GitHub's mark (lucide-react no longer ships brand icons). */

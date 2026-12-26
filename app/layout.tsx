@@ -20,15 +20,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Island",
-    title: "Island — a calm native browser",
+    title: "Island — your agent’s browser, too",
     description:
       "Spaces, Reader, ad and tracker blocking, research with cited reports, and an AI agent in the sidebar, in a native CEF browser that agents can drive over MCP. Open source, built in the open.",
     url: "./",
-    images: [{ url: "og.png", width: 1200, height: 630, alt: "Island — a calm native browser with a built-in AI agent" }],
+    images: [{ url: "og.png", width: 1200, height: 630, alt: "Island — your agent’s browser, too" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Island — a calm native browser",
+    title: "Island — your agent’s browser, too",
     description: "Spaces, Reader, blocking, research reports, and a built-in AI agent in a native CEF browser.",
     images: ["og.png"],
   },
@@ -37,11 +37,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    // Phones show the window grey above the page card; wider screens keep the lighter surface.
-    { media: "(max-width: 639px) and (prefers-color-scheme: light)", color: "#EBEBEF" },
-    { media: "(max-width: 639px) and (prefers-color-scheme: dark)", color: "#2A2A2D" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F6F8" },
-    { media: "(prefers-color-scheme: dark)", color: "#252527" },
+    // The water around the page card (surface-2).
+    { media: "(prefers-color-scheme: light)", color: "#D3EEE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C2A2E" },
   ],
 };
 

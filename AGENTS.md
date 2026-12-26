@@ -16,8 +16,8 @@ Product website for the Island browser: Next.js App Router, static export (`out/
 - `npm run build` runs `scripts/fetch-data.mjs` first (releases from `island-browser/island`, then
   CHANGELOG.md, VERSION and the user guide at the newest release tag; falling back to `../island`,
   then to the committed `data/` snapshot).
-- The site uses the browser's Native look: colors in `app/globals.css` must match the
-  `design-tokens-native` block of Island's `DESIGN.md` (radii, spacing and motion the Graphite
+- The site has its own look, taken from the app icon; `DESIGN.md` describes it. Colors in
+  `app/globals.css` must match its `design-tokens-site` block (radii, spacing and motion Island's
   `design-tokens` block); run `npm run check:tokens` after touching them.
 - Design rules: no gradients of any kind, accent only for actions/active state/links, hairline
   borders, the system font stack plus Geist Mono (self-hosted via the `geist` package) for code, no

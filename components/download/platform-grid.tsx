@@ -110,7 +110,7 @@ export function PlatformGrid({ cards, hasRelease }: { cards: PlatformCard[]; has
                   <a href={c.url} className={`btn w-full ${mine ? "btn-primary" : "btn-secondary"}`}>
                     <ArrowDownToLine className="size-4" aria-hidden />
                     {c.kind ?? "Download"}
-                    {c.size ? <span className="font-mono text-xs opacity-70">{formatSize(c.size)}</span> : null}
+                    {c.size ? <span className="font-mono text-xs">{formatSize(c.size)}</span> : null}
                   </a>
                   <p className="mt-2.5 truncate font-mono text-[11px] text-fg-2" title={c.file}>
                     {c.file}

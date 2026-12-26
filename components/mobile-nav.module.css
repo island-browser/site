@@ -77,7 +77,7 @@
   overflow: hidden;
   border: 0;
   border-radius: 22px 22px 0 0;
-  background: var(--background);
+  background: var(--surface-2);
   color: var(--text);
   box-shadow: var(--shadow-window);
 }
