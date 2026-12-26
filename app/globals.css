@@ -293,6 +293,8 @@
     flex: none;
     height: 56px;
     margin-top: 24px;
+    /* Out past the text column, so the card's own edges cut it. */
+    margin-inline: calc(50% - 50vw);
     background: var(--layer-2);
     mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201200%2060%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2034C180%204%20330%2052%20560%2030S930%206%201200%2032V60H0Z%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   }
