@@ -20,15 +20,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Island",
-    title: "Island — a browser for you and your agent",
+    title: "Island — your agent’s browser, too",
     description:
       "Spaces, Reader, ad and tracker blocking, research with cited reports, and an AI agent in the sidebar, in a native CEF browser that agents can drive over MCP. Open source, built in the open.",
     url: "./",
-    images: [{ url: "og.png", width: 1200, height: 630, alt: "Island — a browser for you and your agent" }],
+    images: [{ url: "og.png", width: 1200, height: 630, alt: "Island — your agent’s browser, too" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Island — a browser for you and your agent",
+    title: "Island — your agent’s browser, too",
     description: "Spaces, Reader, blocking, research reports, and a built-in AI agent in a native CEF browser.",
     images: ["og.png"],
   },

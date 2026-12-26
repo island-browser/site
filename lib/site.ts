@@ -30,7 +30,7 @@ export const links = {
   vercelPrivacy: "https://vercel.com/legal/privacy-notice",
 };
 
-export const tagline = "A browser for you and your agent";
+export const tagline = "Your agent’s browser, too";
 
 export const description =
-  "Island is a browser for you and your agent. Open source and built on CEF: spaces and pinned tabs in a quiet sidebar, split view, tab sleep and Peek, Reader view, find in page, built-in ad and tracker blocking, on-device history search, research with cited reports, an ACP agent in the sidebar, and browser tools any AI agent can use over MCP.";
+  "Island is your browser, and your agent’s browser too. Open source and built on CEF: spaces and pinned tabs in a quiet sidebar, split view, tab sleep and Peek, Reader view, find in page, built-in ad and tracker blocking, on-device history search, research with cited reports, an ACP agent in the sidebar, and browser tools any AI agent can use over MCP.";

@@ -36,11 +36,11 @@ export function Hero({ version }: { version: string }) {
     <section aria-labelledby="hero-title" className="gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
       <div className={`flex flex-col items-center max-sm:items-stretch ${h.heroCopy}`}>
         <h1 id="hero-title" className={h.title}>
-          A browser for you and your agent.
+          Your agent’s browser, too.
         </h1>
         <p className="mt-5 max-w-[58ch] text-[18px] text-fg-2 text-pretty max-sm:mt-4 sm:text-[20px]">
-          Your agent works right in the browser, beside your tabs. Ask it about a page, or have it
-          research a question and write a report you can check.
+          This is your browser, and your agent works in it beside you. Ask it about a page, or have
+          it research a question and write a report you can check.
         </p>
         <div className="mt-7 max-sm:hidden">
           <DownloadButton version={version} />
