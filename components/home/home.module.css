@@ -54,7 +54,7 @@
   height: 44px;
   border-radius: 9px;
   background: var(--accent);
-  color: #fff;
+  color: var(--surface);
 }
 
 .window {

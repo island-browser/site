@@ -1,9 +1,9 @@
 # Island website (`island-browser/site`)
 
-The product website for [Island](https://github.com/island-browser/island), a calm native desktop
+The product website for [Island](https://github.com/island-browser/island), a native desktop
 browser built on CEF with a built-in AI agent. It is a static Next.js site (App Router,
-`output: "export"`) styled with Tailwind CSS v4 and the Native look tokens from Island's
-`DESIGN.md`, deployed to Vercel at <https://island.impelix.space>. The old address,
+`output: "export"`) styled with Tailwind CSS v4 in the colors of the app icon ([DESIGN.md](DESIGN.md)),
+deployed to Vercel at <https://island.impelix.space>. The old address,
 <https://island-browser.github.io/site>, redirects there.
 
 No analytics, no trackers, no remote fonts or images: text uses the system font stack, like the
@@ -36,7 +36,7 @@ npm ci
 npm run dev          # http://localhost:3000
 npm run lint
 node --test scripts/guide-search.test.mjs
-npm run check:tokens # CSS tokens vs. Island's DESIGN.md
+npm run check:tokens # CSS tokens vs. DESIGN.md, and text contrast
 npm run build        # static export into out/
 ```
 
@@ -85,12 +85,12 @@ raises the API rate limit. Refresh the snapshot locally with `npm run fetch-data
 
 ## Design tokens
 
-`app/globals.css` declares the Native look colors (light, dark, and a no-JS dark fallback) and the
-Graphite radii, spacing and motion as CSS variables. `npm run check:tokens` reads the fenced
-`design-tokens-native` block (colors) and `design-tokens` block (the rest) from Island's
-`DESIGN.md` (from `../island/DESIGN.md` if present, otherwise from the browser repo on GitHub with
-`ISLAND_READ_TOKEN`) and fails with a per-token diff if anything drifted. In CI the check runs
-only when the `ISLAND_READ_TOKEN` secret is set; without it the workflow skips it with a warning.
+`app/globals.css` declares the site's colors (light, dark, and a no-JS dark fallback) and Island's
+Graphite radii, spacing and motion as CSS variables. `npm run check:tokens` reads the colors from the
+`design-tokens-site` block in this repository's [DESIGN.md](DESIGN.md), fails if the CSS differs or
+text drops under 4.5:1, and reads the `design-tokens` block from Island's `DESIGN.md` (from
+`../island/DESIGN.md` if present, otherwise from GitHub) for the rest. When Island's file cannot be
+read, that part is skipped with a warning.
 Pull requests run lint, the token check, and the build; Vercel gives each one a preview.
 
 `designBranch` in `site.config.ts` names the browser branch the remote check reads DESIGN.md
@@ -122,7 +122,7 @@ gh workflow run refresh-data.yml --repo island-browser/site
 ```
 
 `.github/workflows/check.yml` lints, checks the tokens and builds on pushes to `main` and on pull
-requests. The token check needs the `ISLAND_READ_TOKEN` secret and is skipped without it.
+requests.
 
 ### Old address
 

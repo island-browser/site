@@ -21,8 +21,6 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      HAS_ISLAND_TOKEN: ${{ secrets.ISLAND_READ_TOKEN != '' }}
     steps:
       - name: Check out the site
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -39,18 +37,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # The browser repo is private for now: DESIGN.md can only be fetched with an
-      # ISLAND_READ_TOKEN secret (a fine-grained token with read access to island-browser/island).
-      # Without it the check is skipped with a visible warning instead of blocking the build.
-      - name: Check design tokens against Island's DESIGN.md
-        if: env.HAS_ISLAND_TOKEN == 'true'
+      # Colors and contrast come from this repository's DESIGN.md. Radii, spacing and motion also
+      # need Island's DESIGN.md and are skipped with a warning when it cannot be read.
+      - name: Check design tokens
         run: npm run check:tokens
         env:
           ISLAND_READ_TOKEN: ${{ secrets.ISLAND_READ_TOKEN }}
-
-      - name: Note the skipped token check
-        if: env.HAS_ISLAND_TOKEN != 'true'
-        run: echo "::warning::ISLAND_READ_TOKEN is not set, so the design-token check was skipped and the build uses the committed data snapshot."
+          GITHUB_TOKEN: ${{ github.token }}
 
       # prebuild fetches CHANGELOG.md, VERSION, and the releases list; when a fetch fails it keeps
       # the snapshot committed under data/.

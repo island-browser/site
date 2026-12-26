@@ -33,7 +33,7 @@ function DownloadButton({ version }: { version: string }) {
 
 export function Hero({ version }: { version: string }) {
   return (
-    <section aria-labelledby="hero-title" className="gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
+    <section aria-labelledby="hero-title" className="shore gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
       <div className={`flex flex-col items-center max-sm:items-stretch ${h.heroCopy}`}>
         <h1 id="hero-title" className={h.title}>
           Your agent’s browser, too.

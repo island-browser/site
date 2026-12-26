@@ -37,9 +37,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    // The canvas around the page card (surface-2).
-    { media: "(prefers-color-scheme: light)", color: "#F6F6F8" },
-    { media: "(prefers-color-scheme: dark)", color: "#252527" },
+    // The water around the page card (surface-2).
+    { media: "(prefers-color-scheme: light)", color: "#D3EEE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C2A2E" },
   ],
 };
 
