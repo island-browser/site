@@ -526,7 +526,7 @@
     }
   }
 
-  /* Buttons: primary follows the foreground, secondary a hairline-outlined surface. */
+  /* Buttons: primary is the accent, secondary a hairline-outlined surface. */
   .btn {
     display: inline-flex;
     align-items: center;
