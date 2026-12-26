@@ -102,17 +102,23 @@ Vercel builds `main` for <https://island.impelix.space> on every push and gives 
 preview. It needs no environment variables: the site is served from the root and
 `defaultSiteUrl` is the production address.
 
-`.github/workflows/refresh-data.yml` is scheduled every hour and also runs on the `island-release`
-dispatch. It fetches the release data and commits `data/` to `main` when something changed, and
-Vercel builds that commit. GitHub skips many scheduled runs, so a new release usually reaches the
-site within several hours, sometimes most of a day. The build also fetches the data itself and
-falls back to the committed snapshot when GitHub limits its requests.
+After Island's release workflow (`build-release.yml` in `island-browser/island`) publishes a version
+or a nightly, its last job, `notify-site`, waits a minute and calls a Vercel deploy hook. Vercel
+then builds `main`. The new release is usually on the site a few minutes after it is published. The
+build fetches the release data itself (`scripts/fetch-data.mjs`), so nothing has to be committed
+first. It falls back to the committed `data/` snapshot when GitHub limits its requests.
 
-For an update right after a release, the browser repo can send the dispatch itself (this needs a
-token with access to this repository):
+The hook can only start a build of this site. Its address is a secret of the browser repository,
+kept in the `site-deploy` environment there, and must not be written in this repository. If the call
+fails, the release is not affected.
+
+As a fallback, `.github/workflows/refresh-data.yml` is scheduled every hour. It fetches the data and
+commits `data/` to `main` when something changed, and Vercel builds that commit. GitHub skips many
+scheduled runs, so on this path alone an update can take several hours, sometimes most of a day. The
+workflow also keeps the snapshot current. To start it by hand:
 
 ```bash
-gh api repos/island-browser/site/dispatches -f event_type=island-release
+gh workflow run refresh-data.yml --repo island-browser/site
 ```
 
 `.github/workflows/check.yml` lints, checks the tokens and builds on pushes to `main` and on pull

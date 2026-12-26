@@ -1,7 +1,7 @@
 name: Check site
 
 # Lints, checks the design tokens and builds. Vercel deploys main to https://island.impelix.space;
-# refresh-data.yml gives it a commit to build when the browser repo publishes a release.
+# a deploy hook also starts a build after each release, with refresh-data.yml as the fallback.
 
 on:
   push:
