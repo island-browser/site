@@ -549,12 +549,6 @@
       opacity var(--motion-fast) var(--ease-out);
   }
 
-  .btn-sm {
-    height: 28px;
-    padding-inline: 12px;
-    font-size: 13px;
-  }
-
   .btn-primary {
     background: var(--accent);
     color: var(--surface);

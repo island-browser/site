@@ -1,0 +1,1032 @@
+/*
+ * The flight over the chart. Colors are the site's tokens; --amber is the one derived helper (the
+ * route, pins and "waiting" dot). Text on the photograph picks the same light or dark tokens in
+ * both themes, because the photograph does not change with the theme.
+ *
+ * Three layouts, chosen by the stage's own width: wide, medium (under 920px) and compact (under
+ * 620px, portrait). geometry.ts uses the same limits.
+ */
+
+.flight {
+  container-type: inline-size;
+}
+
+.stage {
+  --amber: light-dark(color-mix(in oklch, var(--warning-border) 55%, var(--branch-c)), var(--warning-text));
+  --photo-line: light-dark(var(--surface), var(--text));
+  --photo-route: light-dark(var(--warning-border), var(--warning-text));
+  --photo-casing: light-dark(var(--text), var(--background));
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  background: var(--background);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    var(--shadow-window);
+  line-height: 1.45;
+  text-align: left;
+  user-select: none;
+}
+
+.stage p {
+  margin: 0;
+}
+
+.stage svg {
+  display: block;
+}
+
+/* Without the script only the finished picture shows. */
+.stage:not([data-ready]) .world,
+.region,
+.scrim,
+.confirm,
+.ring,
+.pointer {
+  visibility: hidden;
+}
+
+/* ---------- the chart ---------- */
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.chart {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.chart path {
+  vector-effect: non-scaling-stroke;
+}
+
+.seaLines {
+  stroke: var(--contour);
+  stroke-width: 1.3px;
+}
+
+.regions path {
+  fill: var(--layer-1);
+  fill-opacity: 0.22;
+  stroke: var(--contour);
+  stroke-opacity: 0.3;
+  stroke-width: 1.3px;
+}
+
+.coast {
+  stroke: var(--contour);
+  stroke-linecap: round;
+  stroke-width: 1.3px;
+}
+
+.coast:nth-of-type(3) {
+  stroke-width: 2.4px;
+}
+
+.coast path {
+  opacity: 0;
+}
+
+.chartRoute {
+  stroke: var(--amber);
+  stroke-dasharray: 11 13;
+  stroke-linecap: round;
+  stroke-width: 2.8px;
+  opacity: 0.85;
+}
+
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  border: 9px dashed var(--border-strong);
+  border-radius: 36px;
+  transform-origin: 0 0;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  visibility: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    var(--shadow-window);
+  transform-origin: 0 0;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sheetHead > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sheetHead b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sheetBranch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.viewport {
+  container-type: inline-size;
+  height: calc(100% - 36px);
+  overflow: hidden;
+}
+
+.page {
+  position: relative;
+}
+
+/* ---------- the question and its plan ---------- */
+
+.plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 24px 26px;
+  transform-origin: 0 0;
+}
+
+.planBack {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    var(--shadow-window);
+}
+
+.planBack[data-el="plan-query"] {
+  bottom: auto;
+}
+
+.planBody {
+  position: relative;
+}
+
+.planKicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.planKicker svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stage .query {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.planRows {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.planRows > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.planRows .meta {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.meta {
+  color: var(--text-3);
+}
+
+.planFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.approval {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--warning-border);
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primary,
+.confirmButtons > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primary,
+.confirmButtons > .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+/* ---------- dots ---------- */
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dot, var(--branch-b));
+}
+
+.branchA {
+  --dot: var(--branch-a);
+}
+
+.branchB {
+  --dot: var(--branch-b);
+}
+
+.branchC {
+  --dot: var(--branch-c);
+}
+
+.neutral {
+  --dot: var(--border-strong);
+}
+
+[data-tone="waiting"] .dot {
+  background: var(--amber);
+}
+
+[data-tone="done"] .dot {
+  background: var(--success);
+}
+
+/* ---------- the island that was found ---------- */
+
+.island {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.island img,
+.island svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  fill: none;
+}
+
+.island path {
+  vector-effect: non-scaling-stroke;
+}
+
+.shore {
+  stroke: var(--photo-line);
+  stroke-width: 2px;
+  opacity: 0.92;
+}
+
+.casing,
+.track {
+  stroke-dasharray: 11 13;
+  stroke-linecap: round;
+}
+
+.casing {
+  stroke: var(--photo-casing);
+  stroke-width: 5.5px;
+  opacity: 0.55;
+}
+
+.track {
+  stroke: var(--photo-route);
+  stroke-width: 2.6px;
+}
+
+/* ---------- labels that keep their size while the chart moves ---------- */
+
+.region,
+.pin {
+  position: absolute;
+  top: var(--y-wide);
+  left: var(--x-wide);
+  width: 0;
+  height: 0;
+}
+
+.region {
+  z-index: 6;
+}
+
+.region > span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.pin {
+  z-index: 20;
+}
+
+.chip {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.chip b {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.short {
+  display: none;
+}
+
+.stem {
+  position: absolute;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  height: 12px;
+  background: var(--amber);
+}
+
+.head {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border: 3px solid var(--amber);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.status {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.status b {
+  font-weight: 600;
+}
+
+/* ---------- the report ---------- */
+
+.report {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  bottom: 0;
+  z-index: 25;
+  width: 336px;
+  height: fit-content;
+  margin-block: auto;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+}
+
+.kicker {
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stage .reportTitle {
+  margin-top: 4px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.table {
+  width: 100%;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  height: 44px;
+  padding: 0 8px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table thead th {
+  width: 22%;
+  height: 28px;
+  border-top: 0;
+  background: var(--fill);
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.table thead th:nth-child(2) {
+  width: 30%;
+}
+
+.table thead th:nth-child(4) {
+  width: 26%;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table .winner {
+  position: relative;
+}
+
+.winner > i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  transform-origin: 0 50%;
+}
+
+.winner > div {
+  position: relative;
+}
+
+.winner span {
+  display: block;
+}
+
+.winner span + span {
+  color: var(--text-2);
+}
+
+.table sup {
+  margin-left: 3px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 0;
+  top: 0;
+  vertical-align: 2px;
+}
+
+.other {
+  color: var(--text-2);
+}
+
+.sources {
+  margin-top: 12px;
+}
+
+.sources p {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sources ol {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 2px 6px;
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sources li b {
+  margin-right: 4px;
+  color: var(--accent-text);
+}
+
+/* ---------- asking, and the person's pointer ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, light-dark(var(--text), var(--background)) 35%, transparent);
+}
+
+.confirmAnchor {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.confirm {
+  position: relative;
+  width: min(360px, 100cqw - 32px);
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+  font-size: 15px;
+}
+
+.confirmTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.confirmTitle .dot {
+  width: 10px;
+  height: 10px;
+  background: var(--amber);
+}
+
+.stage .confirmSite {
+  margin: 10px 0 2px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.confirmButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.confirmButtons > span {
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+.ring {
+  position: absolute;
+  top: -26px;
+  left: -26px;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--branch-b);
+  border-radius: 999px;
+}
+
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 999px;
+  background: var(--branch-b);
+  opacity: 0.16;
+}
+
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--photo-casing) 35%, transparent));
+}
+
+.pointer path {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.stage[data-playing] :is(.pin, .report, .pointer, .ring, .confirm) {
+  will-change: transform, opacity;
+}
+
+/* ---------- under the stage ---------- */
+
+.under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.controls svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Without the script there is nothing to control. */
+:global(html:not(.js)) .controls {
+  display: none;
+}
+
+/* ---------- layouts ---------- */
+
+.compactOnly,
+.mediumOnly,
+.photoTall,
+.inkTall,
+.chartTall {
+  display: none !important;
+}
+
+@container (max-width: 919.98px) {
+  .wideOnly {
+    display: none !important;
+  }
+
+  .mediumOnly {
+    display: block !important;
+  }
+
+  .region,
+  .pin {
+    top: var(--y-medium);
+    left: var(--x-medium);
+  }
+
+  .full,
+  .chip b {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .status .meta {
+    display: none;
+  }
+
+  .report {
+    right: 10px;
+    width: 272px;
+    padding: 12px;
+  }
+
+  .stage .reportTitle {
+    font-size: 18px;
+  }
+
+  .kicker,
+  .sources ol {
+    display: none;
+  }
+
+  .table {
+    margin-top: 8px;
+  }
+
+  .table th,
+  .table td {
+    height: 40px;
+    padding: 0 6px;
+  }
+
+  .table sup {
+    margin-left: 1px;
+  }
+
+  .sources {
+    margin-top: 8px;
+    color: var(--accent-text);
+  }
+}
+
+@container (max-width: 619.98px) {
+  .stage {
+    aspect-ratio: 4 / 5;
+  }
+
+  .mediumOnly,
+  .photoWide,
+  .inkWide,
+  .chartWide {
+    display: none !important;
+  }
+
+  .compactOnly,
+  .photoTall,
+  .inkTall,
+  .chartTall {
+    display: block !important;
+  }
+
+  .region,
+  .pin {
+    top: var(--y-compact);
+    left: var(--x-compact);
+  }
+
+  .chartRoute,
+  .casing,
+  .track {
+    stroke-dasharray: 7 8;
+  }
+
+  .chartRoute,
+  .track {
+    stroke-width: 2px;
+  }
+
+  .casing {
+    stroke-width: 4px;
+  }
+
+  .shore {
+    stroke-width: 1.4px;
+  }
+
+  .region .long {
+    display: none;
+  }
+
+  .region > span {
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .chip {
+    gap: 5px;
+    height: 26px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .status {
+    top: 8px;
+    left: 8px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    opacity: 0;
+  }
+
+  .status .meta {
+    display: none;
+  }
+
+  .plan {
+    padding: 18px;
+  }
+
+  .stage .query {
+    font-size: 16px;
+  }
+
+  .planRows .meta {
+    display: none;
+  }
+
+  .report {
+    top: auto;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: auto;
+    margin: 0;
+    padding: 8px 10px;
+  }
+
+  .stage .reportTitle {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .table {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .table th,
+  .table td {
+    height: 28px;
+  }
+
+  .table thead th {
+    height: 22px;
+  }
+
+  .winner span {
+    display: inline;
+  }
+
+  .winner span + span {
+    margin-left: 6px;
+  }
+
+  .table sup {
+    display: none;
+  }
+
+  .sources {
+    margin-top: 4px;
+  }
+
+  .sources p {
+    font-size: 12px;
+  }
+}
+
+/* the smallest phones */
+@container (max-width: 339.98px) {
+  .plan {
+    padding: 14px;
+  }
+
+  .planRows {
+    margin-top: 10px;
+  }
+
+  .planRows > div {
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .stage .query {
+    font-size: 14px;
+  }
+
+  .planFoot {
+    margin-top: 12px;
+  }
+
+  .approval {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .primary {
+    padding: 0 10px;
+  }
+
+  .table th,
+  .table td {
+    padding: 0 4px;
+  }
+
+  .winner span + span {
+    margin-left: 3px;
+  }
+
+  .table thead th:nth-child(1) {
+    width: 18%;
+  }
+
+  .table thead th:nth-child(2) {
+    width: 37%;
+  }
+
+  .table thead th:nth-child(3) {
+    width: 21%;
+  }
+
+  .table thead th:nth-child(4) {
+    width: 24%;
+  }
+}

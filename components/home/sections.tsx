@@ -1,8 +1,6 @@
 import {
   ArrowRight,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   CornerDownLeft,
   Download,
   Globe,
@@ -18,9 +16,8 @@ import { SnapRow } from "@/components/snap-row";
 import { acpProviders, comboFor, shortcuts } from "@/lib/content";
 import { PLATFORMS } from "@/lib/platforms";
 
+import { AgentFlight } from "./agent-flight/agent-flight";
 import h from "./home.module.css";
-import { PhonePlan } from "./phone-plan";
-import { ResearchPlan } from "./research-plan";
 
 function DownloadButton({ version }: { version: string }) {
   return (
@@ -66,7 +63,7 @@ export function Hero({ version }: { version: string }) {
           <span aria-checked="true">Research</span>
         </div>
         <div className={h.ask}>
-          <span className="min-w-0 flex-1">Which laptop fits my budget and work?</span>
+          <span className="min-w-0 flex-1">Find a quiet island for a week in May</span>
           <span className={h.go}>
             <ArrowRight className="size-5" />
           </span>
@@ -76,9 +73,6 @@ export function Hero({ version }: { version: string }) {
   );
 }
 
-const PLAN_LABEL =
-  "Sample plan in an Island window, paused until you approve it. The question, which laptop fits my budget and work, leads to a shortlist of current laptops and three branches: professional reviews with battery and keyboard tests, retailer prices with stock and return policies, and owner forums. The branches join to weigh reviews, prices and owners, and the result is a recommendation.";
-
 export function Research() {
   return (
     <section id="research" aria-labelledby="research-title" className="pb-14 max-sm:pb-11">
@@ -86,24 +80,7 @@ export function Research() {
         Research
       </h2>
       <div className="px-3 sm:px-6 lg:px-10" data-reveal>
-        <PhonePlan label={PLAN_LABEL} />
-        <div
-          role="img"
-          aria-label={PLAN_LABEL}
-          className={`${h.window} max-sm:hidden`}
-        >
-          <div className={h.toolbar}>
-            <ChevronLeft className="size-4 flex-none text-fg-2" />
-            <ChevronRight className="size-4 flex-none text-fg-2" />
-            <span className={h.address}>Research plan</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
-            <b className="text-[15px] font-semibold">Sample plan</b>
-            <span className={h.paused}>Paused · nothing runs until you approve</span>
-            <span className="btn btn-primary btn-sm ml-auto">Run plan</span>
-          </div>
-          <ResearchPlan />
-        </div>
+        <AgentFlight />
       </div>
       <SnapRow label="How research works" className="snap-cards gutter mt-6 grid gap-7 max-sm:mt-4 max-sm:flex md:grid-cols-2 md:gap-14">
         <div>

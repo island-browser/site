@@ -1,0 +1,374 @@
+// Draws one moment of the story onto the markup of scene.tsx. Per frame it writes only transforms
+// and opacity, plus a few words at the moments they change; sizes are read in layout() alone.
+
+import {
+  type Camera,
+  FINAL_ZOOM,
+  PINS,
+  BRANCH_LABELS,
+  ORIGIN,
+  SHEET_SCALE,
+  type Stage,
+  cameraAt,
+  onChart,
+  stageFor,
+} from "./geometry.ts";
+import {
+  ALLOW_AT,
+  CONFIRM_AT,
+  TIMES,
+  clamp,
+  confirmOpacity,
+  currentPage,
+  easeInOut,
+  easeOut,
+  easeSoft,
+  fadeIn,
+  lerp,
+  move,
+  pageState,
+  progress,
+  statusAt,
+} from "./timeline.ts";
+import { FARE_PAGE } from "./story.ts";
+
+const SHEET_HEAD = 36;
+/** How much of the fare search stays in view above its form. */
+const FORM_GAP = { wide: 80, medium: 16, compact: 40 };
+
+/** Position inside an ancestor, ignoring transforms. */
+function box(el: HTMLElement, within: HTMLElement) {
+  let x = 0;
+  let y = 0;
+  let node: HTMLElement | null = el;
+  while (node && node !== within) {
+    x += node.offsetLeft;
+    y += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+    if (node && node !== within) {
+      x += node.clientLeft;
+      y += node.clientTop;
+    }
+  }
+  return { x, y, cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2 };
+}
+
+type Styled = HTMLElement | SVGElement;
+
+/** Writes that skip values already on the element. */
+function writer() {
+  const last = new WeakMap<Styled, Record<string, string>>();
+  const set = (el: Styled, property: "opacity" | "transform" | "visibility", value: string) => {
+    let seen = last.get(el);
+    if (!seen) last.set(el, (seen = {}));
+    if (seen[property] === value) return;
+    seen[property] = value;
+    el.style[property] = value;
+  };
+  return {
+    opacity(el: Styled, value: number) {
+      const v = Math.round(clamp(value) * 1000) / 1000;
+      set(el, "opacity", String(v));
+      set(el, "visibility", v <= 0.001 ? "hidden" : "visible");
+    },
+    move(el: Styled, x: number, y: number, scale = 1) {
+      const s = scale === 1 ? "" : ` scale(${scale.toFixed(5)})`;
+      set(el, "transform", `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)${s}`);
+    },
+    transform: (el: Styled, value: string) => set(el, "transform", value),
+    text(el: Element, value: string) {
+      if (el.textContent !== value) el.textContent = value;
+    },
+  };
+}
+
+export function createRenderer(root: HTMLElement) {
+  const all = <T extends Styled = HTMLElement>(name: string, within: ParentNode = root) =>
+    Array.from(within.querySelectorAll<T & Element>(`[data-el="${name}"]`)) as T[];
+  const one = <T extends Styled = HTMLElement>(name: string, within: ParentNode = root) => all<T>(name, within)[0];
+  const write = writer();
+
+  const world = one("world");
+  const chart = one("chart");
+  const regionIslands = all<SVGElement>("regions");
+  const coast = all<SVGElement>("coast");
+  const routes = Array.from(chart.querySelectorAll<SVGSVGElement>(":scope > svg"))
+    .map((svg) => all<SVGElement>("route", svg))
+    .filter((pieces) => pieces.length);
+  const ghosts = all("ghost");
+  const sheets = all("sheet").map((sheet) => {
+    const page = one("page", sheet);
+    return { sheet, page, fact: one("fact", page), mark: one("mark", page), scroll: 0 };
+  });
+  const fare = sheets[FARE_PAGE].page;
+  const fareParts = {
+    field: one("month-field", fare),
+    month: one("month", fare),
+    menu: one("menu", fare),
+    april: one("april", fare),
+    may: one("may", fare),
+    search: one("search", fare),
+    before: one("april-fares", fare),
+    after: one("may-fares", fare),
+  };
+  const plan = one("plan");
+  const planParts = {
+    full: one("plan-full"),
+    query: one("plan-query"),
+    body: one("plan-body"),
+    text: one("query"),
+    list: one("plan-rows"),
+    rows: all("plan-row"),
+    foot: one("plan-foot"),
+    approval: one("approval"),
+    approvalText: one("approval-text"),
+    run: one("run"),
+  };
+  const island = one("island");
+  const regions = all("region");
+  const pins = all("pin");
+  const status = one("status");
+  const statusTitle = one("status-title");
+  const statusMeta = one("status-meta");
+  const report = one("report");
+  const claims = all("claim");
+  const others = all("other");
+  const wins = all("win");
+  const sources = one("sources");
+  const scrim = one("scrim");
+  const confirm = one("confirm");
+  const allow = one("allow");
+  const ringEl = one("ring");
+  const pointer = one<SVGElement>("pointer");
+
+  let stage: Stage;
+  // measured once per layout
+  let planLift = 0;
+  let runAt = { x: 0, y: 0 };
+  let allowAt = { x: 0, y: 0 };
+  let fareSpots: { x: number; y: number }[] = [];
+
+  function layout(width: number, height: number) {
+    stage = stageFor(width, height);
+    const { sheet, mode } = stage;
+    root.dataset.mode = mode;
+    const chartWidth = width / FINAL_ZOOM;
+    const chartHeight = height / FINAL_ZOOM;
+    chart.style.width = `${chartWidth}px`;
+    chart.style.height = `${chartHeight}px`;
+
+    const put = (el: HTMLElement, [x, y]: [number, number], w: number, h: number) => {
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      write.transform(
+        el,
+        `translate(${(x - (w * SHEET_SCALE) / 2).toFixed(2)}px, ${(y - (h * SHEET_SCALE) / 2).toFixed(2)}px) scale(${SHEET_SCALE})`,
+      );
+    };
+    sheets.forEach((s, i) => {
+      const [x, y] = onChart(stage, PINS[mode][i]);
+      const centre: [number, number] = [x, y + (sheet.height * SHEET_SCALE) / 2];
+      put(ghosts[i], centre, sheet.width, sheet.height);
+      put(s.sheet, centre, sheet.width, sheet.height);
+      const viewport = sheet.height - SHEET_HEAD;
+      const max = Math.max(0, s.page.offsetHeight - viewport);
+      // the fare search stops at its form, the others a little above the fact
+      s.scroll =
+        i === FARE_PAGE
+          ? clamp(box(fareParts.field, s.page).y - FORM_GAP[mode], 0, max)
+          : clamp(box(s.fact, s.page).cy - viewport * 0.6, 0, max);
+    });
+
+    const planWidth = Math.min(mode === "compact" ? 336 : 520, width - 24);
+    plan.style.width = `${planWidth}px`;
+    const planHeight = plan.offsetHeight;
+    const queryHeight = planParts.body.offsetTop * 2 + planParts.text.offsetTop + planParts.text.offsetHeight;
+    planParts.query.style.height = `${queryHeight}px`;
+    planLift = (planHeight - queryHeight) / 2;
+    put(plan, onChart(stage, ORIGIN[mode]), planWidth, planHeight);
+
+    const run = box(planParts.run, plan);
+    runAt = { x: width / 2 + run.cx - planWidth / 2, y: height / 2 + run.cy - planHeight / 2 };
+    const button = box(allow, confirm);
+    allowAt = {
+      x: (width - confirm.offsetWidth) / 2 + button.cx + confirm.clientLeft,
+      y: (height - confirm.offsetHeight) / 2 + button.cy + confirm.clientTop,
+    };
+    const page = sheets[FARE_PAGE];
+    const left = (width - sheet.width) / 2;
+    const top = height / 2 + stage.drop - sheet.height / 2 + SHEET_HEAD - page.scroll;
+    const menuShift = box(fareParts.may, fare);
+    fareSpots = [box(fareParts.field, fare), menuShift, box(fareParts.search, fare)].map((b) => ({
+      x: left + b.cx,
+      y: top + b.cy,
+    }));
+  }
+
+  /** The person's arrow comes from `from`, presses `to` at `at` and leaves. */
+  function press(t: number, from: { x: number; y: number }, to: { x: number; y: number }, at: number, travel: number) {
+    const start = at - travel - 120;
+    const k = easeSoft(progress(t, start, at - 120));
+    const x = lerp(from.x, to.x, k);
+    const y = lerp(from.y, to.y, k) - Math.sin(Math.PI * k) * 18;
+    write.move(pointer, x - 5, y - 3, t > at - 60 && t < at + 120 ? 0.88 : 1);
+    write.opacity(pointer, Math.min(progress(t, start, start + 200), 1 - progress(t, at + 260, at + 520)));
+  }
+
+  /** The soft ring where the agent clicks. */
+  function click(t: number, at: number, spot: { x: number; y: number }) {
+    const p = progress(t, at, at + 750);
+    if (p <= 0 || p >= 1) return write.opacity(ringEl, 0);
+    write.move(ringEl, spot.x, spot.y, 0.45 + 0.75 * easeOut(p));
+    write.opacity(ringEl, p < 0.15 ? p / 0.15 : 1 - easeInOut((p - 0.15) / 0.85));
+  }
+
+  const pressed = (t: number, at: number) => (t > at - 60 && t < at + 140 ? "scale(0.95)" : "none");
+
+  function renderPlan(t: number) {
+    const k = move(t, TIMES.plan - 100, 600);
+    const lift = `translateY(${((1 - k) * planLift).toFixed(2)}px)`;
+    write.transform(planParts.body, lift);
+    write.transform(planParts.query, lift);
+    write.opacity(planParts.query, 1 - k);
+    write.opacity(planParts.full, k);
+    write.opacity(planParts.list, k);
+    planParts.rows.forEach((row, i) => write.opacity(row, fadeIn(t, TIMES.plan + 100 + i * 100, 400)));
+    write.opacity(planParts.foot, fadeIn(t, TIMES.plan + 550, 400));
+    const ran = t >= TIMES.run;
+    write.text(planParts.approvalText, ran ? "Running" : "Waiting for approval");
+    const tone = ran ? "working" : "waiting";
+    if (planParts.approval.dataset.tone !== tone) planParts.approval.dataset.tone = tone;
+    write.transform(planParts.run, pressed(t, TIMES.run));
+    write.opacity(plan, 1 - move(t, TIMES.outline, 600));
+  }
+
+  function renderSheets(t: number, camera: Camera) {
+    const gone = move(t, TIMES.clear, 500);
+    sheets.forEach((s, i) => {
+      const state = pageState(t, i);
+      const opened = fadeIn(t, TIMES.arrive[i] - 750, 600);
+      write.opacity(s.sheet, state.open);
+      write.opacity(
+        ghosts[i],
+        fadeIn(t, TIMES.lift + 500 + i * 170, 400) * (1 - opened) * (1 - gone) * clamp((1.2 - camera.zoom) / 0.5),
+      );
+      write.transform(s.page, `translateY(${(-s.scroll * state.scroll).toFixed(2)}px)`);
+      write.transform(s.mark, `scaleX(${state.mark.toFixed(3)})`);
+      write.opacity(s.mark, state.mark > 0 ? 1 : 0);
+      if (i !== FARE_PAGE) return;
+      const month = state.may ? "May" : "April";
+      write.text(fareParts.month, month);
+      write.text(fareParts.search, `Search flights in ${month}`);
+      write.opacity(fareParts.menu, state.menu);
+      fareParts.field.toggleAttribute("data-open", state.menu > 0);
+      fareParts.may.toggleAttribute("data-on", state.hoverMay);
+      fareParts.april.toggleAttribute("data-on", !state.hoverMay);
+      write.opacity(fareParts.before, 1 - state.results * 2);
+      write.opacity(fareParts.after, state.results * 2 - 1);
+    });
+  }
+
+  function renderPins(t: number, camera: Camera) {
+    const { width, height, mode } = stage;
+    const current = currentPage(t);
+    const statusShown = fadeIn(t, TIMES.plan, 400);
+    pins.forEach((pin, i) => {
+      const [fx, fy] = PINS[mode][i];
+      const [wx, wy] = onChart(stage, [fx, fy]);
+      const x = (wx - camera.x) * camera.zoom + width / 2;
+      const y = (wy - camera.y) * camera.zoom + height / 2;
+      const shown = pageState(t, i).pin;
+      write.move(pin, x - fx * width, y - fy * height - (1 - easeOut(shown)) * 14);
+      // up close only the page being read keeps its pin, so no other chip covers its words
+      const near = i === current ? 1 : clamp((1.3 - camera.zoom) / 0.5);
+      // and a pin passing under the status pill, in the top left corner, gives way to it
+      const atStop = i === current && camera.zoom > 1.5;
+      const clear =
+        atStop || t >= TIMES.pull ? 1 : Math.max(clamp((x - 370) / 40), clamp((y - 94) / 20), 1 - statusShown);
+      write.opacity(pin, clamp(shown * 2.4) * near * clear);
+    });
+    regions.forEach((region, i) => {
+      const [fx, fy] = BRANCH_LABELS[mode][i];
+      const [wx, wy] = onChart(stage, [fx, fy]);
+      write.move(
+        region,
+        (wx - camera.x) * camera.zoom + width / 2 - fx * width,
+        (wy - camera.y) * camera.zoom + height / 2 - fy * height,
+      );
+      write.opacity(
+        region,
+        fadeIn(t, TIMES.lift + 600 + i * 250, 400) * clamp((0.7 - camera.zoom) / 0.2) * (t < TIMES.arrive[1] ? 1 : 0),
+      );
+    });
+  }
+
+  function renderStatus(t: number) {
+    const s = statusAt(t);
+    write.text(statusTitle, s.title);
+    write.text(statusMeta, s.meta);
+    if (status.dataset.tone !== s.tone) status.dataset.tone = s.tone;
+    // a phone has no room for it beside the finished report
+    write.opacity(status, fadeIn(t, TIMES.plan, 400) * (stage.mode === "compact" ? 1 - move(t, TIMES.pull, 400) : 1));
+  }
+
+  function renderReport(t: number) {
+    const start = TIMES.report;
+    write.opacity(report, progress(t, start, start + 350));
+    write.move(report, 0, (1 - fadeIn(t, start, 900)) * 28);
+    claims.forEach((claim) =>
+      write.opacity(claim, fadeIn(t, start + 350 + (Number(claim.dataset.source) - 1) * 90, 350)),
+    );
+    others.forEach((el) => write.opacity(el, fadeIn(t, start + 250, 450)));
+    const win = progress(t, start + 1000, start + 1600);
+    wins.forEach((el, i) => {
+      const k = easeOut(clamp(win * 1.6 - i * 0.12));
+      write.opacity(el, k > 0 ? 1 : 0);
+      write.transform(el, `scaleX(${k.toFixed(3)})`);
+    });
+    write.opacity(sources, fadeIn(t, start + 900, 500));
+  }
+
+  function renderPerson(t: number) {
+    const { width, mode } = stage;
+    const compact = mode === "compact";
+    const shown = confirmOpacity(t);
+    write.opacity(scrim, shown);
+    write.opacity(confirm, shown);
+    write.move(confirm, 0, (1 - fadeIn(t, CONFIRM_AT, 480)) * 14);
+    write.transform(allow, pressed(t, ALLOW_AT));
+    if (t < CONFIRM_AT) {
+      press(t, { x: runAt.x + (compact ? 30 : Math.min(200, width / 6)), y: runAt.y + (compact ? 40 : 90) }, runAt, TIMES.run, 800);
+    } else {
+      press(t, { x: allowAt.x + (compact ? 70 : 200), y: allowAt.y + (compact ? 80 : 130) }, allowAt, ALLOW_AT, 650);
+    }
+    const arrive = TIMES.arrive[FARE_PAGE];
+    if (t < arrive + 450) click(t, arrive + 100, fareSpots[0]);
+    else if (t < arrive + 1500) click(t, arrive + 500, fareSpots[1]);
+    else click(t, arrive + 2250, fareSpots[2]);
+  }
+
+  function render(t: number) {
+    const { width, height } = stage;
+    const camera = cameraAt(t, stage);
+    write.move(world, width / 2 - camera.x * camera.zoom, height / 2 - camera.y * camera.zoom, camera.zoom);
+    regionIslands.forEach((g) => write.opacity(g, 1 - move(t, TIMES.outline, 700) * 0.85));
+    const drawn = easeSoft(progress(t, TIMES.lift + 200, TIMES.lift + 1700));
+    routes.forEach((pieces) =>
+      pieces.forEach((piece, i) => write.opacity(piece, i / pieces.length < drawn ? 1 : 0)),
+    );
+    coast.forEach((piece, i) => {
+      const ring = Number(piece.dataset.ring);
+      const k = easeSoft(progress(t, TIMES.outline + ring * 150, TIMES.outline + 800 + ring * 150));
+      write.opacity(piece, (i % 24) / 24 < k ? 1 : 0);
+    });
+    renderPlan(t);
+    renderSheets(t, camera);
+    write.opacity(island, move(t, TIMES.photo, 1100));
+    renderPins(t, camera);
+    renderStatus(t);
+    renderReport(t);
+    renderPerson(t);
+  }
+
+  return { layout, render };
+}
