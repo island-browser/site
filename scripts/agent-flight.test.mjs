@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { helperPoint } from "../components/home/agent-flight/cursors.ts";
+import { cursorsAt, helperPoint, leadPoint } from "../components/home/agent-flight/cursors.ts";
 import {
   FINAL_ZOOM,
+  ORIGIN,
   PINS,
   STOP_ZOOM,
   cameraAt,
@@ -93,4 +94,39 @@ test("the end is the finished report, within 30 seconds, in every layout", () =>
     assert.ok(Math.abs(camera.x - width / 2 / FINAL_ZOOM) < 1e-6);
     assert.ok(Math.abs(camera.y - height / 2 / FINAL_ZOOM) < 1e-6);
   }
+});
+
+test("no two agents' name tags overlap at any moment on a wide stage", () => {
+  const stage = stageFor(...SIZES[0]);
+  const fact = { left: 80, right: 220, top: 340, bottom: 380 };
+  const scenery = {
+    lead: leadPoint(stage, onChart(stage, ORIGIN[stage.mode]), { width: 520, height: 360 }),
+    report: { x: 920, y: 210 },
+    spots: { facts: PAGES.map(() => fact), month: fact, may: fact, search: fact },
+    // as the browser measures "Agent", "Weather", "Flights" and "Rooms"
+    tags: [[16, 19, 48], [13, 15, 64], [13, 15, 56], [13, 15, 56]].map(([left, top, width]) => ({
+      left,
+      top,
+      width,
+      height: 20,
+    })),
+  };
+  const full = new Set();
+  for (const t of moments) {
+    const states = cursorsAt(t, stage, cameraAt(t, stage), scenery);
+    const boxes = states.flatMap((c, i) => {
+      const { left, top, width, height } = scenery.tags[i];
+      if (c.opacity <= 0.001 || c.name <= 0.001) return [];
+      if (c.opacity === 1 && c.name === 1) full.add(i);
+      return [{ i, x0: c.x + left, x1: c.x + left + width, y0: c.y + top, y1: c.y + top + height }];
+    });
+    boxes.forEach((a, n) =>
+      boxes.slice(n + 1).forEach((b) => {
+        const apart = a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
+        assert.ok(apart, `tags ${a.i} and ${b.i} overlap at ${t}`);
+      }),
+    );
+  }
+  // and the rule does not simply hide them
+  assert.equal(full.size, 4);
 });

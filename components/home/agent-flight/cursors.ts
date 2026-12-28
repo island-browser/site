@@ -3,6 +3,7 @@
 // their own size while it zooms.
 
 import {
+  type Camera,
   FINAL_ZOOM,
   PINS,
   type Point,
@@ -13,7 +14,18 @@ import {
   routeLegs,
 } from "./geometry.ts";
 import { FARE_PAGE } from "./story.ts";
-import { SEARCH_AT, TIMES, easeInOut, lerp, pageState, progress } from "./timeline.ts";
+import {
+  SEARCH_AT,
+  TIMES,
+  clamp,
+  currentPage,
+  easeInOut,
+  fadeIn,
+  lerp,
+  pageState,
+  progress,
+  readingAt,
+} from "./timeline.ts";
 
 /** A place on a page, in the sheet's own pixels. */
 export interface Box {
@@ -168,4 +180,84 @@ export function helperPoint(t: number, k: number, stage: Stage, lead: Point, spo
     ...read(b),
     { from: TIMES.leave[b], to: TIMES.leave[b] + 500, at: busy(b) },
   ]);
+}
+
+/** A name tag, as it lies from its cursor's tip on the screen. */
+export interface Tag {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface CursorState {
+  /** The tip on the screen. */
+  x: number;
+  y: number;
+  opacity: number;
+  /** Opacity of the name tag within the cursor. */
+  name: number;
+}
+
+export interface Scenery {
+  lead: Point;
+  /** Where on the screen the helpers join again, at the report's place. */
+  report: { x: number; y: number };
+  spots: Spots;
+  /** The tags of the lead and the three helpers. */
+  tags: Tag[];
+}
+
+/** Room that opens between two tags, in pixels: negative while they overlap. */
+function gap(a: CursorState, i: Tag, b: CursorState, j: Tag) {
+  const x = Math.max(b.x + j.left - (a.x + i.left + i.width), a.x + i.left - (b.x + j.left + j.width));
+  const y = Math.max(b.y + j.top - (a.y + i.top + i.height), a.y + i.top - (b.y + j.top + j.height));
+  return Math.max(x, y);
+}
+
+/** The lead and the three helpers as they show on the screen at time `t`. */
+export function cursorsAt(t: number, stage: Stage, camera: Camera, scenery: Scenery): CursorState[] {
+  const { lead, report, spots, tags } = scenery;
+  const toScreen = ([x, y]: Point) => ({
+    x: (x - camera.x) * camera.zoom + stage.width / 2,
+    y: (y - camera.y) * camera.zoom + stage.height / 2,
+  });
+  const current = currentPage(t);
+  const reading = current >= 0 ? Math.floor(current / 2) : -1;
+  const merged = progress(t, TIMES.merge, TIMES.merge + 300);
+
+  const helpers = [0, 1, 2].map((k): CursorState => {
+    const from = toScreen(helperPoint(t, k, stage, lead, spots));
+    const bring = easeInOut(progress(t, TIMES.gather + k * 80, TIMES.gather + 900 + k * 80));
+    // up close only the helper whose page this is shows, so no other cursor covers its words
+    const near = t < TIMES.arrive[0] - 900 || k === reading ? 1 : clamp((1.3 - camera.zoom) / 0.5);
+    return {
+      x: lerp(from.x, report.x + (k - 1) * 96, bring),
+      y: lerp(from.y, report.y + Math.abs(k - 1) * 30, bring) - Math.sin(Math.PI * bring) * 30,
+      opacity: fadeIn(t, TIMES.emerge[k], 300) * near * (1 - merged),
+      // the helpers' names leave before the lead's comes back in the same place
+      name: (1 - (k === reading ? readingAt(t, current) : 0)) * (1 - clamp(merged * 2)),
+    };
+  });
+
+  const back = t >= TIMES.gather;
+  const main: CursorState = {
+    ...(back ? report : toScreen(lead)),
+    opacity: back
+      ? merged * (1 - progress(t, TIMES.report - 100, TIMES.report + 350))
+      : fadeIn(t, TIMES.run + 100, 300) * (1 - progress(t, TIMES.lift + 2600, TIMES.lift + 3100)),
+    name: back ? clamp(merged * 2 - 1) : 1,
+  };
+
+  // where two tags would touch, the later one gives way: the lead first, then the helpers in turn
+  const all = [main, ...helpers];
+  const shown = (c: CursorState) => c.opacity > 0.001 && c.name > 0.001;
+  all.forEach((c, i) => {
+    let room = 1;
+    for (let j = 0; j < i; j++) {
+      if (shown(all[j])) room = Math.min(room, clamp((gap(c, tags[i], all[j], tags[j]) - 2) / 10));
+    }
+    c.name *= room;
+  });
+  return all;
 }

@@ -92,6 +92,35 @@
   visibility: hidden;
 }
 
+/*
+ * With a script on the way and motion allowed, the finished picture must not show first and then
+ * jump back: until the script takes over there is only the chart, placed as in its first frame
+ * (the camera close on where the question will lie).
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .stage:not([data-ready]) :is(.island, .pin, .report, .status, .plan, .chartRoute) {
+    visibility: hidden;
+  }
+
+  .stage:not([data-ready]) .world {
+    visibility: visible;
+    width: 100%;
+    height: 100%;
+    transform: translate(1.9%, -574.4%) scale(2.5);
+  }
+
+  .stage:not([data-ready]) .chart {
+    width: 270.27%;
+    height: 270.27%;
+  }
+
+  @container (max-width: 619.98px) {
+    .stage:not([data-ready]) .world {
+      transform: translate(-25.1%, -415.5%) scale(2.5);
+    }
+  }
+}
+
 /* ---------- the chart ---------- */
 
 .world {
@@ -847,14 +876,23 @@
   --dot: var(--accent);
 }
 
+/* The lead is a light arrow and tag with an accent edge, so that no helper's color is its own. */
 .lead svg {
   width: 26px;
   height: 26px;
 }
 
+.lead path {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+
 .lead > span {
   top: 19px;
   left: 16px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-text);
 }
 
 .settle {

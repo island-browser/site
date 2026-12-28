@@ -66,7 +66,9 @@ export function createPlayer(stage: HTMLElement, onPlaying: (playing: boolean) =
   const size = new ResizeObserver(fit);
   size.observe(stage);
   const view = new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      // several may be queued; the newest tells where the stage is now
+      const entry = entries[entries.length - 1];
       onScreen = entry.isIntersecting;
       // 60% of the stage, or nearly all that fits when the stage is taller than the screen
       const enough = Math.min(0.6, (0.9 * window.innerHeight) / stage.offsetHeight);

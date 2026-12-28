@@ -142,8 +142,10 @@ function Island() {
         })}
         {MODES.map((mode) => {
           const photo = PHOTO[shapeOf(mode)];
+          // only the way from each branch's first find to its second: the legs out of the question
+          // would run over open sea
           const d = routeLegs(mode, photo.width, photo.height)
-            .flatMap((legs) => legs.map((leg) => linePath(leg)))
+            .map(([, between]) => linePath(between))
             .join("");
           return (
             <svg key={mode} className={`${f.ink} ${f[`${mode}Only`]}`} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">

@@ -15,7 +15,7 @@ import {
   onChart,
   stageFor,
 } from "./geometry.ts";
-import { type Box, type Spots, helperPoint, leadPoint } from "./cursors.ts";
+import { type Box, type Spots, type Tag, cursorsAt, helperPoint, leadPoint } from "./cursors.ts";
 import {
   ALLOW_AT,
   CONFIRM_AT,
@@ -33,7 +33,6 @@ import {
   pageState,
   progress,
   pushAt,
-  readingAt,
   routeDrawn,
   statusAt,
 } from "./timeline.ts";
@@ -160,6 +159,7 @@ export function createRenderer(root: HTMLElement) {
   let spots: Spots;
   let leadAt: Point = [0, 0];
   let reportAt = { x: 0, y: 0 };
+  let tags: Tag[] = [];
 
   function layout(width: number, height: number) {
     stage = stageFor(width, height);
@@ -210,6 +210,11 @@ export function createRenderer(root: HTMLElement) {
     leadAt = leadPoint(stage, onChart(stage, ORIGIN[mode]), { width: planWidth, height: planHeight });
     reportAt = { x: report.offsetLeft + report.offsetWidth / 2, y: report.offsetTop + Math.min(70, report.offsetHeight / 3) };
 
+    tags = [lead, ...helpers].map((el) => {
+      const name = el.lastElementChild as HTMLElement;
+      return { left: name.offsetLeft, top: name.offsetTop, width: name.offsetWidth, height: name.offsetHeight };
+    });
+
     // where things are on the pages once they have scrolled, for the helpers' cursors
     const onPage = (el: HTMLElement, i: number): Box => {
       const b = box(el, sheets[i].page);
@@ -257,29 +262,13 @@ export function createRenderer(root: HTMLElement) {
   }
 
   function renderCursors(t: number, camera: Camera) {
-    const current = currentPage(t);
-    const reading = current >= 0 ? Math.floor(current / 2) : -1;
-    const merged = progress(t, TIMES.merge, TIMES.merge + 300);
-    helpers.forEach((el, k) => {
-      const from = toScreen(helperPoint(t, k, stage, leadAt, spots), camera);
-      const bring = easeInOut(progress(t, TIMES.gather + k * 80, TIMES.gather + 900 + k * 80));
-      const x = lerp(from.x, reportAt.x + (k - 1) * 64, bring);
-      const y = lerp(from.y, reportAt.y + Math.abs(k - 1) * 18, bring) - Math.sin(Math.PI * bring) * 30;
+    const states = cursorsAt(t, stage, camera, { lead: leadAt, report: reportAt, spots, tags });
+    [lead, ...helpers].forEach((el, i) => {
+      const { x, y, opacity, name } = states[i];
       write.move(el, x, y);
-      // up close only the helper whose page this is shows, so no other cursor covers its words
-      const near = t < TIMES.arrive[0] - 900 || k === reading ? 1 : clamp((1.3 - camera.zoom) / 0.5);
-      write.opacity(el, fadeIn(t, TIMES.emerge[k], 300) * near * (1 - merged));
-      write.fade(el.lastElementChild as HTMLElement, 1 - (k === reading ? readingAt(t, current) : 0));
+      write.opacity(el, opacity);
+      write.fade(el.lastElementChild as HTMLElement, name);
     });
-    const home = toScreen(leadAt, camera);
-    const back = t >= TIMES.gather;
-    write.move(lead, back ? reportAt.x : home.x, back ? reportAt.y : home.y);
-    write.opacity(
-      lead,
-      back
-        ? merged * (1 - progress(t, TIMES.report - 100, TIMES.report + 350))
-        : fadeIn(t, TIMES.run + 100, 300) * (1 - progress(t, TIMES.lift + 2600, TIMES.lift + 3100)),
-    );
   }
 
   const pressed = (t: number, at: number) => (t > at - 60 && t < at + 140 ? "scale(0.95)" : "none");
