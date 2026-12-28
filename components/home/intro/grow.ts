@@ -65,7 +65,9 @@ function growWindow(layer: HTMLElement, panel: HTMLElement | null, play: Play) {
   for (const el of [...part("chrome"), layer.querySelector('[data-el="outline"]')]) {
     play(el, [{ opacity: el ? getComputedStyle(el).opacity : 0 }, { opacity: 0 }], 0, 0.22);
   }
-  play(part("report")[0], [{ opacity: 1, translate: "0px 0px" }, { opacity: 0, translate: "0px -96px" }], 0, 0.4);
+  // the headline comes in as this goes: neither both at full strength nor an empty card
+  play(part("report")[0], [{ translate: "0px 0px" }, { translate: "0px -96px" }], 0, 0.4);
+  play(part("report")[0], [{ opacity: 1 }, { opacity: 0 }], 0, 0.3);
   for (const mark of part("mark")) {
     play(mark, [{ opacity: 1, translate: "0px 0px" }, { opacity: 0, translate: "0px -48px" }], 0, 0.35);
   }
@@ -139,7 +141,7 @@ export function grow({ layer, from, duration, hold = 0, onDone }: Options): Grow
     // what is out of sight, or still waiting for the page's own reveal, is left alone
     .filter((el) => el.getClientRects().length && el.getBoundingClientRect().top < window.innerHeight)
     .filter((el) => getComputedStyle(el).opacity !== "0")
-    .forEach((el, i) => play(el, rise(0, 12), 0.12 + i * 0.05, 0.5 + i * 0.05));
+    .forEach((el, i) => play(el, rise(0, 12), (moved ? 0.14 : 0.12) + i * 0.05, 0.5 + i * 0.05));
 
   // the field's frame lights, and its words type themselves in; the focus stays where it is
   const field = card?.querySelector<HTMLElement>("[data-arrive-field]");
