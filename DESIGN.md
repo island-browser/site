@@ -86,8 +86,14 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   content. Text that opens a page keeps a halo of `surface` so the lines stay off its letters.
 - The sand strip is used once, under the home page's first screen.
 - Motion is only fade and translate, and always reduced-motion safe.
-- One exception, and only there: the sample research on the home page
+- One exception, and only on the home page: the sample research
   (`components/home/agent-flight/`) zooms its camera over a drawn chart and ends on a picture of the
   island. It plays once, has Pause and Replay, holds off screen and in a hidden tab, and shows only
-  its last frame when motion is reduced or script is off. Its amber (route and pins) is derived from
-  the warning tokens and a branch color.
+  its last frame when motion is reduced or script is off. Its stage is a picture, not interface: it has its own
+  palette (`palette.module.css`), the same in both themes.
+- The same stage opens the home page as an intro (`components/home/intro/`): a shorter cut over the
+  whole window, behind a loader that draws the island's contour. It ends with "Your agent's browser,
+  too." in white on the open sea beside the island (under it in an upright window), with no veil over
+  the picture, and the layer lifts away. It shows once per browser session, never with reduced motion,
+  Save-Data, a window under 480px high, a link to a part of the page or a return through history, and
+  Skip, Esc or a scroll down end it.

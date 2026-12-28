@@ -18,6 +18,7 @@ import { PLATFORMS } from "@/lib/platforms";
 
 import { AgentFlight } from "./agent-flight/agent-flight";
 import h from "./home.module.css";
+import { StartField } from "./start-field/start-field";
 
 function DownloadButton({ version }: { version: string }) {
   return (
@@ -55,8 +56,11 @@ export function Hero({ version }: { version: string }) {
           Unsigned builds for macOS, Windows and Linux. The agent does not run on Windows yet.
         </p>
       </div>
-      {/* A picture of the start page, not an input. */}
-      <div aria-hidden="true" className="mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 max-sm:hidden">
+      <div className={`mt-10 flex w-full max-w-[680px] flex-col items-center max-sm:mt-7 ${h.liveField}`}>
+        <StartField />
+      </div>
+      {/* Without script: a picture of the start page, not an input. */}
+      <div aria-hidden="true" className={`mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 max-sm:hidden ${h.stillField}`}>
         <div className="segmented">
           <span>Search</span>
           <span>Ask Agent</span>

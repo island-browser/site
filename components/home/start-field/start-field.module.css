@@ -1,0 +1,258 @@
+/* The start field. The field itself takes its look from ../home.module.css. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+}
+
+.modes {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+
+.modes label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding-inline: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.modes label:has(input:checked) {
+  background: var(--segment-selected);
+  box-shadow: inset 0 0 0 1px var(--segment-outline);
+  font-weight: 500;
+}
+
+.modes label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ask:focus-within {
+  outline-width: 6px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: max(16px, 1em);
+  text-overflow: ellipsis;
+}
+
+/* the frame around both shows the focus */
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-2);
+}
+
+.go {
+  cursor: pointer;
+}
+
+.hint {
+  display: none;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.suggestions button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 13px;
+  text-align: left;
+}
+
+.suggestions button:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.fine {
+  margin-top: -6px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+/* the live region around the panel takes the whole width, empty or not */
+.field > [aria-live] {
+  width: 100%;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.next > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.results li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 14px;
+}
+
+.results strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.domain,
+.tools li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.domain svg,
+.tools svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.bubble {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .modes label {
+    min-height: 40px;
+  }
+
+  .suggestions button {
+    min-height: 44px;
+  }
+
+  .suggestions {
+    justify-content: flex-start;
+  }
+
+  .field {
+    align-items: stretch;
+  }
+
+  .modes {
+    align-self: center;
+  }
+}
+
+@media (max-width: 639px) {
+  .ask {
+    position: relative;
+  }
+
+  .input::placeholder {
+    color: transparent;
+  }
+
+  .input:placeholder-shown + .hint {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 64px;
+    left: 20px;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.3;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: rise var(--motion-enter) var(--ease-out) both;
+  }
+
+  .later {
+    animation: show var(--motion-fast) var(--ease-out) var(--at) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

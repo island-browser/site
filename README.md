@@ -14,7 +14,7 @@ browser's Native look, and Geist Mono (for code) is self-hosted from the
 
 | Route         | Content                                                                     |
 | ------------- | --------------------------------------------------------------------------- |
-| `/`           | Landing page: a sample research played from plan to report, agent, spaces, privacy and availability |
+| `/`           | Landing page: an intro, a start field to try, a sample research played from plan to report, agent, spaces, privacy and availability |
 | `/features/`  | Everything in the current release, and what is coming next |
 | `/docs/`      | Install and build, looks, tabs, reader and find, privacy and blocking, history, research, agents, shortcuts, updates |
 | `/changelog/` | Rendered from the browser repo's `CHANGELOG.md` at build time               |
@@ -32,9 +32,24 @@ with the configured base path kept.
 `components/home/agent-flight/` draws one invented request from plan to report. `timeline.ts` turns a
 time into the state of the story, `geometry.ts` places it for three stage widths and `cursors.ts` says
 where each cursor is; all three are pure and tested. `scene.tsx` is the markup, whose styles alone show
-the finished picture without script, and `renderer.ts` with `player.ts` move it. The two photographs
-are in `public/home/`; `coast.ts` holds the beach line traced from them. The helper cursors are part of
+the finished picture without script, and `renderer.ts` with `player.ts` move it. Its colors are in
+`palette.module.css` and its photographs in `public/home/`. `coast.ts` holds the beach line traced from them. The helper cursors are part of
 the illustration: do not describe Island as creating subagents anywhere in the site's text.
+
+## The intro
+
+`components/home/intro/` opens the home page with a shorter cut (`SHORT` in `timeline.ts`) of the
+same story. `script.ts` runs in the head, so there is no flash: it asks `decision.ts` whether to show
+the intro, remembers in `sessionStorage` that it did, and takes the layer away by itself if the
+page's scripts have not started within 4 seconds. `intro.tsx` draws the loader from real progress
+and gives up after 8 seconds. `assets.ts` holds the size of each photograph for that progress; the
+tests compare it with the files.
+
+## The start field
+
+`components/home/start-field/` is the start page's field, to try. `samples.ts` holds three requests
+for each mode and picks the closest one for other text. Research plays the sample research below.
+Nothing typed leaves the page.
 
 ## Develop
 

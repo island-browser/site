@@ -57,6 +57,12 @@
   color: var(--surface);
 }
 
+/* With script the live field stands in its place. */
+:global(html.js) .stillField,
+:global(html:not(.js)) .liveField {
+  display: none;
+}
+
 /* A piece of the browser's chrome, on its own grey. */
 .sidePicture {
   display: flex;
