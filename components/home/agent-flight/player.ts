@@ -1,8 +1,8 @@
 // The clock. It starts once, when most of the stage is in view, plays to the end and rests there.
 // It holds still while the stage is off screen or the tab is hidden.
 
-import { createRenderer } from "./renderer.ts";
-import { DURATION } from "./timeline.ts";
+import { type Telling, createRenderer } from "./renderer.ts";
+import { FULL } from "./timeline.ts";
 
 export interface Player {
   toggle(): void;
@@ -10,17 +10,31 @@ export interface Player {
   destroy(): void;
 }
 
-export function createPlayer(stage: HTMLElement, onPlaying: (playing: boolean) => void): Player {
+export interface Options extends Telling {
+  /** Start by itself when the stage comes into view. */
+  auto?: boolean;
+  onFrame?: (time: number) => void;
+}
+
+export function createPlayer(
+  stage: HTMLElement,
+  onPlaying: (playing: boolean) => void,
+  { auto = true, onFrame, ...telling }: Options = {},
+): Player {
+  const DURATION = (telling.cut ?? FULL).times.end;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const renderer = createRenderer(stage);
+  const renderer = createRenderer(stage, telling);
   let time = still ? DURATION : 0;
   let playing = false;
-  let autoplay = !still;
+  let autoplay = auto && !still;
   let onScreen = false;
   let frame = 0;
   let last = 0;
 
-  const draw = () => renderer.render(time);
+  const draw = () => {
+    renderer.render(time);
+    onFrame?.(time);
+  };
 
   function stop() {
     cancelAnimationFrame(frame);
@@ -72,7 +86,9 @@ export function createPlayer(stage: HTMLElement, onPlaying: (playing: boolean) =
       onScreen = entry.isIntersecting;
       // 60% of the stage, or nearly all that fits when the stage is taller than the screen
       const enough = Math.min(0.6, (0.9 * window.innerHeight) / stage.offsetHeight);
-      if (autoplay && entry.intersectionRatio >= enough) {
+      // the opening of the site covers the page while it is up
+      const covered = document.documentElement.classList.contains("intro");
+      if (autoplay && !covered && entry.intersectionRatio >= enough) {
         autoplay = false;
         setPlaying(true);
       } else wake();
@@ -80,6 +96,12 @@ export function createPlayer(stage: HTMLElement, onPlaying: (playing: boolean) =
     { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
   );
   view.observe(stage);
+  // observing anew reports where the stage is, once the opening has gone
+  const again = () => {
+    view.unobserve(stage);
+    view.observe(stage);
+  };
+  window.addEventListener("island:intro-end", again);
   document.addEventListener("visibilitychange", wake);
 
   return {
@@ -102,6 +124,7 @@ export function createPlayer(stage: HTMLElement, onPlaying: (playing: boolean) =
       stop();
       size.disconnect();
       view.disconnect();
+      window.removeEventListener("island:intro-end", again);
       document.removeEventListener("visibilitychange", wake);
     },
   };

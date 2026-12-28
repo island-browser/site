@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { cursorsAt, helperPoint, leadPoint } from "../components/home/agent-flight/cursors.ts";
@@ -129,4 +130,29 @@ test("no two agents' name tags overlap at any moment on a wide stage", () => {
   }
   // and the rule does not simply hide them
   assert.equal(full.size, 4);
+});
+
+test("the stage's colors keep its text readable", () => {
+  const css = readFileSync(new URL("../components/home/agent-flight/palette.module.css", import.meta.url), "utf8");
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const light = (color) => {
+    const [r, g, b] = color.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  const value = Object.fromEntries([...css.matchAll(/--flight-([\w-]+): (#\w{6});/g)].map((m) => [m[1], rgb(m[2])]));
+  // the winning column of the report: a little accent in the paper
+  value.soft = value.accent.map((v, i) => v * 0.12 + value.paper[i] * 0.88);
+  const pairs = [
+    ...["paper", "paper-2", "soft", "mark"].map((ground) => ["ink", ground]),
+    ...["paper", "paper-2"].map((ground) => ["ink-2", ground]),
+    ...["paper", "soft"].map((ground) => ["accent", ground]),
+    ...["accent", "a", "b", "c"].map((ground) => ["on-accent", ground]),
+    // the loading screen's percentage lies on the sea
+    ["accent", "sea"],
+  ];
+  for (const [text, ground] of pairs) {
+    const got = ratio(value[text], value[ground]);
+    assert.ok(got >= 4.5, `${text} on ${ground} is ${got.toFixed(2)}`);
+  }
 });

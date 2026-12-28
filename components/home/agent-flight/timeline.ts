@@ -36,41 +36,128 @@ export const move = (t: number, at: number, ms = 600) => easeInOut(progress(t, a
 const between = (t: number, from: number, to: number, inMs: number, outMs: number) =>
   Math.min(fadeIn(t, from, inMs), 1 - move(t, to, outMs));
 
-export const TIMES = {
+export interface Times {
   /** The question types itself in. */
-  typed: 1000,
-  plan: 1200,
+  typed: number;
+  plan: number;
   /** The person presses Run plan. */
-  run: 2400,
+  run: number;
   /** The camera leaves the plan for a view of all three branches. */
-  lift: 2600,
+  lift: number;
   /** The helpers come out of the lead agent one after another, then glide to their branches. */
-  emerge: [3100, 3350, 3600],
-  glide: [3900, 4050, 4200],
-  glideMs: 1900,
-  /** When the camera stands at each page and when it leaves. */
-  arrive: [7000, 9400, 12500, 17600, 20700, 23100],
-  leave: [8700, 11100, 16900, 19300, 22400, 24800],
+  emerge: readonly number[];
+  glide: readonly number[];
+  glideMs: number;
+  leadAway: number;
+  /** When each page is read, and when its helper leaves it. */
+  arrive: readonly number[];
+  leave: readonly number[];
+  /** How long the camera takes to or from the view of the branches between them. */
+  hop: number;
   /** The camera pulls back over the whole island. */
-  pull: 24800,
-  pulled: 25800,
-  /** The helpers bring their facts to the report and become one agent again. */
-  gather: 25300,
-  outline: 25300,
-  clear: 25800,
-  merge: 26350,
-  photo: 26100,
-  report: 27000,
-  end: 29700,
-} as const;
+  pull: number;
+  pulled: number;
+  /** The helpers bring their facts to one place and become one agent again. */
+  gather: number;
+  outline: number;
+  clear: number;
+  merge: number;
+  /** The lead agent goes. */
+  dismiss: number;
+  photo: number;
+  report: number;
+  /** The pins and the status make room for the last words. */
+  pinsOut: number;
+  end: number;
+}
 
+/** One telling of the story: its clock and which pages the camera goes to. */
+export interface Cut {
+  times: Times;
+  /** How fast a page is read, against the full story. */
+  pace: number;
+  visits: readonly number[];
+}
+
+/** Later than any story lasts. */
+const NEVER = 1e9;
+
+/** The whole story, ending on the report. */
+export const FULL: Cut = {
+  pace: 1,
+  visits: [0, 1, 2, 3, 4, 5],
+  times: {
+    typed: 1000,
+    plan: 1200,
+    run: 2400,
+    lift: 2600,
+    emerge: [3100, 3350, 3600],
+    glide: [3900, 4050, 4200],
+    glideMs: 1900,
+    leadAway: 5200,
+    arrive: [7000, 9400, 12500, 17600, 20700, 23100],
+    leave: [8700, 11100, 16900, 19300, 22400, 24800],
+    hop: 600,
+    pull: 24800,
+    pulled: 25800,
+    gather: 25300,
+    outline: 25300,
+    clear: 25800,
+    merge: 26350,
+    dismiss: 26900,
+    photo: 26100,
+    report: 27000,
+    pinsOut: NEVER,
+    end: 29700,
+  },
+};
+
+/**
+ * The opening of the site: one page on each branch, the others read while the camera is elsewhere,
+ * and no report.
+ */
+export const SHORT: Cut = {
+  pace: 1.35,
+  visits: [0, 2, 5],
+  times: {
+    typed: 700,
+    plan: 750,
+    run: 1600,
+    lift: 1750,
+    emerge: [2000, 2100, 2200],
+    glide: [2400, 2500, 2600],
+    glideMs: 1200,
+    leadAway: 3300,
+    arrive: [3900, 5600, 6000, 9900, 4800, 10300],
+    leave: [5000, 6800, 9300, 10900, 8800, 11200],
+    hop: 500,
+    pull: 11200,
+    pulled: 12100,
+    gather: 11500,
+    outline: 11400,
+    clear: 11900,
+    merge: 12300,
+    dismiss: 12700,
+    photo: 11700,
+    report: NEVER,
+    pinsOut: 12900,
+    end: 15200,
+  },
+};
+
+/** When the last words of the opening come up. */
+export const TAGLINE_AT = 13100;
+
+export const TIMES = FULL.times;
 export const DURATION = TIMES.end;
 
-/** The permission card opens, and the person presses Allow once. */
-export const CONFIRM_AT = TIMES.arrive[FARE_PAGE] + 1250;
-export const ALLOW_AT = TIMES.arrive[FARE_PAGE] + 2400;
-/** The helper presses the search button, only after that. */
-export const SEARCH_AT = ALLOW_AT + 450;
+/** The permission card opens, the person presses Allow once, and only then does the helper search. */
+export const confirmAt = (cut: Cut) => cut.times.arrive[FARE_PAGE] + 1250 / cut.pace;
+export const allowAt = (cut: Cut) => cut.times.arrive[FARE_PAGE] + 2400 / cut.pace;
+export const searchAt = (cut: Cut) => allowAt(cut) + 450 / cut.pace;
+export const CONFIRM_AT = confirmAt(FULL);
+export const ALLOW_AT = allowAt(FULL);
+export const SEARCH_AT = searchAt(FULL);
 
 export interface Status {
   title: string;
@@ -79,46 +166,54 @@ export interface Status {
 }
 
 /** The page the camera is on or coming to, or -1 while it is over the chart. */
-export function currentPage(t: number): number {
-  return PAGES.findIndex((_, i) => {
+export function currentPage(t: number, cut: Cut = FULL): number {
+  const { arrive, leave } = cut.times;
+  const found = cut.visits.find((i) => {
     // within a branch the camera goes straight from one page to the next
-    const from = i % 2 ? TIMES.leave[i - 1] : TIMES.arrive[i] - 600;
-    return t >= from && t < TIMES.leave[i];
+    const from = i % 2 && cut.visits.includes(i - 1) ? leave[i - 1] : arrive[i] - 600;
+    return t >= from && t < leave[i];
   });
+  return found ?? -1;
 }
 
-export function statusAt(t: number): Status {
-  if (t >= TIMES.report) return { title: "Report ready", meta: "6 sources", tone: "done" };
-  if (t >= TIMES.leave[5]) return { title: "Compare", meta: "3 islands", tone: "working" };
-  if (t >= CONFIRM_AT && t < ALLOW_AT + 100) {
+export function statusAt(t: number, cut: Cut = FULL): Status {
+  if (t >= cut.times.report) return { title: "Report ready", meta: "6 sources", tone: "done" };
+  if (t >= cut.times.pull) return { title: "Compare", meta: "3 islands", tone: "working" };
+  if (t >= confirmAt(cut) && t < allowAt(cut) + 100) {
     return { title: "Waiting for you", meta: PAGES[FARE_PAGE].domain, tone: "waiting" };
   }
-  const i = currentPage(t);
+  const i = currentPage(t, cut);
   if (i >= 0) {
     const page = PAGES[i];
     return { title: `Branch ${page.branch} · ${page.title}`, meta: `page ${i + 1} of 6`, tone: "working" };
   }
-  if (t >= TIMES.emerge[0]) return { title: "3 agents working", meta: "6 pages", tone: "working" };
-  if (t >= TIMES.run) return { title: "Running", meta: "6 pages", tone: "working" };
+  if (t >= cut.times.emerge[0]) return { title: "3 agents working", meta: "6 pages", tone: "working" };
+  if (t >= cut.times.run) return { title: "Running", meta: "6 pages", tone: "working" };
   return { title: "Research plan", meta: "waiting for you", tone: "waiting" };
 }
 
+/** Time on page `i` since its helper got there, at the full story's pace. */
+const onPage = (t: number, i: number, cut: Cut) => (t - cut.times.arrive[i]) * cut.pace;
+
 /** 0..1 while a helper runs its cursor under the words: its name steps aside. */
-export function readingAt(t: number, i: number): number {
-  const l = t - TIMES.arrive[i];
+export function readingAt(t: number, i: number, cut: Cut = FULL): number {
+  const l = onPage(t, i, cut);
   return i === FARE_PAGE ? between(l, 3000, 4350, 200, 250) : between(l, 250, 1450, 200, 250);
 }
 
-export const confirmOpacity = (t: number) => between(t, CONFIRM_AT, ALLOW_AT + 200, 380, 250);
+export const confirmOpacity = (t: number, cut: Cut = FULL) =>
+  between(t, confirmAt(cut), allowAt(cut) + 200 / cut.pace, 380, 250);
 
 /** The photograph, and the chart under it, settle in slowly from a little farther off. */
-export const pushAt = (t: number) => 0.97 + 0.03 * easeSoft(progress(t, TIMES.pulled, DURATION));
+export const pushAt = (t: number, cut: Cut = FULL) =>
+  0.97 + 0.03 * easeSoft(progress(t, cut.times.pulled, cut.times.end));
 
 /** How far helper `k` has come along the way to its first and then its second page. */
-export function routeDrawn(t: number, k: number): [number, number] {
+export function routeDrawn(t: number, k: number, cut: Cut = FULL): [number, number] {
+  const { glide, glideMs, arrive, leave } = cut.times;
   return [
-    easeSoft(progress(t, TIMES.glide[k], TIMES.glide[k] + TIMES.glideMs)),
-    easeSoft(progress(t, TIMES.leave[2 * k], TIMES.arrive[2 * k + 1] - 300)),
+    easeSoft(progress(t, glide[k], glide[k] + glideMs)),
+    easeSoft(progress(t, leave[2 * k], arrive[2 * k + 1] - 300)),
   ];
 }
 
@@ -137,19 +232,20 @@ export interface PageState {
   results: number;
 }
 
-export function pageState(t: number, i: number): PageState {
-  const l = t - TIMES.arrive[i];
+export function pageState(t: number, i: number, cut: Cut = FULL): PageState {
+  const { glide, glideMs, leave, clear } = cut.times;
+  const l = onPage(t, i, cut);
   const fare = i === FARE_PAGE;
   // a branch's first page opens when its helper gets there, the second when the helper moves on
-  const opens = i % 2 === 0 ? TIMES.glide[i / 2] + TIMES.glideMs - 300 : TIMES.leave[i - 1] + 100;
+  const opens = i % 2 === 0 ? glide[i / 2] + glideMs - 300 : leave[i - 1] + 100;
   return {
-    open: fadeIn(t, opens, 500) * (1 - move(t, TIMES.clear, 500)),
+    open: fadeIn(t, opens, 500) * (1 - move(t, clear, 500)),
     scroll: move(l, -200, 600),
     mark: easeInOut(fare ? progress(l, 3300, 3900) : progress(l, 450, 1100)),
     pin: progress(l, fare ? 3850 : 1100, fare ? 4300 : 1550),
     menu: fare ? between(l, 340, 900, 200, 180) : 0,
     may: fare && l > 780,
     hoverMay: fare && l > 600,
-    results: fare ? move(t, SEARCH_AT + 100, 450) : 0,
+    results: fare ? move((t - searchAt(cut)) * cut.pace, 100, 450) : 0,
   };
 }

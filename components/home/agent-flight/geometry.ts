@@ -2,7 +2,7 @@
 // by CSS alone (server render, no script), and the script uses the same numbers in pixels.
 
 import { COAST_TALL, COAST_WIDE } from "./coast.ts";
-import { TIMES, clamp, easeInOut, lerp, progress, pushAt } from "./timeline.ts";
+import { type Cut, FULL, clamp, easeInOut, lerp, progress, pushAt } from "./timeline.ts";
 
 export type Point = [number, number];
 /** compact: portrait stage under 620px. medium: under 920px. */
@@ -133,6 +133,19 @@ export function coastRings(shape: "wide" | "tall", width: number, height: number
   });
 }
 
+/** The beach's bounds, as fractions of a photograph. */
+export function islandBox(shape: "wide" | "tall") {
+  const { width, height, coast } = PHOTO[shape];
+  const xs = coast.map(([x]) => x / width);
+  const ys = coast.map(([, y]) => y / height);
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+}
+
+/** How far the shallows reach past the beach, as a fraction of the wide photograph. */
+export const SHALLOWS = 0.045;
+/** The narrowest stretch of sea the opening's last words can stand on, beside the island. */
+export const SEA_FOR_WORDS = 236;
+
 /* ------------------------------------------------------------- camera */
 
 /** The chart is the stage divided by this; the last view shows it at this scale. */
@@ -148,25 +161,60 @@ export interface Stage {
   sheet: { width: number; height: number };
   /** How far the sheet's centre sits below the stage's centre at a stop. */
   drop: number;
+  /** Where the photograph lies on the stage, in stage pixels. */
+  frame: { x: number; y: number; width: number; height: number };
 }
 
-export function stageFor(width: number, height: number): Stage {
+export function stageFor(width: number, height: number, cover = false): Stage {
   const mode = modeFor(width);
   const [top, bottom, side] = mode === "compact" ? [82, 14, 12] : [62, 16, 24];
   return {
     mode,
     width,
     height,
+    frame: cover ? coverFrame(mode, width, height) : { x: 0, y: 0, width, height },
     sheet: { width: Math.min(940, width - side * 2), height: Math.min(620, height - top - bottom) },
     drop: (top - bottom) / 2,
   };
 }
 
-/** A fraction of the stage as a point on the chart. */
-export const onChart = (stage: Stage, [x, y]: Point): Point => [
-  (x * stage.width) / FINAL_ZOOM,
-  (y * stage.height) / FINAL_ZOOM,
+/**
+ * On a stage of any shape the photograph, and everything pinned to it, keeps its own shape and
+ * covers the stage. An upright stage is not covered all the way, so that the island stays whole;
+ * there the photograph has more sea above and below. A wide stage narrower than the photograph cuts
+ * it on the right, not through the island, as long as that leaves open sea beside the island.
+ */
+function coverFrame(mode: Mode, width: number, height: number) {
+  const shape = mode === "compact" ? PHOTO.tall : PHOTO.wide;
+  const aspect = shape.width / shape.height;
+  let w = Math.max(width, height * aspect);
+  if (mode === "compact") w = Math.min(w, width * 1.16);
+  const h = w / aspect;
+  let x = (width - w) / 2;
+  if (mode !== "compact") {
+    const island = islandBox("wide");
+    const leftward = 8 - island.left * w;
+    const sea = width - leftward - (island.right + SHALLOWS) * w;
+    if (sea < SEA_FOR_WORDS) x = width / 2 - ((island.left + island.right) / 2) * w;
+    else x = leftward;
+    x = Math.min(0, Math.max(width - w, x));
+  }
+  return { x, y: (height - h) * 0.45, width: w, height: h };
+}
+
+/** A fraction of the photograph's frame as a point on the chart. */
+export const onChart = ({ frame }: Stage, [x, y]: Point): Point => [
+  (frame.x + x * frame.width) / FINAL_ZOOM,
+  (frame.y + y * frame.height) / FINAL_ZOOM,
 ];
+
+/** The routes where they lie on the chart. */
+export function chartRoutes({ mode, frame }: Stage): Point[][][] {
+  const [dx, dy] = [frame.x / FINAL_ZOOM, frame.y / FINAL_ZOOM];
+  return routeLegs(mode, frame.width / FINAL_ZOOM, frame.height / FINAL_ZOOM).map((legs) =>
+    legs.map((leg) => leg.map(([x, y]): Point => [x + dx, y + dy])),
+  );
+}
 
 export interface Camera {
   x: number;
@@ -191,7 +239,7 @@ export function branchesView(stage: Stage): Camera {
   return { x: (left + right) / 2, y: (top + bottom) / 2 - 14 / zoom, zoom };
 }
 
-export function cameraAt(t: number, stage: Stage): Camera {
+export function cameraAt(t: number, stage: Stage, cut: Cut = FULL): Camera {
   const [ox, oy] = onChart(stage, ORIGIN[stage.mode]);
   const stops: Camera[] = PINS[stage.mode].map((pin) => {
     const [x, y] = onChart(stage, pin);
@@ -200,23 +248,28 @@ export function cameraAt(t: number, stage: Stage): Camera {
   const middle = { x: stage.width / 2 / FINAL_ZOOM, y: stage.height / 2 / FINAL_ZOOM };
   const start = { x: ox, y: oy, zoom: STOP_ZOOM };
   const fan = branchesView(stage);
-  const { arrive, leave } = TIMES;
-  const legs = [
-    { a: TIMES.lift, b: TIMES.lift + 1000, from: start, to: fan, dip: 0 },
-    { a: arrive[0] - 900, b: arrive[0], from: fan, to: stops[0], dip: 0 },
-    { a: leave[0], b: arrive[1], from: stops[0], to: stops[1], dip: 0.4 },
-    // over to the whole chart between branches, where the others are seen at work
-    { a: leave[1], b: leave[1] + 600, from: stops[1], to: fan, dip: 0 },
-    { a: arrive[2] - 600, b: arrive[2], from: fan, to: stops[2], dip: 0 },
-    { a: leave[2], b: arrive[3], from: stops[2], to: stops[3], dip: 0.4 },
-    { a: leave[3], b: leave[3] + 600, from: stops[3], to: fan, dip: 0 },
-    { a: arrive[4] - 600, b: arrive[4], from: fan, to: stops[4], dip: 0 },
-    { a: leave[4], b: arrive[5], from: stops[4], to: stops[5], dip: 0.4 },
-    { a: TIMES.pull, b: TIMES.pulled, from: stops[5], to: { ...middle, zoom: FINAL_ZOOM * pushAt(0) }, dip: 0 },
+  const { arrive, leave, hop, lift, pull, pulled } = cut.times;
+  const { visits } = cut;
+  const first = visits[0];
+  const moves = [
+    { a: lift, b: lift + 1000, from: start, to: fan, dip: 0 },
+    { a: arrive[first] - 900, b: arrive[first], from: fan, to: stops[first], dip: 0 },
   ];
+  visits.slice(1).forEach((next, n) => {
+    const last = visits[n];
+    if (next === last + 1 && next % 2) {
+      moves.push({ a: leave[last], b: arrive[next], from: stops[last], to: stops[next], dip: 0.4 });
+    } else {
+      // over to the whole chart between branches, where the others are seen at work
+      moves.push({ a: leave[last], b: leave[last] + hop, from: stops[last], to: fan, dip: 0 });
+      moves.push({ a: arrive[next] - hop, b: arrive[next], from: fan, to: stops[next], dip: 0 });
+    }
+  });
+  const whole = { ...middle, zoom: FINAL_ZOOM * pushAt(0, cut) };
+  moves.push({ a: pull, b: pulled, from: stops[visits[visits.length - 1]], to: whole, dip: 0 });
 
   let camera: Camera = start;
-  for (const leg of legs) {
+  for (const leg of moves) {
     if (t < leg.a) break;
     const k = progress(t, leg.a, leg.b);
     const e = easeInOut(k);
@@ -228,5 +281,5 @@ export function cameraAt(t: number, stage: Stage): Camera {
     }
     camera = { x: lerp(leg.from.x, leg.to.x, share), y: lerp(leg.from.y, leg.to.y, share), zoom };
   }
-  return t >= TIMES.pulled ? { ...middle, zoom: FINAL_ZOOM * pushAt(t) } : camera;
+  return t >= pulled ? { ...middle, zoom: FINAL_ZOOM * pushAt(t, cut) } : camera;
 }

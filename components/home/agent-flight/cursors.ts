@@ -4,19 +4,18 @@
 
 import {
   type Camera,
-  FINAL_ZOOM,
   PINS,
   type Point,
   SHEET_SCALE,
   type Stage,
   along,
+  chartRoutes,
   onChart,
-  routeLegs,
 } from "./geometry.ts";
 import { FARE_PAGE } from "./story.ts";
 import {
-  SEARCH_AT,
-  TIMES,
+  type Cut,
+  FULL,
   clamp,
   currentPage,
   easeInOut,
@@ -25,6 +24,7 @@ import {
   pageState,
   progress,
   readingAt,
+  searchAt,
 } from "./timeline.ts";
 
 /** A place on a page, in the sheet's own pixels. */
@@ -64,7 +64,7 @@ const legsOf = new WeakMap<Stage, Point[][][]>();
 function legs(stage: Stage) {
   let found = legsOf.get(stage);
   if (!found) {
-    found = routeLegs(stage.mode, stage.width / FINAL_ZOOM, stage.height / FINAL_ZOOM);
+    found = chartRoutes(stage);
     legsOf.set(stage, found);
   }
   return found;
@@ -123,13 +123,21 @@ export function leadPoint(stage: Stage, origin: Point, card: { width: number; he
 }
 
 /** Helper `k` (0 to 2) at time `t`: it reads pages 2k and 2k + 1. */
-export function helperPoint(t: number, k: number, stage: Stage, lead: Point, spots: Spots): Point {
+export function helperPoint(
+  t: number,
+  k: number,
+  stage: Stage,
+  lead: Point,
+  spots: Spots,
+  cut: Cut = FULL,
+): Point {
+  const { times, pace } = cut;
   const [first, second] = legs(stage)[k];
-  const [glide, ms] = [TIMES.glide[k], TIMES.glideMs];
+  const [glide, ms] = [times.glide[k], times.glideMs];
   // out of the lead, each to its own side, then along the branch
   const [dx, dy] = SPREAD[k];
   if (t < glide) {
-    const out = easeInOut(progress(t, TIMES.emerge[k], glide));
+    const out = easeInOut(progress(t, times.emerge[k], glide));
     return [lead[0] + out * dx, lead[1] + out * dy];
   }
   if (t < glide + ms) {
@@ -148,26 +156,27 @@ export function helperPoint(t: number, k: number, stage: Stage, lead: Point, spo
     ]);
 
   const read = (i: number): Stop[] => {
-    const arrive = TIMES.arrive[i];
+    const arrive = times.arrive[i];
+    const at = (offset: number) => arrive + offset / pace;
     const fact = spots.facts[i];
     // the tip runs under the words as the marker sweeps along them
     const sweep = (now: number) =>
-      onSheet(stage, i, [lerp(fact.left, fact.right, pageState(now, i).mark), fact.bottom + 4]);
+      onSheet(stage, i, [lerp(fact.left, fact.right, pageState(now, i, cut).mark), fact.bottom + 4]);
     const rest = (): Point => onSheet(stage, i, restPlace(stage, i, fact));
     if (i !== FARE_PAGE) {
       return [
-        { from: arrive - 400, to: arrive + 350, at: sweep, bow: 0.16 },
-        { from: arrive + 1100, to: arrive + 1400, at: rest },
+        { from: at(-400), to: at(350), at: sweep, bow: 0.16 },
+        { from: at(1100), to: at(1400), at: rest },
       ];
     }
     const on = (box: Box) => () => onSheet(stage, i, centre(box));
     return [
-      { from: arrive - 400, to: arrive + 320, at: on(spots.month), bow: 0.16 },
-      { from: arrive + 420, to: arrive + 700, at: on(spots.may) },
-      { from: arrive + 850, to: arrive + 1200, at: on(spots.search), bow: -0.14 },
+      { from: at(-400), to: at(320), at: on(spots.month), bow: 0.16 },
+      { from: at(420), to: at(700), at: on(spots.may) },
+      { from: at(850), to: at(1200), at: on(spots.search), bow: -0.14 },
       // it waits there until the person allows the click
-      { from: SEARCH_AT + 150, to: arrive + 3300, at: sweep, bow: 0.14 },
-      { from: arrive + 3900, to: arrive + 4300, at: rest },
+      { from: searchAt(cut) + 150 / pace, to: at(3300), at: sweep, bow: 0.14 },
+      { from: at(3900), to: at(4300), at: rest },
     ];
   };
 
@@ -176,9 +185,9 @@ export function helperPoint(t: number, k: number, stage: Stage, lead: Point, spo
   return follow(t, along(first, 1), [
     { from: glide + ms, to: glide + ms + 500, at: busy(a) },
     ...read(a),
-    { from: TIMES.leave[a], to: TIMES.leave[a] + 250, at: (now) => along(second, progress(now, TIMES.leave[a], TIMES.arrive[b] - 300)) },
+    { from: times.leave[a], to: times.leave[a] + 250, at: (now) => along(second, progress(now, times.leave[a], times.arrive[b] - 300)) },
     ...read(b),
-    { from: TIMES.leave[b], to: TIMES.leave[b] + 500, at: busy(b) },
+    { from: times.leave[b], to: times.leave[b] + 500, at: busy(b) },
   ]);
 }
 
@@ -206,6 +215,7 @@ export interface Scenery {
   spots: Spots;
   /** The tags of the lead and the three helpers. */
   tags: Tag[];
+  cut?: Cut;
 }
 
 /** Room that opens between two tags, in pixels: negative while they overlap. */
@@ -217,35 +227,36 @@ function gap(a: CursorState, i: Tag, b: CursorState, j: Tag) {
 
 /** The lead and the three helpers as they show on the screen at time `t`. */
 export function cursorsAt(t: number, stage: Stage, camera: Camera, scenery: Scenery): CursorState[] {
-  const { lead, report, spots, tags } = scenery;
+  const { lead, report, spots, tags, cut = FULL } = scenery;
+  const { times } = cut;
   const toScreen = ([x, y]: Point) => ({
     x: (x - camera.x) * camera.zoom + stage.width / 2,
     y: (y - camera.y) * camera.zoom + stage.height / 2,
   });
-  const current = currentPage(t);
+  const current = currentPage(t, cut);
   const reading = current >= 0 ? Math.floor(current / 2) : -1;
-  const merged = progress(t, TIMES.merge, TIMES.merge + 300);
+  const merged = progress(t, times.merge, times.merge + 300);
 
   const helpers = [0, 1, 2].map((k): CursorState => {
-    const from = toScreen(helperPoint(t, k, stage, lead, spots));
-    const bring = easeInOut(progress(t, TIMES.gather + k * 80, TIMES.gather + 900 + k * 80));
+    const from = toScreen(helperPoint(t, k, stage, lead, spots, cut));
+    const bring = easeInOut(progress(t, times.gather + k * 80, times.gather + 800 + k * 80));
     // up close only the helper whose page this is shows, so no other cursor covers its words
-    const near = t < TIMES.arrive[0] - 900 || k === reading ? 1 : clamp((1.3 - camera.zoom) / 0.5);
+    const near = t < times.arrive[cut.visits[0]] - 900 || k === reading ? 1 : clamp((1.3 - camera.zoom) / 0.5);
     return {
       x: lerp(from.x, report.x + (k - 1) * 96, bring),
       y: lerp(from.y, report.y + Math.abs(k - 1) * 30, bring) - Math.sin(Math.PI * bring) * 30,
-      opacity: fadeIn(t, TIMES.emerge[k], 300) * near * (1 - merged),
+      opacity: fadeIn(t, times.emerge[k], 300) * near * (1 - merged),
       // the helpers' names leave before the lead's comes back in the same place
-      name: (1 - (k === reading ? readingAt(t, current) : 0)) * (1 - clamp(merged * 2)),
+      name: (1 - (k === reading ? readingAt(t, current, cut) : 0)) * (1 - clamp(merged * 2)),
     };
   });
 
-  const back = t >= TIMES.gather;
+  const back = t >= times.gather;
   const main: CursorState = {
     ...(back ? report : toScreen(lead)),
     opacity: back
-      ? merged * (1 - progress(t, TIMES.report - 100, TIMES.report + 350))
-      : fadeIn(t, TIMES.run + 100, 300) * (1 - progress(t, TIMES.lift + 2600, TIMES.lift + 3100)),
+      ? merged * (1 - progress(t, times.dismiss, times.dismiss + 450))
+      : fadeIn(t, times.run + 100, 300) * (1 - progress(t, times.leadAway, times.leadAway + 500)),
     name: back ? clamp(merged * 2 - 1) : 1,
   };
 

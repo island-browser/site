@@ -39,3 +39,10 @@ export const STORY_LABEL =
   "The plan has three branches: weather and sea, flights, rooms and quiet. Nothing runs until the person presses Run plan. " +
   "Then the agent and three helpers, one for each branch, read six pages. At the fare search the flights helper asks to click Search flights in May, and the person allows it once. " +
   "The report compares three islands, picks Norrholm, 9 to 16 May, and cites six sources.";
+
+/** The window event that starts the sample from elsewhere on the page. */
+export const PLAY_SAMPLE = "island:play-sample";
+
+export const INTRO_LABEL =
+  "A sample of research in Island, told briefly: the question for a quiet island in May, the plan the person runs, " +
+  "three helpers reading pages, one click the person allows, and the island that was found.";

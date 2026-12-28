@@ -4,9 +4,10 @@ import { Pause, Play, RotateCcw } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 
 import f from "./agent-flight.module.css";
+import colors from "./palette.module.css";
 import { type Player, createPlayer } from "./player.ts";
 import { Scene } from "./scene";
-import { STORY_LABEL } from "./story.ts";
+import { PLAY_SAMPLE, STORY_LABEL } from "./story.ts";
 
 // The renderer owns the scene's styles and words once it runs: React must not redraw it.
 const StillScene = memo(Scene);
@@ -19,12 +20,25 @@ export function AgentFlight() {
 
   useEffect(() => {
     player.current = createPlayer(stage.current!, setPlaying);
-    return () => player.current?.destroy();
+    // the start field above asks for the sample
+    const play = () => {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) player.current?.replay();
+    };
+    window.addEventListener(PLAY_SAMPLE, play);
+    return () => {
+      window.removeEventListener(PLAY_SAMPLE, play);
+      player.current?.destroy();
+    };
   }, []);
 
   return (
     <div className={f.flight}>
-      <div ref={stage} className={f.stage} role="img" aria-label={STORY_LABEL}>
+      <div
+        ref={stage}
+        className={`${f.stage} ${colors.palette}`}
+        role="img"
+        aria-label={STORY_LABEL}
+      >
         <StillScene />
       </div>
       <div className={f.under}>

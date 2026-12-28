@@ -113,16 +113,16 @@ function ChartRoute({ mode }: { mode: Mode }) {
  * The photograph, with the beach line and the route drawn over it. A second copy lies underneath, so
  * that nothing shows at the edges while the one on top is still a little smaller than the stage.
  */
-function Island() {
+function Island({ photo }: { photo?: Photo }) {
   const photos = SHAPES.map((shape) => (
     // eslint-disable-next-line @next/next/no-img-element -- static export, sized by CSS
     <img
       key={shape}
-      className={shape === "wide" ? f.photoWide : f.photoTall}
-      src={assetPath(shape === "wide" ? "/home/aerial.webp" : "/home/aerial-tall.webp")}
+      className={shape === "wide" ? f.photoWide : photo?.phone ? f.photoPhone : f.photoTall}
+      src={photo?.src ?? assetPath(`/home/aerial${shape === "wide" ? "" : "-tall"}.webp`)}
       width={shape === "wide" ? 2200 : 1080}
       height={shape === "wide" ? 1375 : 1350}
-      loading="lazy"
+      loading={photo ? "eager" : "lazy"}
       decoding="async"
       alt=""
     />
@@ -133,22 +133,22 @@ function Island() {
       <div className={f.settle} data-el="settle">
         {photos}
         {SHAPES.map((shape) => {
-          const photo = PHOTO[shape];
+          const units = PHOTO[shape];
           return (
-            <svg key={shape} className={shape === "wide" ? f.inkWide : f.inkTall} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">
-              <path className={f.shore} d={linePath(photo.coast, true)} />
+            <svg key={shape} className={shape === "wide" ? f.inkWide : f.inkTall} viewBox={`0 0 ${units.width} ${units.height}`} preserveAspectRatio="none">
+              <path className={f.shore} d={linePath(units.coast, true)} />
             </svg>
           );
         })}
         {MODES.map((mode) => {
-          const photo = PHOTO[shapeOf(mode)];
+          const units = PHOTO[shapeOf(mode)];
           // only the way from each branch's first find to its second: the legs out of the question
           // would run over open sea
-          const d = routeLegs(mode, photo.width, photo.height)
+          const d = routeLegs(mode, units.width, units.height)
             .map(([, between]) => linePath(between))
             .join("");
           return (
-            <svg key={mode} className={`${f.ink} ${f[`${mode}Only`]}`} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">
+            <svg key={mode} data-el="ink" className={`${f.ink} ${f[`${mode}Only`]}`} viewBox={`0 0 ${units.width} ${units.height}`} preserveAspectRatio="none">
               <path className={f.casing} d={d} />
               <path className={f.track} d={d} />
             </svg>
@@ -218,7 +218,14 @@ function PlanCard() {
   );
 }
 
-export function Scene() {
+/** A photograph already in hand: the opening fetches it itself, to show how far it has come. */
+export interface Photo {
+  src: string;
+  /** The upright picture with more sea above and below, for a whole phone screen. */
+  phone: boolean;
+}
+
+export function Scene({ photo }: { photo?: Photo } = {}) {
   return (
     <>
       <div className={f.world} data-el="world">
@@ -255,7 +262,7 @@ export function Scene() {
         <PlanCard />
       </div>
 
-      <Island />
+      <Island photo={photo} />
 
       {BRANCHES.map((b, i) => (
         <div key={b.id} className={f.region} style={at(BRANCH_LABELS, i)} data-el="region">

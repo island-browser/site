@@ -1,6 +1,6 @@
 /*
- * The flight over the chart. Colors are the site's tokens and soft mixes of them, set on .stage for
- * the light and dark themes. What lies on the photograph takes light lines in both themes.
+ * The flight over the chart. The stage has its own colors (palette.module.css), the same in both
+ * site themes; .stage gives them the site's token names.
  *
  * Three layouts, chosen by the stage's own width: wide, medium (under 920px) and compact (under
  * 620px, portrait). geometry.ts uses the same limits.
@@ -11,16 +11,37 @@
 }
 
 .stage {
-  --amber: color-mix(in oklch, var(--warning-border) 55%, var(--branch-c));
-  --photo-line: var(--surface);
-  --photo-route: var(--warning-border);
-  --photo-casing: var(--text);
-  --marker: color-mix(in srgb, var(--warning-border) 62%, var(--surface));
-  --bars: var(--layer-1);
-  --scrim: color-mix(in srgb, var(--contour) 22%, transparent);
-  --lift:
-    0 1px 2px color-mix(in srgb, var(--text) 5%, transparent),
-    0 8px 26px color-mix(in srgb, var(--text) 8%, transparent);
+  --background: var(--flight-sea);
+  --surface: var(--flight-paper);
+  --surface-2: var(--flight-paper-2);
+  --fill: var(--flight-paper-2);
+  --text: var(--flight-ink);
+  --text-2: var(--flight-ink-2);
+  --text-3: var(--flight-ink-2);
+  --border: var(--flight-line);
+  --border-strong: var(--flight-edge);
+  --accent: var(--flight-accent);
+  --accent-text: var(--flight-accent);
+  --accent-soft: color-mix(in srgb, var(--flight-accent) 12%, var(--flight-paper));
+  --branch-a: var(--flight-a);
+  --branch-b: var(--flight-b);
+  --branch-c: var(--flight-c);
+  --contour: var(--flight-sea-line);
+  --layer-1: color-mix(in srgb, var(--flight-b) 20%, var(--flight-paper));
+  --layer-2: var(--flight-sand);
+  --warning-bg: var(--flight-paper-2);
+  --warning-border: var(--flight-pin);
+  --warning-text: var(--flight-ink);
+  --success: var(--flight-accent);
+  --amber: var(--flight-pin);
+  --marker: var(--flight-mark);
+  --bars: var(--flight-bars);
+  --photo-line: var(--flight-shore);
+  --photo-route: var(--flight-route);
+  --photo-casing: var(--flight-casing);
+  --scrim: var(--flight-scrim);
+  --lift: 0 1px 2px var(--flight-shadow), 0 8px 26px var(--flight-shadow);
+  --shadow-card: 0 1px 2px var(--flight-shadow);
 
   position: relative;
   overflow: hidden;
@@ -28,49 +49,13 @@
   aspect-ratio: 16 / 10;
   border-radius: 14px;
   background: var(--background);
+  color: var(--text);
   box-shadow:
     0 0 0 1px var(--border-strong),
     var(--lift);
   line-height: 1.45;
   text-align: left;
   user-select: none;
-}
-
-/* The dark theme, by the site's switch, or by the system while the switch has not run. */
-:global(.dark) .stage {
-  --amber: var(--warning-text);
-  --photo-line: var(--text);
-  --photo-route: color-mix(in srgb, var(--warning-text) 65%, var(--text));
-  --photo-casing: var(--background);
-  --marker: color-mix(in srgb, var(--warning-border) 85%, var(--surface));
-  --bars: var(--layer-2);
-  --scrim: color-mix(in srgb, var(--background) 50%, transparent);
-  --lift:
-    0 1px 2px color-mix(in srgb, var(--background) 60%, transparent),
-    0 8px 26px color-mix(in srgb, var(--background) 55%, transparent);
-}
-
-:global(.dark) .island img {
-  filter: brightness(0.82);
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not(.light):not(.dark)) .stage {
-    --amber: var(--warning-text);
-    --photo-line: var(--text);
-    --photo-route: color-mix(in srgb, var(--warning-text) 65%, var(--text));
-    --photo-casing: var(--background);
-    --marker: color-mix(in srgb, var(--warning-border) 85%, var(--surface));
-    --bars: var(--layer-2);
-    --scrim: color-mix(in srgb, var(--background) 50%, transparent);
-    --lift:
-      0 1px 2px color-mix(in srgb, var(--background) 60%, transparent),
-      0 8px 26px color-mix(in srgb, var(--background) 55%, transparent);
-  }
-
-  :global(:root:not(.light):not(.dark)) .island img {
-    filter: brightness(0.82);
-  }
 }
 
 .stage p {
@@ -150,16 +135,16 @@
 }
 
 .seaLines {
-  opacity: 0.75;
+  opacity: var(--flight-line-alpha);
   stroke: var(--contour);
   stroke-width: 1.3px;
 }
 
 .regions path {
-  fill: var(--layer-1);
+  fill: var(--flight-land);
   fill-opacity: 0.15;
   stroke: var(--contour);
-  stroke-opacity: 0.2;
+  stroke-opacity: 0.35;
   stroke-width: 1.3px;
 }
 
@@ -201,7 +186,7 @@
   top: 0;
   left: 0;
   visibility: hidden;
-  border: 9px dashed var(--border-strong);
+  border: 9px dashed color-mix(in srgb, var(--border-strong) 45%, transparent);
   border-radius: 36px;
   transform-origin: 0 0;
 }
@@ -377,7 +362,7 @@
 .confirmButtons > .primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--surface);
+  color: var(--flight-on-accent);
 }
 
 /* ---------- dots ---------- */
@@ -459,6 +444,12 @@
   stroke: var(--photo-route);
   stroke-width: 2.2px;
   opacity: 0.9;
+}
+
+/* 1080 x 2340: the upright photograph with 495 rows of sea added above and below. */
+.island img.photoPhone {
+  top: -36.667%;
+  height: 173.333%;
 }
 
 /* ---------- labels that keep their size while the chart moves ---------- */
@@ -829,7 +820,7 @@
 
 .cursor path {
   fill: var(--dot);
-  stroke: var(--photo-line);
+  stroke: var(--surface);
   stroke-linejoin: round;
   stroke-width: 1.6;
 }
@@ -863,7 +854,7 @@
 
 .cursor > span {
   background: var(--dot);
-  color: var(--surface);
+  color: var(--flight-on-accent);
 }
 
 .pointer > span {
@@ -949,6 +940,7 @@
 .compactOnly,
 .mediumOnly,
 .photoTall,
+.photoPhone,
 .inkTall,
 .chartTall {
   display: none !important;
@@ -1031,6 +1023,7 @@
 
   .compactOnly,
   .photoTall,
+  .photoPhone,
   .inkTall,
   .chartTall {
     display: block !important;
