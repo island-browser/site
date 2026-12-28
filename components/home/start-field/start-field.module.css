@@ -54,6 +54,12 @@
   z-index: 40;
 }
 
+/* no room below, on a phone: over what is above */
+.drop[data-up] {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+
 .ask:focus-within {
   outline-width: 6px;
 }

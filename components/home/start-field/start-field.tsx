@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, Globe, X } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { PLAY_SAMPLE } from "../agent-flight/story.ts";
 import h from "../home.module.css";
@@ -25,6 +25,25 @@ const WOULD: Record<Mode, (text: string) => string> = {
 };
 
 /**
+ * Whether the answer should open over the field: it does not fit between the field and the bottom
+ * bar (or the window's bottom), and there is more of it to be seen above.
+ */
+function opensUp(field: Element, height: number) {
+  const view = window.visualViewport;
+  const top = view?.offsetTop ?? 0;
+  let bottom = top + (view?.height ?? window.innerHeight);
+  const bar = document.querySelector('[data-chrome="bar"]')?.getBoundingClientRect();
+  if (bar?.height) bottom = Math.min(bottom, bar.top);
+  const at = field.getBoundingClientRect();
+  const below = bottom - at.bottom - DROP_GAP;
+  const above = at.top - top - DROP_GAP;
+  return height > below && above > below;
+}
+
+/** The space between the field and its answer; start-field.module.css says the same. */
+const DROP_GAP = 10;
+
+/**
  * The start page's field, to try. It answers only from samples on this page: what is typed is
  * never sent, stored or put in the address. The answer drops down under the field, as under an
  * address bar, so that nothing on the page moves, and asking never scrolls.
@@ -37,6 +56,17 @@ export function StartField() {
   const [asked, setAsked] = useState<Asked | null>(null);
   const count = useRef(0);
   const info = MODES.find((m) => m.id === mode)!;
+
+  const drop = useRef<HTMLDivElement>(null);
+
+  // the side is chosen once for each answer, before it is painted
+  useLayoutEffect(() => {
+    const panel = drop.current?.firstElementChild;
+    if (!panel) return;
+    drop.current!.removeAttribute("data-up");
+    const up = opensUp(drop.current!.previousElementSibling!, (panel as HTMLElement).offsetHeight);
+    drop.current!.toggleAttribute("data-up", up);
+  }, [asked?.id]);
 
   const focus = () => input.current?.focus({ preventScroll: true });
   const close = () => setAsked(null);
@@ -120,7 +150,7 @@ export function StartField() {
             <ArrowRight className="size-5" aria-hidden />
           </button>
         </div>
-        <div className={s.drop} aria-live="polite">
+        <div ref={drop} className={s.drop} aria-live="polite">
           {asked && (
             <Answer
               key={asked.id}

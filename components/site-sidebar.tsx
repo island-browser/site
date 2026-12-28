@@ -151,7 +151,7 @@ export function SiteSidebar({ version, guide }: Props) {
   }, [pathname]);
 
   return (
-    <div className="panel max-lg:hidden">
+    <div className="panel max-lg:hidden" data-chrome="panel">
       <div className="flex items-center justify-between pr-2.5 pl-2.5">
         <Brand />
         <Link

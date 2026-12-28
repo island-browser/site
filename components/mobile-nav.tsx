@@ -21,7 +21,7 @@ const TILES = [...NAV.filter((n) => n.href !== "/"), DOWNLOAD];
 /** The row above the page card. It scrolls away with the page. */
 export function MobileHeader({ version }: { version: string }) {
   return (
-    <header className={s.header}>
+    <header className={s.header} data-chrome="header">
       <Link href="/" className="flex h-11 items-center gap-2 rounded-sm text-[17px] font-semibold">
         <IslandMark className="size-[26px]" />
         Island
@@ -124,7 +124,7 @@ export function MobileNav({ guide }: { guide: GuideSection[] }) {
 
   return (
     <>
-      <div className={s.bar}>
+      <div className={s.bar} data-chrome="bar">
         <button
           type="button"
           className={s.address}
