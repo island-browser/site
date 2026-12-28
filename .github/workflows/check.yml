@@ -1,6 +1,6 @@
 name: Check site
 
-# Lints, checks the design tokens and builds. Vercel deploys main to https://island.impelix.space;
+# Lints, tests, checks the design tokens and builds. Vercel deploys main to https://island.impelix.space;
 # a deploy hook also starts a build after each release, with refresh-data.yml as the fallback.
 
 on:
@@ -36,6 +36,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Test
+        run: node --test scripts/*.test.mjs
 
       # Colors and contrast come from this repository's DESIGN.md. Radii, spacing and motion also
       # need Island's DESIGN.md and are skipped with a warning when it cannot be read.
