@@ -315,9 +315,11 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     const lift = `translateY(${((1 - k) * planLift).toFixed(2)}px)`;
     write.transform(planParts.body, lift);
     write.transform(planParts.query, lift);
-    write.opacity(planParts.query, 1 - k);
-    write.opacity(planParts.full, k);
-    write.opacity(planParts.list, k);
+    // One of the two papers is always solid, so that the chart never shows through the words. The
+    // rows come once the paper is full and the small one gone, with its edge.
+    write.opacity(planParts.full, Math.min(1, 2 * k));
+    write.opacity(planParts.query, Math.min(1, Math.max(0, (0.65 - k) / 0.15)));
+    write.opacity(planParts.list, Math.max(0, (k - 0.65) / 0.35));
     planParts.rows.forEach((row, i) => write.opacity(row, fadeIn(t, times.plan + 100 + i * 100, 400)));
     write.opacity(planParts.foot, fadeIn(t, times.plan + 550, 400));
     const ran = t >= times.run;

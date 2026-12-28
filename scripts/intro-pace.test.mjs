@@ -80,12 +80,32 @@ function load({ files, total = 10, ready, ms }) {
   return shown;
 }
 
-test("the loader never goes back, creeps while it waits and stays under the next file", () => {
-  const shown = load({ files: () => 2, ready: Infinity, ms: 12_000 });
-  shown.slice(1).forEach((s, i) => assert.ok(s.value >= shown[i].value));
-  assert.ok(shown.every((s) => s.value < 0.27), "two of ten: under three");
-  assert.ok(shown.at(-1).value > shown.at(-60).value, "still moving after ten seconds");
-  assert.ok(load({ files: () => 10, ready: Infinity, ms: 12_000 }).every((s) => s.value <= 0.9));
+const at = (shown, t) => shown.find((s) => s.t >= t).value;
+
+test("with every file still to come, the loader keeps moving toward 90%", () => {
+  const shown = load({ files: () => 0, ready: Infinity, ms: 30_000 });
+  assert.ok(Math.abs(at(shown, 1500) - 0.35) < 0.05, `${at(shown, 1500)}`);
+  assert.ok(Math.abs(at(shown, 4000) - 0.6) < 0.03, `${at(shown, 4000)}`);
+  assert.ok(Math.abs(at(shown, 8000) - 0.75) < 0.03, `${at(shown, 8000)}`);
+  // never back, never past 90%, and a new number at least every half second for eight seconds
+  shown.slice(1).forEach((s, i) => assert.ok(s.value >= shown[i].value && s.value <= 0.9));
+  for (let t = 100; t < 7500; t += 500) {
+    assert.ok(Math.floor(at(shown, t + 500) * 100) > Math.floor(at(shown, t) * 100), `still at ${t}`);
+  }
+  assert.ok(at(shown, 29_900) > at(shown, 20_000));
+});
+
+test("files that arrive move the loader faster, and a longer list does not move it back", () => {
+  const idle = load({ files: () => 0, ready: Infinity, ms: 3000 });
+  const fed = load({ files: (t) => (t > 1000 ? 6 : 0), ready: Infinity, ms: 3000 });
+  assert.ok(at(fed, 2000) > at(idle, 2000) + 0.15);
+  let state = null;
+  let last = 0;
+  for (let t = 0; t <= 4000; t += FRAME) {
+    state = loaderStep(state, t, 5, t < 2000 ? 6 : 20, false);
+    assert.ok(state.value >= last);
+    last = state.value;
+  }
 });
 
 test("the loader takes at most 3 points in 50ms until the final run, which ends within 350ms", () => {

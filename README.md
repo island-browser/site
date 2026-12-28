@@ -53,10 +53,11 @@ scroll until the intro has gone, and what is left of the momentum is swallowed (
 1s at most). It fades the layer away if the page's scripts have not started within 15 seconds, and
 takes it away at once if one fails to load. Nothing is stored.
 
-`loader.ts` is the number and the contour's line: it follows the scripts and styles that have really
-arrived, creeps toward the next one while it waits (never past 90%) and runs to 100% in 350ms, about
-1.2s in all at the least. `dive.ts` carries the loader into the film in one move: the drawn contour
-scales and travels onto the chart's own, and the plan card comes up from under it.
+`loader.ts` is the number and the contour's line. It is a paced estimate, bounded by what has arrived
+only at the end: it takes the share of scripts and styles that are there and keeps moving toward 90%
+with the time waited, faster when files arrive, then runs to 100% in 350ms, about 1.2s in all at the
+least. `dive.ts` carries the loader into the film in one move: the drawn contour scales and travels
+onto the chart's own, and once it has left, the plan card comes up, solid.
 
 `intro.tsx` waits for those scripts and at most 1.5 s for the fonts, gives up after 20 seconds, and at
 the end hands a box on the screen to `grow.ts`, which grows the real page out of it with the Web
