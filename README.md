@@ -33,7 +33,11 @@ with the configured base path kept.
 time into the state of the story, `geometry.ts` places it for three stage widths and `cursors.ts` says
 where each cursor is; all three are pure and tested. `scene.tsx` is the markup, whose styles alone show
 the report without script, and `renderer.ts` with `player.ts` move it. Its colors are in
-`palette.module.css`; `report.tsx` is the report with its drawn cover, sized in em from the stage.
+`palette.module.css`, one set for each theme; `report.tsx` is the report with its drawn cover, sized
+in em from its page area. The ending, where the pages become the tabs of an Island window, is its own
+module: `turn.tsx`, `turn-motion.ts` and `turn.module.css`. The renderer only asks it for the place
+where the agents meet and tells it the time, so another ending can take its place; the intro's growth
+starts from the box marked `data-grow="page"`.
 `coast.ts` holds the island's contour, drawn on the chart and by the intro's loader. The helper cursors are part of
 the illustration: do not describe Island as creating subagents anywhere in the site's text.
 

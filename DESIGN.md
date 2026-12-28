@@ -87,19 +87,25 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   content. Text that opens a page keeps a halo of `surface` so the lines stay off its letters.
 - Motion is only fade and translate, and always reduced-motion safe.
 - One exception, and only on the home page: the sample research
-  (`components/home/agent-flight/`) zooms its camera over a drawn chart and ends on the report, a
-  sheet of paper in the middle of the stage with a flat drawing of the island (cobalt, vermilion,
-  black and paper) as its cover. There is no photograph on the stage. It waits on its written plan,
-  plays once, has Pause and Replay, holds off screen and in a hidden tab, and shows only
-  its last frame when motion is reduced or script is off. Its stage is a picture, not interface: it has its own
-  palette (`palette.module.css`), the same in both themes.
+  (`components/home/agent-flight/`) zooms its camera over a drawn chart and then turns into the
+  browser: the outline of an Island window draws itself around the chart, its side panel headed with
+  the research's name, and the six pages read gather where the report's cover will be and fly from
+  there into the panel, one at a time and each quicker, as tab rows under their branches. As each
+  lands, its line and source are written into the report in the page area. A flat drawing of the
+  island (cobalt, vermilion, black and paper) is drawn as the report's cover last. A window under
+  620px wide has no side panel; six marks over the report stand for the tabs. There is no
+  photograph on the stage. It waits on its written plan, plays once, has Pause and Replay, holds off
+  screen and in a hidden tab, and shows only its last frame when motion is reduced or script is off.
+  Its stage is a picture, not interface: it has its own palette (`palette.module.css`), one for each
+  theme: light paper on a pale sea, or in the dark theme lighter cards on a warm ink sea, with the
+  cover's drawing kept strong in both. Text in it is at least 4.5:1.
 - The same stage opens the home page as an intro (`components/home/intro/`): a shorter cut over the
-  whole window, behind a loader that draws the island's contour. It ends on the report, and the page
-  grows out of it in 1.2 s: the report's box widens into the page card, the paper turns into the
-  page's surface (dark in the dark theme), the side panel moves a short way in with a fade, the
-  headline, text and field rise, the field's frame lights and its placeholder types itself in once,
-  without taking the focus. It shows once per browser session, never with reduced motion, Save-Data,
-  a window under 480px high, a link to a part of the page or a return through history. Skip, Esc or
-  a scroll down grow the page from a sheet of paper in the middle in 0.5 s (a plain fade if the
+  whole window, behind a loader that draws the island's contour. It ends on the window with its
+  report, and the page grows out of it in 1.2 s: the window's page area widens into the page card and
+  its side panel into the site's, the tab rows give way to the site's rows, the report moves up and
+  fades while the headline, text and field rise, the field's frame lights and its placeholder types
+  itself in once, without taking the focus. It shows once per browser session, never with reduced
+  motion, Save-Data, a window under 480px high, a link to a part of the page or a return through
+  history. Skip, Esc or a scroll down grow the page from a sheet of paper in the middle in under 0.6 s (a plain fade if the
   page's scripts are not there yet, at once with reduced motion). An address with `?intro` asks for
   it, and that outweighs the session, reduced motion and Save-Data.
