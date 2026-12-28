@@ -85,6 +85,7 @@
 .contours path {
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - var(--progress, 0));
+  transition: stroke-dashoffset 300ms ease;
 }
 
 .name {
@@ -101,6 +102,12 @@
   color: var(--flight-accent);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+
+/* a counter, so that the head script can move it without touching the markup */
+.percent::after {
+  counter-reset: share var(--percent, 0);
+  content: counter(share) "%";
 }
 
 /* ---------- the way out ---------- */

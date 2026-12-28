@@ -19,6 +19,8 @@ import { type Box, type Growth, grow, middleBox } from "./grow.ts";
 import c from "./intro.module.css";
 import { INTRO_END_EVENT, INTRO_WATCHED_EVENT, LOAD_LIMIT_MS } from "./script.ts";
 
+/** The fonts are waited for this long at most. */
+const FONT_LIMIT_MS = 1500;
 /** The loading screen stays this long at least, so that it does not flicker. */
 const LOADER_MIN_MS = 600;
 /** The page grows out of the telling's window in this long. */
@@ -61,7 +63,6 @@ function Contours() {
 function IntroLayer({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const percent = useRef<HTMLParagraphElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   /** What has arrived of what the telling needs: the app's script, then the fonts. */
   const loaded = useRef(0);
@@ -114,10 +115,12 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     };
     layer.addEventListener(TOLD_EVENT, finish);
 
-    loaded.current = 0.5;
+    // the app's script is here: all but the fonts
+    loaded.current = 0.9;
     const limit = setTimeout(() => api.skip(), Math.max(0, LOAD_LIMIT_MS - performance.now()));
     let gone = false;
-    document.fonts.ready.then(() => {
+    const fonts = new Promise((late) => setTimeout(late, FONT_LIMIT_MS));
+    Promise.race([document.fonts.ready, fonts]).then(() => {
       if (gone) return;
       clearTimeout(limit);
       loaded.current = 1;
@@ -173,10 +176,10 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     let playing = false;
     const began = performance.now();
     const tick = (now: number) => {
-      // from the start of the visit, not of this effect
-      const shown = Math.min(loaded.current, Math.max(now, now - began) / LOADER_MIN_MS);
+      // from the start of the visit, not of this effect; never less than the head script has shown
+      const shown = Math.max(api.progress, Math.min(loaded.current, Math.max(now, now - began) / LOADER_MIN_MS));
       layer.style.setProperty("--progress", shown.toFixed(3));
-      if (percent.current) percent.current.textContent = `${Math.floor(shown * 100)}%`;
+      layer.style.setProperty("--percent", String(Math.floor(shown * 100)));
       if (shown >= 1 && player.current && !playing) {
         playing = true;
         layer.dataset.playing = "";
@@ -224,9 +227,7 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
           <IslandMark className="size-9" />
           Island
         </p>
-        <p ref={percent} className={c.percent}>
-          0%
-        </p>
+        <p className={c.percent} />
       </div>
       <div ref={sheet} className={c.sheet} aria-hidden="true" />
       <button type="button" className={c.skip} data-intro-skip>

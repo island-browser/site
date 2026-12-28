@@ -688,6 +688,21 @@
   cursor: pointer;
 }
 
+.controls .watch {
+  display: block;
+  width: auto;
+  padding: 0 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* too low a window for the telling (decision.ts) */
+@media (max-height: 479.98px) {
+  .controls .watch {
+    display: none;
+  }
+}
+
 .controls svg {
   width: 18px;
   height: 18px;

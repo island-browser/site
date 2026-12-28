@@ -44,15 +44,21 @@ the illustration: do not describe Island as creating subagents anywhere in the s
 ## The intro
 
 `components/home/intro/` opens the home page with a shorter cut (`SHORT` in `timeline.ts`) of the
-same story. `script.ts` runs in the head, so there is no flash: it asks `decision.ts` whether to show
-the intro, remembers in `sessionStorage` that it did, takes the ways out (Skip, Esc, scrolling down),
-and fades the layer away by itself if the page's scripts have not started within 4 seconds.
-`intro.tsx` waits for those scripts and the fonts, gives up after 8 seconds, and at the end hands a
-box on the screen to `grow.ts`, which grows the real page out of it with the Web Animations API.
-The page is marked for that with `data-chrome` (side panel, phone header and bar) and `data-arrive`
-(headline, text, field). `/?intro` shows the intro again: also when it was seen this session, after a
-reload, with Save-Data or with reduced motion (it then moves, as it was asked for). The parameter is
-taken out of the address at once.
+same story, on every full load. `script.ts` runs in the head, so there is no flash: it asks
+`decision.ts` whether to show the intro, moves the loader by the scripts and styles that have really
+arrived, and takes the ways out: Skip, Esc, a swipe up of 60px, or the wheel moved down by more than
+150px within 0.4 s, the first second not counted. It fades the layer away if the page's scripts have
+not started within 15 seconds, and takes it away at once if one fails to load. Nothing is stored.
+`intro.tsx` waits for those scripts and at most 1.5 s for the fonts, gives up after 20 seconds, and at
+the end hands a box on the screen to `grow.ts`, which grows the real page out of it with the Web
+Animations API. The page is marked for that with `data-chrome` (side panel, phone header and bar) and
+`data-arrive` (headline, text, field).
+
+The intro does not play on a client-side return to the home page, through back or forward, at a
+`#section` address, with reduced motion or Save-Data, or in a window under 480px high. `/?intro`
+overrides reduced motion, Save-Data and back or forward (it then moves, as it was asked for); the
+parameter is taken out of the address at once. Where the intro was shown, the sample lower on the
+page does not start by itself, and its "Watch the intro" button loads `/?intro`.
 
 ## The start field
 

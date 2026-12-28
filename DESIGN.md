@@ -107,8 +107,11 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   top, and the page follows it up from below on the same curve, solid within 150 ms, so the card is
   never empty and no line of one lies on a line of the other. The side panel widens into the site's,
   the tab rows give way to the site's rows, the field's frame lights and its placeholder types
-  itself in once, without taking the focus. It shows once per browser session, never with reduced
-  motion, Save-Data, a window under 480px high, a link to a part of the page or a return through
-  history. Skip, Esc or a scroll down grow the page from a sheet of paper in the middle in under 0.6 s (a plain fade if the
-  page's scripts are not there yet, at once with reduced motion). An address with `?intro` asks for
-  it, and that outweighs the session, reduced motion and Save-Data.
+  itself in once, without taking the focus. It plays on every full load of the home page, reloads
+  included, and nothing is stored about it; never with reduced motion, Save-Data, a window under
+  480px high, a link to a part of the page, a client-side return or back and forward. The loader
+  shows what has really arrived and waits out a slow network. Skip, Esc, a swipe of 60px or a
+  deliberate turn of the wheel down grow the page from a sheet of paper in the middle in under 0.6 s
+  (a plain fade if the page's scripts are not there yet, at once with reduced motion). Where it was
+  shown, the sample lower on the page waits to be asked. An address with `?intro`, which the sample's
+  "Watch the intro" button loads, outweighs reduced motion and Save-Data.

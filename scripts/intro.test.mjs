@@ -93,11 +93,10 @@ const visit = {
   reducedMotion: false,
   saveData: false,
   navType: "navigate",
-  seen: false,
   asked: false,
 };
 
-test("the opening is for a first, plain visit of the home page", () => {
+test("the opening is for every full, plain load of the home page", () => {
   assert.ok(shouldPlayIntro(visit));
   assert.ok(shouldPlayIntro({ ...visit, navType: "reload" }));
   for (const change of [
@@ -106,16 +105,15 @@ test("the opening is for a first, plain visit of the home page", () => {
     { reducedMotion: true },
     { saveData: true },
     { navType: "back_forward" },
-    { seen: true },
     { height: 390 },
   ]) {
     assert.ok(!shouldPlayIntro({ ...visit, ...change }), JSON.stringify(change));
   }
 });
 
-test("asked for by the address, it plays whatever was seen or set, but not on another page or a low window", () => {
+test("asked for by the address, it plays whatever is set, but not on another page or a low window", () => {
   const asked = { ...visit, asked: true };
-  for (const change of [{ seen: true }, { reducedMotion: true }, { saveData: true }, { navType: "reload" }]) {
+  for (const change of [{ reducedMotion: true }, { saveData: true }, { navType: "reload" }]) {
     assert.ok(shouldPlayIntro({ ...asked, ...change }), JSON.stringify(change));
   }
   for (const change of [{ path: "/features/" }, { hash: "#research" }, { height: 390 }]) {
@@ -123,24 +121,34 @@ test("asked for by the address, it plays whatever was seen or set, but not on an
   }
 });
 
-test("the head script decides the same way, and only once a session", () => {
-  const run = (store, path = "/site/", search = "") => {
+test("the head script decides the same way, on every load, and stores nothing", () => {
+  const run = (path = "/site/", search = "") => {
     const classes = new Set();
     const window = {};
     const globals = {
       window,
-      document: { documentElement: { classList: { add: (n) => classes.add(n), remove: (n) => classes.delete(n) } }, addEventListener() {} },
+      document: {
+        documentElement: {
+          classList: { add: (n) => classes.add(n), remove: (n) => classes.delete(n) },
+          style: { setProperty() {}, removeProperty() {} },
+        },
+        addEventListener() {},
+      },
       location: { pathname: path, search, hash: "" },
       history: { state: null, replaceState: (_state, _title, url) => addresses.push(url) },
       URLSearchParams,
       innerHeight: 900,
-      sessionStorage: store,
-      performance: { getEntriesByType: () => [{ type: "navigate" }] },
+      performance: { getEntriesByType: () => [{ type: "reload" }], now: () => 0 },
       navigator: {},
       matchMedia: () => ({ matches: false }),
       addEventListener() {},
       removeEventListener() {},
       dispatchEvent() {},
+      requestAnimationFrame() {},
+      PerformanceObserver: class {
+        observe() {}
+        disconnect() {}
+      },
       setTimeout: () => 0,
       clearTimeout() {},
     };
@@ -148,15 +156,11 @@ test("the head script decides the same way, and only once a session", () => {
     return classes.has("intro");
   };
   const addresses = [];
-  const map = new Map();
-  const store = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
-  assert.ok(!run(store, "/site/features/"));
-  assert.ok(run(store));
-  assert.ok(!run(store), "a reload does not play it again");
-  const closed = { getItem: () => { throw new Error("blocked"); }, setItem() {} };
-  assert.ok(!run(closed));
+  assert.ok(!run("/site/features/"));
+  assert.ok(run());
+  assert.ok(run(), "a reload plays it again");
+  assert.doesNotMatch(introScript("/site"), /sessionStorage|localStorage|cookie/);
   assert.deepEqual(addresses, []);
-  assert.ok(run(store, "/site/", "?intro"), "asked for again");
-  assert.ok(run(closed, "/site/", "?a=1&intro"));
-  assert.deepEqual(addresses, ["/site/", "/site/?a=1"]);
+  assert.ok(run("/site/", "?a=1&intro"));
+  assert.deepEqual(addresses, ["/site/?a=1"]);
 });

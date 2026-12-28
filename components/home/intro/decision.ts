@@ -12,8 +12,6 @@ export interface Visit {
   saveData: boolean;
   /** PerformanceNavigationTiming's type. */
   navType: string | undefined;
-  /** It has been shown in this browser session, or the session cannot be remembered. */
-  seen: boolean;
   /** The address asked for it (`/?intro`). */
   asked: boolean;
 }
@@ -23,7 +21,7 @@ export function shouldPlayIntro(visit: Visit): boolean {
     visit.path === visit.home &&
     !visit.hash &&
     visit.height >= 480 &&
-    // asking for it outweighs having seen it and the settings that would hold it back
-    (visit.asked || (!visit.reducedMotion && !visit.saveData && visit.navType !== "back_forward" && !visit.seen))
+    // every full load plays it; asking for it outweighs what would hold it back
+    (visit.asked || (!visit.reducedMotion && !visit.saveData && visit.navType !== "back_forward"))
   );
 }

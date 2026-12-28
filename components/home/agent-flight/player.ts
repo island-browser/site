@@ -34,11 +34,12 @@ export function createPlayer(
   let playing = false;
   let autoplay = auto && !still;
   let onScreen = false;
-  // after an opening watched to its end, a telling that would start by itself rests on its report
+  // where the opening was shown, it was the film: this telling waits to be asked, and rests on its
+  // report if the opening was watched to its end
   const rest = () => {
-    if (!auto || !window.__intro?.watched) return;
+    if (!auto || !window.__intro) return;
     autoplay = false;
-    time = DURATION;
+    if (window.__intro.watched) time = DURATION;
   };
   rest();
   let frame = 0;

@@ -3,6 +3,8 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 
+import { basePath } from "@/lib/site";
+
 import f from "./agent-flight.module.css";
 import colors from "./palette.module.css";
 import { type Player, createPlayer } from "./player.ts";
@@ -44,6 +46,11 @@ export function AgentFlight() {
       <div className={f.under}>
         <p>A sample: the sites and figures are invented.</p>
         <div className={f.controls}>
+          {/* a full load, not a client transition: the head script is what opens the intro */}
+          {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination */}
+          <button type="button" className={f.watch} onClick={() => window.location.assign(`${basePath}/?intro`)}>
+            Watch the intro
+          </button>
           <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => player.current?.toggle()}>
             {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
           </button>
