@@ -61,6 +61,8 @@ export function createTurn(root: HTMLElement, cut: Cut, write: Write) {
   let slot = leafAt;
   let ends: Rect[] = [];
   let facts: number[] = [];
+  /** With no side panel the marks stand right over the gathered pages. */
+  let narrow = false;
   let size = { width: 0, height: 0 };
 
   /** Returns where the helpers join: beside the place the pages gather. */
@@ -74,6 +76,7 @@ export function createTurn(root: HTMLElement, cut: Cut, write: Write) {
     paper.style.transform = moved;
     slot = art;
     const rowsShown = tabs[0].offsetWidth > 0;
+    narrow = !rowsShown;
     ends = (rowsShown ? tabs : marks).map((el) => place(el, root));
     facts = all("fact").map((fact) => {
       let y = fact.offsetHeight / 2;
@@ -127,7 +130,7 @@ export function createTurn(root: HTMLElement, cut: Cut, write: Write) {
       const scale = stacked * (1 - 0.02 * under);
       let x = lerp(tx + camera.zoom * s.base.x, slot.x + (slot.width - full.width * scale) / 2, gather);
       // the pages underneath show below the top one, never over the report's title
-      let y = lerp(ty + camera.zoom * s.base.y, slot.y + (3 + 0.02 * slot.height) * under, gather);
+      let y = lerp(ty + camera.zoom * s.base.y, slot.y + (narrow ? 0 : 3 + 0.02 * slot.height) * under, gather);
       let z = lerp(camera.zoom * SHEET_SCALE, scale, gather);
       let tall = lerp(full.height, shownThere, gather);
 
@@ -167,7 +170,8 @@ export function createTurn(root: HTMLElement, cut: Cut, write: Write) {
   }
 
   function renderReport(t: number) {
-    write.opacity(heading, fadeIn(t, times.report, 400));
+    // where the pages gather right over the title, it waits until they are all in their place
+    write.opacity(heading, fadeIn(t, narrow ? times.window + 900 : times.report, 250));
     claims.forEach((claim) => {
       const at = landedAt(cut, Number(claim.dataset.source) - 1) + 20;
       const shown = fadeIn(t, at, 260);

@@ -22,7 +22,7 @@ import { INTRO_END_EVENT, INTRO_WATCHED_EVENT, LOAD_LIMIT_MS } from "./script.ts
 /** The loading screen stays this long at least, so that it does not flicker. */
 const LOADER_MIN_MS = 600;
 /** The page grows out of the telling's window in this long. */
-const GROW_MS = 1200;
+const GROW_MS = 1400;
 /** Left early, the sheet of paper is held this long and then grows in this. */
 const SKIP_HOLD_MS = 150;
 const SKIP_MS = 420;

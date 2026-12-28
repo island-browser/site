@@ -113,8 +113,8 @@ test("the pages become tabs one after another, each quicker, and the window is t
     const held = end - completeAt(cut);
     assert.ok(held >= 1100 && held <= 1800, `the whole window is held for ${held}ms`);
   }
-  // with the growth of 1200ms the intro's telling stays within 17 seconds
-  assert.ok(SHORT.times.end + 1200 <= 17_000);
+  // with the growth of 1400ms the intro's telling stays within 17 seconds
+  assert.ok(SHORT.times.end + 1400 <= 17_000);
 });
 
 test("no two agents' name tags overlap at any moment on a wide stage", () => {

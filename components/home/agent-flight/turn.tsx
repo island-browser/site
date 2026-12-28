@@ -50,6 +50,7 @@ export function Turn() {
             {PAGES.map((page) => (
               <span key={page.domain} data-el="tab-mark" data-grow="mark">
                 <i className={color[page.branch]} />
+                <b>{page.branch}</b>
               </span>
             ))}
           </div>

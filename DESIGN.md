@@ -93,7 +93,8 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   there into the panel, one at a time and each quicker, as tab rows under their branches. As each
   lands, its line and source are written into the report in the page area. A flat drawing of the
   island (cobalt, vermilion, black and paper) is drawn as the report's cover last. A window under
-  620px wide has no side panel; six marks over the report stand for the tabs. There is no
+  620px wide has no side panel; six marks with their branch letters stand for the tabs, right over a
+  report whose cover leads, and the two sit together in the middle of the window. There is no
   photograph on the stage. It waits on its written plan, plays once, has Pause and Replay, holds off
   screen and in a hidden tab, and shows only its last frame when motion is reduced or script is off.
   Its stage is a picture, not interface: it has its own palette (`palette.module.css`), one for each
@@ -101,9 +102,11 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   cover's drawing kept strong in both. Text in it is at least 4.5:1.
 - The same stage opens the home page as an intro (`components/home/intro/`): a shorter cut over the
   whole window, behind a loader that draws the island's contour. It ends on the window with its
-  report, and the page grows out of it in 1.2 s: the window's page area widens into the page card and
-  its side panel into the site's, the tab rows give way to the site's rows, the report moves up and
-  fades while the headline, text and field rise, the field's frame lights and its placeholder types
+  report, and the page grows out of it in 1.4 s. The window's page area widens into the page card and
+  hands the report over to the page in space: the report stays solid and leaves up through the card's
+  top, and the page follows it up from below on the same curve, solid within 150 ms, so the card is
+  never empty and no line of one lies on a line of the other. The side panel widens into the site's,
+  the tab rows give way to the site's rows, the field's frame lights and its placeholder types
   itself in once, without taking the focus. It shows once per browser session, never with reduced
   motion, Save-Data, a window under 480px high, a link to a part of the page or a return through
   history. Skip, Esc or a scroll down grow the page from a sheet of paper in the middle in under 0.6 s (a plain fade if the

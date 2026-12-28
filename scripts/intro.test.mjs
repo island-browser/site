@@ -16,6 +16,7 @@ import {
   statusAt,
 } from "../components/home/agent-flight/timeline.ts";
 import { shouldPlayIntro } from "../components/home/intro/decision.ts";
+import { HANDOVER_GAP, handover } from "../components/home/intro/handover.ts";
 import { introScript } from "../components/home/intro/script.ts";
 
 const { times } = SHORT;
@@ -66,6 +67,22 @@ test("the camera moves without jumps, and the telling is about sixteen seconds",
     }
   }
   assert.ok(times.end >= 15500 && times.end <= 16500);
+});
+
+test("the report leaves ahead of the page, and the gap between them never closes", () => {
+  for (const at of [
+    { reportBottom: 782, cardTop: 8, headTop: 66 },
+    { reportBottom: 640, cardTop: 52, headTop: 84 },
+    { reportBottom: 300, cardTop: 8, headTop: 420 },
+  ]) {
+    const way = handover(at);
+    assert.ok(at.reportBottom - way.report < at.cardTop, "the report is gone through the card's top");
+    for (let share = 0; share <= 1; share += 0.05) {
+      const report = at.reportBottom - way.report * share;
+      const head = at.headTop + way.page * (1 - share);
+      assert.ok(head - report >= HANDOVER_GAP - 1e-9, `gap at ${share}`);
+    }
+  }
 });
 
 const visit = {
