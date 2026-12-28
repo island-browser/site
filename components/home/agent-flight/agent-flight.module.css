@@ -1,0 +1,836 @@
+/*
+ * The flight over the chart. The stage has its own colors (palette.module.css), the same in both
+ * site themes; .stage gives them the site's token names.
+ *
+ * Three layouts, chosen by the stage's own width: wide, medium (under 920px) and compact (under
+ * 620px, portrait). geometry.ts uses the same limits.
+ */
+
+.flight {
+  container-type: inline-size;
+}
+
+.stage {
+  --background: var(--flight-sea);
+  --surface: var(--flight-paper);
+  --surface-2: var(--flight-paper-2);
+  --fill: var(--flight-paper-2);
+  --text: var(--flight-ink);
+  --text-2: var(--flight-ink-2);
+  --text-3: var(--flight-ink-2);
+  --border: var(--flight-line);
+  --border-strong: var(--flight-edge);
+  --accent: var(--flight-accent);
+  --accent-text: var(--flight-accent);
+  --accent-soft: color-mix(in srgb, var(--flight-accent) 12%, var(--flight-paper));
+  --branch-a: var(--flight-a);
+  --branch-b: var(--flight-b);
+  --branch-b-fill: var(--flight-b-fill);
+  --on-fill: var(--flight-on-fill);
+  --branch-c: var(--flight-c);
+  --contour: var(--flight-sea-line);
+  --layer-1: color-mix(in srgb, var(--flight-b) 20%, var(--flight-paper));
+  --layer-2: var(--flight-sand);
+  --warning-bg: var(--flight-paper-2);
+  --warning-border: var(--flight-pin);
+  --warning-text: var(--flight-ink);
+  --success: var(--flight-accent);
+  --amber: var(--flight-pin);
+  --marker: var(--flight-mark);
+  --bars: var(--flight-bars);
+  --cursor-edge: var(--flight-casing);
+  --scrim: var(--flight-scrim);
+  --lift: 0 1px 2px var(--flight-shadow), 0 8px 26px var(--flight-shadow);
+  --shadow-card: 0 1px 2px var(--flight-shadow);
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  background: var(--background);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    var(--lift);
+  line-height: 1.45;
+  text-align: left;
+  user-select: none;
+}
+
+.stage p {
+  margin: 0;
+}
+
+.stage svg {
+  display: block;
+}
+
+/* Without the script only the finished picture shows. */
+.stage:not([data-ready]) .world,
+.region,
+.scrim,
+.confirm,
+.ring,
+.pointer,
+.cursor {
+  visibility: hidden;
+}
+
+/*
+ * With a script on the way and motion allowed, the finished picture must not show first and then
+ * jump back: until the script takes over there is only the chart, placed as in its first frame
+ * (the camera close on where the question will lie).
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .stage:not([data-ready]) :is([data-el="turn"], .status, .plan, .chartRoute) {
+    visibility: hidden;
+  }
+
+  .stage:not([data-ready]) .world {
+    visibility: visible;
+    width: 100%;
+    height: 100%;
+    transform: translate(1.9%, -574.4%) scale(2.5);
+  }
+
+  .stage:not([data-ready]) .chart {
+    width: 270.27%;
+    height: 270.27%;
+  }
+
+  @container (max-width: 619.98px) {
+    .stage:not([data-ready]) .world {
+      transform: translate(-25.1%, -415.5%) scale(2.5);
+    }
+  }
+}
+
+/* ---------- the chart ---------- */
+
+/* cut to the window's page area while that forms (turn-motion.ts) */
+.worldClip {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.chart {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.chart path {
+  vector-effect: non-scaling-stroke;
+}
+
+.seaLines {
+  opacity: var(--flight-line-alpha);
+  stroke: var(--contour);
+  stroke-width: 1.3px;
+}
+
+.regions path {
+  fill: var(--flight-land);
+  fill-opacity: 0.15;
+  stroke: var(--contour);
+  stroke-opacity: 0.35;
+  stroke-width: 1.3px;
+}
+
+.coast {
+  stroke: var(--contour);
+  stroke-linecap: round;
+  stroke-width: 1.3px;
+}
+
+.coast:nth-of-type(3) {
+  stroke-width: 2.4px;
+}
+
+.coast path {
+  opacity: 0;
+}
+
+.chartRoute path[data-branch="0"] {
+  stroke: var(--branch-a);
+}
+
+.chartRoute path[data-branch="1"] {
+  stroke: var(--branch-b);
+}
+
+.chartRoute path[data-branch="2"] {
+  stroke: var(--branch-c);
+}
+
+.chartRoute {
+  stroke-dasharray: 11 13;
+  stroke-linecap: round;
+  stroke-width: 2.4px;
+  opacity: 0.72;
+}
+
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  border: 9px dashed color-mix(in srgb, var(--border-strong) 45%, transparent);
+  border-radius: 36px;
+  transform-origin: 0 0;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  visibility: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    var(--lift);
+  transform-origin: 0 0;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sheetHead > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sheetHead b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sheetBranch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.viewport {
+  container-type: inline-size;
+  height: calc(100% - 36px);
+  overflow: hidden;
+}
+
+.page {
+  position: relative;
+}
+
+/* ---------- the question and its plan ---------- */
+
+.plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 24px 26px;
+  transform-origin: 0 0;
+}
+
+.planBack {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    var(--lift);
+}
+
+.planBack[data-el="plan-query"] {
+  bottom: auto;
+}
+
+.planBody {
+  position: relative;
+}
+
+.planKicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.planKicker svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stage .query {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.planRows {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.planRows > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.planRows .meta {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.meta {
+  color: var(--text-3);
+}
+
+.planFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.approval {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--warning-border);
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primary,
+.confirmButtons > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primary,
+.confirmButtons > .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--flight-on-accent);
+}
+
+/* ---------- dots ---------- */
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dot, var(--branch-b));
+}
+
+.branchA {
+  --dot: var(--branch-a);
+}
+
+.branchB {
+  --dot: var(--branch-b);
+}
+
+.branchC {
+  --dot: var(--branch-c);
+}
+
+.neutral {
+  --dot: var(--border-strong);
+}
+
+[data-tone="waiting"] .dot {
+  background: var(--amber);
+}
+
+[data-tone="done"] .dot {
+  background: var(--success);
+}
+
+/* ---------- labels that keep their size while the chart moves ---------- */
+
+.region {
+  position: absolute;
+  top: var(--y-wide);
+  left: var(--x-wide);
+  width: 0;
+  height: 0;
+}
+
+.region {
+  z-index: 6;
+}
+
+.region > span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.status {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.status b {
+  font-weight: 600;
+}
+
+/* ---------- asking, and the person's pointer ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+}
+
+.confirmAnchor {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.confirm {
+  position: relative;
+  width: min(360px, 100cqw - 32px);
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+  font-size: 15px;
+}
+
+.confirmTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.confirmTitle .dot {
+  width: 10px;
+  height: 10px;
+  background: var(--amber);
+}
+
+.stage .confirmSite {
+  margin: 10px 0 2px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.confirmButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.confirmButtons > span {
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+.ring {
+  position: absolute;
+  top: -26px;
+  left: -26px;
+  z-index: 34;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--dot, var(--branch-b));
+  border-radius: 999px;
+}
+
+.ring[data-branch="0"] {
+  --dot: var(--branch-a);
+}
+
+.ring[data-branch="2"] {
+  --dot: var(--branch-c);
+}
+
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 999px;
+  background: var(--dot, var(--branch-b));
+  opacity: 0.16;
+}
+
+/* The agents' cursors sit under the dim of a question: they wait too. */
+.cursor,
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.cursor {
+  z-index: 35;
+}
+
+.pointer {
+  z-index: 70;
+}
+
+.cursor svg,
+.pointer svg {
+  position: absolute;
+  max-width: none;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--cursor-edge) 25%, transparent));
+}
+
+.cursor svg {
+  top: -3px;
+  left: -3px;
+  width: 22px;
+  height: 22px;
+}
+
+.cursor path {
+  fill: var(--dot);
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.pointer svg {
+  top: -3px;
+  left: -5px;
+  width: 24px;
+  height: 24px;
+}
+
+.pointer path {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.cursor > span,
+.pointer > span {
+  position: absolute;
+  top: 15px;
+  left: 13px;
+  padding: 2px 7px;
+  border-radius: 2px 8px 8px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.cursor > span {
+  background: var(--dot);
+  color: var(--flight-on-accent);
+}
+
+.pointer > span {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.lead {
+  --dot: var(--accent);
+}
+
+/* The lead is a light arrow and tag with an accent edge, so that no helper's color is its own. */
+.lead svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead path {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+
+.lead > span {
+  top: 19px;
+  left: 16px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-text);
+}
+
+.settle {
+  position: absolute;
+  inset: 0;
+}
+
+.stage[data-playing] :is(.pointer, .cursor, .ring, .confirm) {
+  will-change: transform, opacity;
+}
+
+/* ---------- under the stage ---------- */
+
+.under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.controls .watch {
+  display: block;
+  width: auto;
+  padding: 0 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* too low a window for the telling (decision.ts) */
+@media (max-height: 479.98px) {
+  .controls .watch {
+    display: none;
+  }
+}
+
+.controls svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Without the script there is nothing to control. */
+:global(html:not(.js)) .controls {
+  display: none;
+}
+
+/* ---------- layouts ---------- */
+
+.compactOnly,
+.mediumOnly,
+.chartTall {
+  display: none !important;
+}
+
+@container (max-width: 919.98px) {
+  .wideOnly {
+    display: none !important;
+  }
+
+  .mediumOnly {
+    display: block !important;
+  }
+
+  .region {
+    top: var(--y-medium);
+    left: var(--x-medium);
+  }
+
+  .status .meta {
+    display: none;
+  }
+}
+
+@container (max-width: 619.98px) {
+  .stage {
+    aspect-ratio: 4 / 5;
+  }
+
+  .mediumOnly,
+  .chartWide {
+    display: none !important;
+  }
+
+  .compactOnly,
+  .chartTall {
+    display: block !important;
+  }
+
+  .region {
+    top: var(--y-compact);
+    left: var(--x-compact);
+  }
+
+  .chartRoute {
+    stroke-dasharray: 7 8;
+    stroke-width: 1.8px;
+  }
+
+  .region .long {
+    display: none;
+  }
+
+  .region > span {
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .status {
+    top: 8px;
+    left: 8px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    opacity: 0;
+  }
+
+  .status .meta {
+    display: none;
+  }
+
+  .plan {
+    padding: 18px;
+  }
+
+  .stage .query {
+    font-size: 16px;
+  }
+
+  .planRows .meta {
+    display: none;
+  }
+}
+
+/* the smallest phones */
+@container (max-width: 339.98px) {
+  .plan {
+    padding: 14px;
+  }
+
+  .planRows {
+    margin-top: 10px;
+  }
+
+  .planRows > div {
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .stage .query {
+    font-size: 14px;
+  }
+
+  .planFoot {
+    margin-top: 12px;
+  }
+
+  .approval {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .primary {
+    padding: 0 10px;
+  }
+}

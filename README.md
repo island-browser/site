@@ -14,7 +14,7 @@ browser's Native look, and Geist Mono (for code) is self-hosted from the
 
 | Route         | Content                                                                     |
 | ------------- | --------------------------------------------------------------------------- |
-| `/`           | Landing page: research question and sample plan, agent, spaces, privacy and availability |
+| `/`           | Landing page: an intro, a start field to try, a sample research played from plan to report, agent, spaces, privacy and availability |
 | `/features/`  | Everything in the current release, and what is coming next |
 | `/docs/`      | Install and build, looks, tabs, reader and find, privacy and blocking, history, research, agents, shortcuts, updates |
 | `/changelog/` | Rendered from the browser repo's `CHANGELOG.md` at build time               |
@@ -27,6 +27,57 @@ The field at the top of `/docs/` searches the titles, section names and summarie
 guide. Queries stay in page memory. Planned articles are excluded, and Enter opens the first result
 with the configured base path kept.
 
+## The sample research on the home page
+
+`components/home/agent-flight/` draws one invented request from plan to report. `timeline.ts` turns a
+time into the state of the story, `geometry.ts` places it for three stage widths and `cursors.ts` says
+where each cursor is; all three are pure and tested. `scene.tsx` is the markup, whose styles alone show
+the report without script, and `renderer.ts` with `player.ts` move it. Its colors are in
+`palette.module.css`, one set for each theme; `report.tsx` is the report with its drawn cover, sized
+in em from its page area. The ending, where the pages become the tabs of an Island window, is its own
+module: `turn.tsx`, `turn-motion.ts` and `turn.module.css`. The renderer only asks it for the place
+where the agents meet and tells it the time, so another ending can take its place; the intro's growth
+starts from the box marked `data-grow="page"`.
+`coast.ts` holds the island's contour, drawn on the chart and by the intro's loader. The helper cursors are part of
+the illustration: do not describe Island as creating subagents anywhere in the site's text.
+
+## The intro
+
+`components/home/intro/` opens the home page with a shorter cut (`SHORT` in `timeline.ts`) of the
+same story, on every full load. `script.ts` runs in the head, so there is no flash: it asks
+`decision.ts` whether to show the intro, runs the loader and takes the input. Skip and Esc leave.
+Scrolling never leaves: the wheel turned down, a swipe up, ArrowDown, PageDown and Space (unless a
+button has the focus) only play the film faster, and nothing plays it backwards. `rate.ts` turns the
+scrolled distance into film time through a critically damped spring, 1x to 6x. The page does not
+scroll until the intro has gone, and what is left of the momentum is swallowed (until a 150ms pause,
+1s at most). It fades the layer away if the page's scripts have not started within 15 seconds, and
+takes it away at once if one fails to load. Nothing is stored.
+
+`loader.ts` is the number and the contour's line. It is a paced estimate, bounded by what has arrived
+only at the end: it takes the share of scripts and styles that are there and keeps moving toward 90%
+with the time waited, faster when files arrive, then runs to 100% in 350ms, about 1.2s in all at the
+least. `dive.ts` carries the loader into the film in one move: the drawn contour scales and travels
+onto the chart's own, and once it has left, the plan card comes up, solid.
+
+`intro.tsx` waits for those scripts and at most 1.5 s for the fonts, gives up after 20 seconds, and at
+the end hands a box on the screen to `grow.ts`, which grows the real page out of it with the Web
+Animations API, at the same rate as the film, 3x at most. The page is marked for that with `data-chrome` (side panel, phone header and bar) and
+`data-arrive` (headline, text, field).
+
+The intro does not play on a client-side return to the home page, through back or forward, at a
+`#section` address, with reduced motion or Save-Data, or in a window under 480px high. `/?intro`
+overrides reduced motion, Save-Data and back or forward (it then moves, as it was asked for); the
+parameter is taken out of the address at once. Where the intro was shown, the sample lower on the
+page does not start by itself, and its "Watch the intro" button loads `/?intro`.
+
+## The start field
+
+`components/home/start-field/` is the start page's field, to try, with Search as its first mode.
+`samples.ts` holds three requests for each mode and picks the closest one for other text. The answer
+drops down under the field, over what is below, so nothing on the page moves and asking never
+scrolls. Research runs a small version there and links to the whole sample research. Nothing typed
+leaves the page.
+
 ## Develop
 
 Requires Node 22.18 or newer (`.nvmrc`).
@@ -35,7 +86,7 @@ Requires Node 22.18 or newer (`.nvmrc`).
 npm ci
 npm run dev          # http://localhost:3000
 npm run lint
-node --test scripts/guide-search.test.mjs
+node --test scripts/*.test.mjs  # guide search and the home page timeline
 npm run check:tokens # CSS tokens vs. DESIGN.md, and text contrast
 npm run build        # static export into out/
 ```

@@ -1,0 +1,220 @@
+/* The opening's layer. Its colors are the stage's palette (palette.module.css). */
+
+.intro {
+  display: none;
+}
+
+:global(html.intro) .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: block;
+  overflow: hidden;
+  background: var(--flight-sea);
+  color: var(--flight-ink);
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+/* left before the app's script has started: a plain fade (script.ts) */
+:global(html.intro.intro-fade) .intro {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* the stage takes the whole window, not its own shape */
+.box > div,
+.box > div > div {
+  height: 100%;
+}
+
+.box > div > div {
+  aspect-ratio: auto;
+  border-radius: 0;
+  /* the layer's color shows through, so that it can turn into the page's desk */
+  background: transparent;
+  box-shadow: none;
+}
+
+/* the window of the telling's end keeps clear of the Skip button */
+.box [data-el="window"] {
+  top: max(56px, min(3.5cqh, 32px));
+}
+
+/* ---------- loading ---------- */
+
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* the film takes the loader's place by dive.ts; it is out of the way once that is over */
+.intro[data-playing] .loader {
+  visibility: hidden;
+  transition: visibility 0s 1s;
+}
+
+/* not by visibility, which the stage's own parts would answer back */
+.intro:not([data-playing]) .box {
+  opacity: 0;
+}
+
+.contours {
+  width: min(460px, 76vw);
+  max-height: 46vh;
+  overflow: visible;
+  fill: none;
+  stroke: var(--flight-ink);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+}
+
+.contours path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+}
+
+/* the chart of an upright or narrow window has a shape of its own */
+.tall {
+  display: none;
+}
+
+@media (orientation: portrait), (max-width: 619.98px) {
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+  }
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.percent {
+  color: var(--flight-accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  /* as wide as "100%" from the start, so that nothing shifts as it counts */
+  width: 4ch;
+  text-align: right;
+}
+
+/* a counter, so that the head script can move it without touching the markup */
+.percent::after {
+  counter-reset: share var(--percent, 0);
+  content: counter(share) "%";
+}
+
+/* ---------- the hint ---------- */
+
+.hint {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 5;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--flight-line);
+  border-radius: 6px;
+  background: var(--flight-paper);
+  color: var(--flight-ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+  translate: -50% 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    visibility 0s 300ms;
+}
+
+.intro[data-hint] .hint {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.finger {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .wheel {
+    display: none;
+  }
+
+  .finger {
+    display: inline;
+  }
+}
+
+/* ---------- the way out ---------- */
+
+/* left early: the page grows from a sheet of paper in the middle, as it does from the report */
+.sheet {
+  position: absolute;
+  border: 1px solid var(--flight-line);
+  border-radius: 14px;
+  background: var(--flight-sea);
+  box-shadow: 0 8px 26px var(--flight-shadow);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* a small paper button; its hit area is 44px */
+.skip {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 5;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--flight-ink);
+  border-radius: 6px;
+  background: var(--flight-paper);
+  color: var(--flight-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.skip::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.skip:focus-visible {
+  outline: 2px solid var(--flight-accent);
+  outline-offset: 2px;
+}
+
+/* the dialog takes the focus as it opens, without a ring */
+.intro:focus {
+  outline: none;
+}

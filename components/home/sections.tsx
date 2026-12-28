@@ -1,8 +1,6 @@
 import {
   ArrowRight,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   CornerDownLeft,
   Download,
   Globe,
@@ -18,9 +16,9 @@ import { SnapRow } from "@/components/snap-row";
 import { acpProviders, comboFor, shortcuts } from "@/lib/content";
 import { PLATFORMS } from "@/lib/platforms";
 
+import { AgentFlight } from "./agent-flight/agent-flight";
 import h from "./home.module.css";
-import { PhonePlan } from "./phone-plan";
-import { ResearchPlan } from "./research-plan";
+import { StartField } from "./start-field/start-field";
 
 function DownloadButton({ version }: { version: string }) {
   return (
@@ -33,20 +31,20 @@ function DownloadButton({ version }: { version: string }) {
 
 export function Hero({ version }: { version: string }) {
   return (
-    <section aria-labelledby="hero-title" className="shore gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
+    <section aria-labelledby="hero-title" className="hero gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
       <div className={`flex flex-col items-center max-sm:items-stretch ${h.heroCopy}`}>
-        <h1 id="hero-title" className={h.title}>
+        <h1 id="hero-title" className={h.title} data-arrive>
           Your agent’s browser, too.
         </h1>
-        <p className="mt-5 max-w-[58ch] text-[18px] text-fg-2 text-pretty max-sm:mt-4 sm:text-[20px]">
+        <p data-arrive className="mt-5 max-w-[58ch] text-[18px] text-fg-2 text-pretty max-sm:mt-4 sm:text-[20px]">
           This is your browser, and your agent works in it beside you. Ask it about a page, or have
           it research a question and write a report you can check.
         </p>
-        <div className="mt-7 max-sm:hidden">
+        <div data-arrive className="mt-7 max-sm:hidden">
           <DownloadButton version={version} />
         </div>
         {/* A phone cannot run Island: hand the link to a computer instead. */}
-        <div className="mt-6 sm:hidden">
+        <div data-arrive className="mt-6 sm:hidden">
           <ShareButton path="/download/" className="btn btn-primary !h-[52px] w-full !rounded-[14px] !text-base">
             Send to my computer
           </ShareButton>
@@ -54,19 +52,22 @@ export function Hero({ version }: { version: string }) {
             See downloads <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
-        <p className="mt-3 text-xs text-fg-2 max-sm:mt-0">
+        <p data-arrive className="mt-3 text-xs text-fg-2 max-sm:mt-0">
           Unsigned builds for macOS, Windows and Linux. The agent does not run on Windows yet.
         </p>
       </div>
-      {/* A picture of the start page, not an input. */}
-      <div aria-hidden="true" className="mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 max-sm:hidden">
+      <div className={`mt-10 flex w-full max-w-[680px] flex-col items-center max-sm:mt-7 ${h.liveField}`}>
+        <StartField />
+      </div>
+      {/* Without script: a picture of the start page, not an input. */}
+      <div aria-hidden="true" className={`mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 max-sm:hidden ${h.stillField}`}>
         <div className="segmented">
-          <span>Search</span>
+          <span aria-checked="true">Search</span>
           <span>Ask Agent</span>
-          <span aria-checked="true">Research</span>
+          <span>Research</span>
         </div>
         <div className={h.ask}>
-          <span className="min-w-0 flex-1">Which laptop fits my budget and work?</span>
+          <span className="min-w-0 flex-1">Search or enter an address</span>
           <span className={h.go}>
             <ArrowRight className="size-5" />
           </span>
@@ -76,34 +77,14 @@ export function Hero({ version }: { version: string }) {
   );
 }
 
-const PLAN_LABEL =
-  "Sample plan in an Island window, paused until you approve it. The question, which laptop fits my budget and work, leads to a shortlist of current laptops and three branches: professional reviews with battery and keyboard tests, retailer prices with stock and return policies, and owner forums. The branches join to weigh reviews, prices and owners, and the result is a recommendation.";
-
 export function Research() {
   return (
     <section id="research" aria-labelledby="research-title" className="pb-14 max-sm:pb-11">
       <h2 id="research-title" className="sr-only">
         Research
       </h2>
-      <div className="px-3 sm:px-6 lg:px-10" data-reveal>
-        <PhonePlan label={PLAN_LABEL} />
-        <div
-          role="img"
-          aria-label={PLAN_LABEL}
-          className={`${h.window} max-sm:hidden`}
-        >
-          <div className={h.toolbar}>
-            <ChevronLeft className="size-4 flex-none text-fg-2" />
-            <ChevronRight className="size-4 flex-none text-fg-2" />
-            <span className={h.address}>Research plan</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
-            <b className="text-[15px] font-semibold">Sample plan</b>
-            <span className={h.paused}>Paused · nothing runs until you approve</span>
-            <span className="btn btn-primary btn-sm ml-auto">Run plan</span>
-          </div>
-          <ResearchPlan />
-        </div>
+      <div className="px-3 sm:px-6 lg:px-10" data-reveal data-arrive>
+        <AgentFlight />
       </div>
       <SnapRow label="How research works" className="snap-cards gutter mt-6 grid gap-7 max-sm:mt-4 max-sm:flex md:grid-cols-2 md:gap-14">
         <div>
