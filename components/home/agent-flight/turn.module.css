@@ -1,0 +1,372 @@
+/*
+ * The window at the end (turn.tsx). Its measures follow the stage, a size container, and the report's
+ * follow the window's page area, so that all of it is laid out without the script too.
+ */
+
+/* the layouts below ask the stage's size, not that of the page area inside the window */
+.turn {
+  container: turn / size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.turn p {
+  margin: 0;
+}
+
+.desk {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--flight-desk);
+}
+
+.window {
+  position: absolute;
+  inset: min(3.5cqh, 32px) min(3.5cqw, 56px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: clamp(176px, 21%, 232px) minmax(0, 1fr);
+  gap: 4px;
+  padding: 6px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--flight-window);
+  box-shadow: var(--lift);
+}
+
+.window > .outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  visibility: hidden;
+}
+
+.outline rect {
+  width: 100%;
+  height: 100%;
+  stroke-dasharray: 1;
+}
+
+/* ---------- the side panel ---------- */
+
+.side {
+  position: relative;
+  padding: 10px 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lights {
+  display: flex;
+  gap: 7px;
+  padding-inline: 8px;
+}
+
+.lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.side .name {
+  margin-top: 16px;
+  padding-inline: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.side .branch {
+  margin-top: 14px;
+  padding: 0 8px 4px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.side .tab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab i,
+.marks i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.turn .a {
+  background: var(--branch-a);
+}
+
+.turn .b {
+  background: var(--branch-b);
+}
+
+.turn .c {
+  background: var(--branch-c);
+}
+
+/* ---------- the page area ---------- */
+
+.leaf {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 10px;
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.marks {
+  display: none;
+}
+
+/* ---------- the report ---------- */
+
+.report {
+  position: relative;
+}
+
+/* 34em by about 38em: as large as the page area allows, up to 16px to the em */
+.paper {
+  width: 34em;
+  font-size: min(16px, 100cqw / 36, 100cqh / 40);
+}
+
+.paper .kicker {
+  color: var(--text-3);
+  font-size: 0.8125em;
+  font-weight: 600;
+}
+
+.paper .title {
+  margin-top: 0.125em;
+  font-size: 2em;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.paper .cover {
+  display: block;
+  width: 100%;
+  height: 12.75em;
+  margin-block: 0.875em 1.125em;
+  border-radius: 10px;
+}
+
+.rows {
+  margin: 0;
+}
+
+.rows > div {
+  display: flex;
+  align-items: center;
+  height: 2.75em;
+  border-top: 1px solid var(--border);
+}
+
+.rows dt {
+  width: 7.5em;
+  flex: none;
+  color: var(--text-2);
+  font-size: 0.875em;
+}
+
+.rows dd {
+  display: flex;
+  gap: 2em;
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rows dd > span {
+  min-width: 9.75em;
+}
+
+.rows sup,
+.sources b {
+  margin-left: 0.3em;
+  color: var(--accent-text);
+  font-size: 0.8125em;
+  font-weight: 600;
+  line-height: 0;
+}
+
+.paper .also {
+  padding-block: 0.5em 0.75em;
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 0.8125em;
+}
+
+.sources {
+  padding-top: 0.75em;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125em;
+}
+
+.sources p {
+  font-weight: 600;
+}
+
+.sources ol {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 0.3em 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.sources b {
+  margin: 0 0.5em 0 0;
+  font-size: 1em;
+}
+
+/*
+ * A low page area: 13.6px to the em at the least, which keeps the smallest words at 11px, with a
+ * lower cover and the sources in three columns.
+ */
+@container turn (max-height: 599.98px) and (min-width: 620px) {
+  /* 11px is the least: 13.6px to the em, and a narrower sheet when the page area is */
+  .paper {
+    width: min(31em, 100cqw - 24px);
+    font-size: clamp(13.6px, 100cqh / 30, 15px);
+  }
+
+  .paper .cover {
+    height: clamp(5.5em, 100cqh - 22em, 11em);
+    margin-block: 0.5em 0.625em;
+  }
+
+  .rows > div {
+    height: 2.125em;
+  }
+
+  .paper .also {
+    padding-block: 0.3em 0.4em;
+  }
+
+  .sources {
+    padding-top: 0.4em;
+  }
+
+  .sources ol {
+    grid-template-rows: repeat(3, auto);
+  }
+}
+
+/* ---------- a phone: no side panel, six marks over a narrow report ---------- */
+
+@container turn (max-width: 619.98px) {
+  .window {
+    inset: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px;
+  }
+
+  .side {
+    display: none;
+  }
+
+  .marks {
+    position: absolute;
+    top: 8px;
+    right: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .marks span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+
+  .report {
+    padding-top: 30px;
+  }
+
+  .paper {
+    width: 22em;
+    font-size: min(15px, 100cqw / 23, (100cqh - 30px) / 30);
+  }
+
+  .paper .title {
+    font-size: 1.5em;
+  }
+
+  .paper .cover {
+    height: 7.5em;
+    margin-block: 0.5em 0.625em;
+  }
+
+  .rows > div {
+    height: 2.125em;
+  }
+
+  .rows dt {
+    width: 7em;
+  }
+
+  .rows dd {
+    gap: 0.75em;
+    font-size: 0.875em;
+  }
+
+  .rows dd > span {
+    min-width: 6.75em;
+  }
+
+  .rows sup {
+    margin-left: 0.15em;
+  }
+
+  .paper .also {
+    font-size: 0.75em;
+  }
+
+  .sources {
+    padding-top: 0.5em;
+    font-size: 0.6875em;
+  }
+}

@@ -24,6 +24,8 @@ export interface Options {
   /** Where on the screen the page grows from. */
   from: Box;
   duration: number;
+  /** How long the box is left to be seen before anything grows. */
+  hold?: number;
   onDone(): void;
 }
 
@@ -38,14 +40,61 @@ export function middleBox(): Box {
 const PAST = 40;
 const EASE = "cubic-bezier(0.3, 0, 0.1, 1)";
 
-export function grow({ layer, from, duration, onDone }: Options): Growth {
+type Play = (el: Element | null | undefined, keyframes: Keyframe[], start: number, end: number) => void;
+
+/** How large an element's own pixels look on the screen. */
+const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth || 1;
+
+/**
+ * A telling that ends on a window: its edge grows past the screen, its tab rows go to the places of
+ * the site's rows as they give way to them, and the report moves up. Its parts are marked with
+ * `data-grow`; a telling without them just leaves. Returns how far the site's panel has to come.
+ */
+function growWindow(layer: HTMLElement, panel: HTMLElement | null, play: Play) {
+  const part = (name: string) => Array.from(layer.querySelectorAll<HTMLElement>(`[data-grow="${name}"]`));
+  const fill = part("window")[0];
+  if (!fill || Number(getComputedStyle(fill).opacity) < 0.9) return;
+  const scale = scaleOf(fill);
+
+  const at = fill.getBoundingClientRect();
+  const x = (window.innerWidth / 2 - at.left - at.width / 2) / scale;
+  const y = (window.innerHeight / 2 - at.top - at.height / 2) / scale;
+  const [wide, tall] = [(window.innerWidth + PAST * 2) / at.width, (window.innerHeight + PAST * 2) / at.height];
+  play(fill, [{ translate: "0px 0px", scale: "1 1" }, { translate: `${x}px ${y}px`, scale: `${wide} ${tall}` }], 0, 0.7);
+  play(part("desk")[0], [{ opacity: 1 }, { opacity: 0 }], 0, 0.45);
+  for (const el of [...part("chrome"), layer.querySelector('[data-el="outline"]')]) {
+    play(el, [{ opacity: el ? getComputedStyle(el).opacity : 0 }, { opacity: 0 }], 0, 0.22);
+  }
+  play(part("report")[0], [{ opacity: 1, translate: "0px 0px" }, { opacity: 0, translate: "0px -96px" }], 0, 0.4);
+  for (const mark of part("mark")) {
+    play(mark, [{ opacity: 1, translate: "0px 0px" }, { opacity: 0, translate: "0px -48px" }], 0, 0.35);
+  }
+
+  const rows = Array.from(panel?.querySelectorAll(".nav-row") ?? []).filter((el) => el.getClientRects().length);
+  part("tab").forEach((tab, i) => {
+    const row = rows[i];
+    if (!row || !tab.offsetWidth) return;
+    const [from, to] = [tab.getBoundingClientRect(), row.getBoundingClientRect()];
+    const way = `${(to.left - from.left) / scale}px ${(to.top - from.top) / scale}px`;
+    // gone before the site's rows are there, so that no two names lie on each other
+    play(tab, [{ translate: "0px 0px" }, { translate: way }], 0.015 * i, 0.4 + 0.015 * i);
+    play(tab, [{ opacity: 1 }, { opacity: 0 }], 0.04 + 0.015 * i, 0.24 + 0.015 * i);
+  });
+
+  const side = layer.querySelector<HTMLElement>('[data-grow="side"]');
+  if (!panel || !side?.offsetWidth) return;
+  const [from, to] = [side.getBoundingClientRect(), panel.getBoundingClientRect()];
+  return { x: from.left - to.left, y: from.top - to.top };
+}
+
+export function grow({ layer, from, duration, hold = 0, onDone }: Options): Growth {
   const root = document.documentElement;
   const card = document.querySelector<HTMLElement>(".page-card");
   const animations: Animation[] = [];
-  /** Animates from a share of the duration to another one. */
+  /** Animates from a share of the duration to another one, after the hold. */
   const play = (el: Element | null | undefined, keyframes: Keyframe[], start: number, end: number) => {
     if (!el) return;
-    const timing = { delay: start * duration, duration: (end - start) * duration, easing: EASE, fill: "both" } as const;
+    const timing = { delay: hold + start * duration, duration: (end - start) * duration, easing: EASE, fill: "both" } as const;
     animations.push(el.animate(keyframes, timing));
   };
   const rise = (x: number, y: number) => [{ opacity: 0, translate: `${x}px ${y}px` }, { opacity: 1, translate: "0px 0px" }];
@@ -70,14 +119,19 @@ export function grow({ layer, from, duration, onDone }: Options): Growth {
       0.75,
     );
     // the paper it grows from turns into the page's surface
-    play(card, [{ opacity: 0 }, { opacity: 1 }], 0, 0.27);
+    play(card, [{ opacity: 0 }, { opacity: 1 }], 0, 0.36);
   }
+  const behind = layer.querySelector('[data-grow="desk"]');
   const desk = getComputedStyle(document.body).backgroundColor;
-  play(layer, [{ backgroundColor: getComputedStyle(layer).backgroundColor }, { backgroundColor: desk }], 0, 0.45);
+  const start = behind && Number(getComputedStyle(behind).opacity) > 0.5 ? behind : layer;
+  play(layer, [{ backgroundColor: getComputedStyle(start).backgroundColor }, { backgroundColor: desk }], 0, 0.45);
   play(layer.querySelector("[data-intro-skip]"), [{ opacity: 1 }, { opacity: 0, visibility: "hidden" }], 0, 0.2);
 
+  const panel = document.querySelector<HTMLElement>('[data-chrome="panel"]');
+  const moved = growWindow(layer, panel, play);
+
   // short ways, so that no label is ever cut by the window's edge
-  play(document.querySelector('[data-chrome="panel"]'), rise(-12, 0), 0.25, 0.7);
+  play(panel, rise(moved?.x ?? -12, moved?.y ?? 0), moved ? 0.3 : 0.25, moved ? 0.75 : 0.7);
   play(document.querySelector('[data-chrome="header"]'), rise(0, -8), 0.25, 0.7);
   play(document.querySelector('[data-chrome="bar"]'), rise(0, 16), 0.4, 0.85);
 
@@ -100,11 +154,11 @@ export function grow({ layer, from, duration, onDone }: Options): Growth {
   };
 
   // the clock of the typing, hurried with the rest
-  const clock = layer.animate([{}, {}], { duration, fill: "both" });
+  const clock = layer.animate([{}, {}], { duration: hold + duration, fill: "both" });
   animations.push(clock);
   let frame = 0;
   const type = () => {
-    const share = (Number(clock.currentTime) / duration - 0.68) / 0.3;
+    const share = ((Number(clock.currentTime) - hold) / duration - 0.68) / 0.3;
     write(words.slice(0, Math.round(words.length * Math.min(1, Math.max(0, share)))) || "\u200b");
     frame = requestAnimationFrame(type);
   };

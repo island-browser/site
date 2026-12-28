@@ -43,6 +43,11 @@
   box-shadow: none;
 }
 
+/* the window of the telling's end keeps clear of the Skip button */
+.box [data-el="window"] {
+  top: max(56px, min(3.5cqh, 32px));
+}
+
 /* ---------- loading ---------- */
 
 .loader {

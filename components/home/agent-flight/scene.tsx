@@ -1,5 +1,5 @@
-// Everything on the stage, as markup. Without script only the finished picture shows: the report
-// over the chart. renderer.ts moves the rest.
+// Everything on the stage, as markup. Without script only the finished picture shows: the Island
+// window with its report. renderer.ts moves the rest.
 
 import { Globe, Workflow } from "lucide-react";
 import type { CSSProperties } from "react";
@@ -16,7 +16,7 @@ import {
   routeLegs,
 } from "./geometry.ts";
 import { PAGE_BODIES } from "./pages";
-import { Report } from "./report";
+import { Turn } from "./turn";
 import { BRANCHES, PAGES, QUERY } from "./story.ts";
 
 const MODES: Mode[] = ["wide", "medium", "compact"];
@@ -165,6 +165,7 @@ function PlanCard() {
 export function Scene() {
   return (
     <>
+      <div className={f.worldClip} data-el="world-clip">
       <div className={f.world} data-el="world">
         <div className={f.chart} data-el="chart">
           <Chart shape="wide" />
@@ -198,6 +199,9 @@ export function Scene() {
         })}
         <PlanCard />
       </div>
+      </div>
+
+      <Turn />
 
       {BRANCHES.map((b, i) => (
         <div key={b.id} className={f.region} style={at(BRANCH_LABELS, i)} data-el="region">
@@ -216,8 +220,6 @@ export function Scene() {
           6 sources
         </span>
       </div>
-
-      <Report />
 
       <div className={f.scrim} data-el="scrim" />
       <div className={f.confirmAnchor}>

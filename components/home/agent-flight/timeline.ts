@@ -64,11 +64,15 @@ export interface Times {
   merge: number;
   /** The lead agent goes. */
   dismiss: number;
-  /** The pages and the chart leave the stage to the report. */
+  /** The turn: the outline of an Island window draws itself around the chart. */
+  window: number;
+  /** The chart leaves the page area. */
   fade: number;
+  /** The report's heading comes up in the page area. */
   report: number;
-  /** The status pill goes too, so that only the report is there at the end. */
-  statusOut: number;
+  /** When each page leaves for the side panel, and how long it flies. Its line follows it. */
+  fly: readonly number[];
+  flyMs: readonly number[];
   end: number;
 }
 
@@ -82,6 +86,17 @@ export interface Cut {
 
 /** Later than any story lasts. */
 const NEVER = 1e9;
+
+/** The six flights from `start`: one place to look at a time, and each a little quicker. */
+const flights = (start: number) => ({
+  fly: [0, 600, 1140, 1620, 2050, 2440].map((v) => start + v),
+  flyMs: [500, 440, 380, 340, 300, 280],
+});
+
+/** When page `i`'s row stands in the panel. */
+export const landedAt = (cut: Cut, i: number) => cut.times.fly[i] + cut.times.flyMs[i];
+/** When the report has its last line. */
+export const completeAt = (cut: Cut) => landedAt(cut, 5) + 300;
 
 /** The whole story, ending on the report. */
 export const FULL: Cut = {
@@ -102,47 +117,49 @@ export const FULL: Cut = {
     pull: 24800,
     pulled: 25800,
     gather: 25300,
-    outline: 25300,
-    clear: 25800,
-    merge: 26350,
-    dismiss: 26900,
-    fade: 26100,
-    report: 27000,
-    statusOut: NEVER,
-    end: 29700,
+    outline: 24700,
+    clear: NEVER,
+    merge: 25900,
+    dismiss: 27650,
+    window: 24900,
+    fade: 25300,
+    report: 25400,
+    ...flights(25700),
+    end: 30000,
   },
 };
 
 /**
  * The opening of the site: one page on each branch, the others read while the camera is elsewhere.
- * It ends on the report, from which the site's page grows.
+ * It ends on the window with its report, from which the site's page grows.
  */
 export const SHORT: Cut = {
   pace: 1.35,
   visits: [0, 2, 5],
   times: {
-    typed: 700,
-    plan: 750,
-    run: 1600,
-    lift: 1750,
-    emerge: [2000, 2100, 2200],
-    glide: [2400, 2500, 2600],
+    typed: 500,
+    plan: 550,
+    run: 1200,
+    lift: 1350,
+    emerge: [1550, 1650, 1750],
+    glide: [1900, 2000, 2100],
     glideMs: 1200,
-    leadAway: 3300,
-    arrive: [3900, 5600, 6000, 9900, 4800, 10300],
-    leave: [5000, 6800, 9300, 10900, 8800, 11200],
+    leadAway: 2900,
+    arrive: [3200, 4700, 5200, 8600, 4000, 9200],
+    leave: [4200, 5900, 8200, 9500, 7700, 9900],
     hop: 500,
-    pull: 11200,
-    pulled: 12100,
-    gather: 11500,
-    outline: 11400,
-    clear: 11900,
-    merge: 12300,
-    dismiss: 12700,
-    fade: 12300,
-    report: 12700,
-    statusOut: 15200,
-    end: 16000,
+    pull: 9900,
+    pulled: 10600,
+    gather: 10000,
+    outline: 9800,
+    clear: NEVER,
+    merge: 10700,
+    dismiss: 12900,
+    window: 10250,
+    fade: 10550,
+    report: 10700,
+    ...flights(11100),
+    end: 15550,
   },
 };
 
@@ -175,7 +192,7 @@ export function currentPage(t: number, cut: Cut = FULL): number {
 }
 
 export function statusAt(t: number, cut: Cut = FULL): Status {
-  if (t >= cut.times.report) return { title: "Report ready", meta: "6 sources", tone: "done" };
+  if (t >= completeAt(cut)) return { title: "Report ready", meta: "6 sources", tone: "done" };
   if (t >= cut.times.pull) return { title: "Compare", meta: "3 islands", tone: "working" };
   if (t >= confirmAt(cut) && t < allowAt(cut) + 100) {
     return { title: "Waiting for you", meta: PAGES[FARE_PAGE].domain, tone: "waiting" };

@@ -37,11 +37,12 @@ export const STORY_LABEL =
   "A sample of research in Island. The question: a quiet island for a week in May, with a warm sea, flights under $400 and a room under $120. " +
   "The plan has three branches: weather and sea, flights, rooms and quiet. Nothing runs until the person presses Run plan. " +
   "Then the agent and three helpers, one for each branch, read six pages. At the fare search the flights helper asks to click Search flights in May, and the person allows it once. " +
-  "The report gives Norrholm, 9 to 16 May: the sea and the weather, the flight and the ferry, the room and the quiet, with six sources cited.";
+  "In an Island window the six pages then become tabs under their branches, one by one, and the report writes itself from them. " +
+  "It gives Norrholm, 9 to 16 May: the sea and the weather, the flight and the ferry, the room and the quiet, with six sources cited, and names Vela and Santa Bruma as also compared.";
 
 /** The window event that starts the sample from elsewhere on the page. */
 export const PLAY_SAMPLE = "island:play-sample";
 
 export const INTRO_LABEL =
   "A sample of research in Island, told briefly: the question for a quiet island in May, the plan the person runs, " +
-  "three helpers reading pages, one click the person allows, and the report it ends on.";
+  "three helpers reading pages, one click the person allows, and the pages becoming tabs of an Island window beside the report it ends on.";

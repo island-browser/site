@@ -36,6 +36,7 @@ import {
   statusAt,
 } from "./timeline.ts";
 import { FARE_PAGE } from "./story.ts";
+import { createTurn } from "./turn-motion.ts";
 
 const SHEET_HEAD = 36;
 /** Room above the waiting plan, under the status pill. */
@@ -65,7 +66,7 @@ type Styled = HTMLElement | SVGElement;
 /** Writes that skip values already on the element. */
 function writer() {
   const last = new WeakMap<Styled, Record<string, string>>();
-  const set = (el: Styled, property: "opacity" | "transform" | "visibility", value: string) => {
+  const set = (el: Styled, property: "opacity" | "transform" | "visibility" | "clipPath" | "height", value: string) => {
     let seen = last.get(el);
     if (!seen) last.set(el, (seen = {}));
     if (seen[property] === value) return;
@@ -83,6 +84,8 @@ function writer() {
       set(el, "transform", `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)${s}`);
     },
     transform: (el: Styled, value: string) => set(el, "transform", value),
+    clip: (el: Styled, value: string) => set(el, "clipPath", value),
+    height: (el: Styled, value: string) => set(el, "height", value),
     /** Opacity alone, for a part of something that hides as a whole. */
     fade: (el: Styled, value: number) => set(el, "opacity", String(Math.round(clamp(value) * 1000) / 1000)),
     text(el: Element, value: string) {
@@ -113,7 +116,7 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   const ghosts = all("ghost");
   const sheets = all("sheet").map((sheet) => {
     const page = one("page", sheet);
-    return { sheet, page, fact: one("fact", page), mark: one("mark", page), scroll: 0 };
+    return { sheet, page, fact: one("fact", page), mark: one("mark", page), scroll: 0, base: { x: 0, y: 0 } };
   });
   const fare = sheets[FARE_PAGE].page;
   const fareParts = {
@@ -146,12 +149,6 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   const status = one("status");
   const statusTitle = one("status-title");
   const statusMeta = one("status-meta");
-  const report = one("report");
-  const paper = report.firstElementChild as HTMLElement;
-  const art = one<SVGElement>("cover", report);
-  const rows = all("row", report);
-  const claims = all("claim", report);
-  const sources = one("sources", report);
   const scrim = one("scrim");
   const confirm = one("confirm");
   const allow = one("allow");
@@ -164,14 +161,14 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   let planAt = { x: 0, y: 0, scale: 1 };
   /** How far above the middle the plan stands until the camera leaves it, on the screen. */
   let raise = 0;
-  /** Whether the report leaves the status pill in the corner uncovered. */
-  let pillClear = true;
   let runAt = { x: 0, y: 0 };
   let allowAt = { x: 0, y: 0 };
   let spots: Spots;
   let leadAt: Point = [0, 0];
   let reportAt = { x: 0, y: 0 };
   let tags: Tag[] = [];
+
+  const turn = createTurn(root, cut, write);
 
   function layout(width: number, height: number) {
     stage = stageFor(width, height, cover);
@@ -194,10 +191,12 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
       );
     };
     sheets.forEach((s, i) => {
+      s.sheet.style.zIndex = String(10 - i);
       const [x, y] = onChart(stage, PINS[mode][i]);
       const centre: [number, number] = [x, y + (sheet.height * SHEET_SCALE) / 2];
       put(ghosts[i], centre, sheet.width, sheet.height);
       put(s.sheet, centre, sheet.width, sheet.height);
+      s.base = { x: centre[0] - (sheet.width * SHEET_SCALE) / 2, y: centre[1] - (sheet.height * SHEET_SCALE) / 2 };
       const viewport = sheet.height - SHEET_HEAD;
       const max = Math.max(0, s.page.offsetHeight - viewport);
       // the fare search stops at its form, the others a little above the fact
@@ -231,8 +230,7 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
       y: (height - confirm.offsetHeight) / 2 + button.cy + confirm.clientTop,
     };
     leadAt = leadPoint(stage, onChart(stage, ORIGIN[mode]), { width: planWidth * fit, height: planHeight * fit });
-    pillClear = paper.offsetLeft > status.offsetLeft + status.offsetWidth + 8;
-    reportAt = { x: width / 2, y: paper.offsetTop + Math.min(70, paper.offsetHeight / 3) };
+    reportAt = turn.layout(width, height);
 
     tags = [lead, ...helpers].map((el) => {
       const name = el.lastElementChild as HTMLElement;
@@ -331,7 +329,7 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   }
 
   function renderSheets(t: number, camera: Camera) {
-    const gone = move(t, times.clear, 500);
+    const gone = move(t, times.pull, 300);
     sheets.forEach((s, i) => {
       const state = pageState(t, i, cut);
       write.opacity(s.sheet, state.open);
@@ -379,19 +377,7 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     if (status.dataset.tone !== s.tone) status.dataset.tone = s.tone;
     // a phone has no room for it beside the finished report
     const phone = stage.mode === "compact" ? 1 - move(t, times.pull, 400) : 1;
-    write.opacity(status, fadeIn(t, times.plan, 400) * phone * (1 - move(t, pillClear ? times.statusOut : times.report, 400)));
-  }
-
-  function renderReport(t: number) {
-    const start = times.report;
-    write.opacity(report, progress(t, start, start + 350));
-    write.move(report, 0, (1 - fadeIn(t, start, 900)) * 28);
-    write.opacity(art, fadeIn(t, start + 200, 600));
-    rows.forEach((row, i) => write.opacity(row, fadeIn(t, start + 500 + i * 220, 350)));
-    claims.forEach((claim) =>
-      write.opacity(claim, fadeIn(t, start + 600 + (Number(claim.dataset.source) - 1) * 160, 350)),
-    );
-    write.opacity(sources, fadeIn(t, start + 1500, 500));
+    write.opacity(status, fadeIn(t, times.plan, 400) * phone * (1 - move(t, times.window, 300)));
   }
 
   function renderPerson(t: number) {
@@ -413,9 +399,9 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     const { width, height } = stage;
     const camera = cameraAt(t, stage, cut);
     write.move(world, width / 2 - camera.x * camera.zoom, height / 2 - camera.y * camera.zoom, camera.zoom);
-    // the report comes up over a quiet sheet
-    const left = 1 - move(t, times.fade, 700);
-    write.fade(world, left);
+    // the chart leaves the window's page area to the report; the pages stay, and fly
+    const left = 1 - move(t, times.fade, 500);
+    write.fade(chart, left);
     regionIslands.forEach((g) => write.opacity(g, 1 - move(t, times.outline, 700) * 0.85));
     routes.forEach((piece) => {
       const { branch, leg, piece: n } = piece.dataset;
@@ -429,9 +415,9 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     });
     renderPlan(t, camera);
     renderSheets(t, camera);
+    turn.render(t, { camera, stage, sheets });
     renderRegions(t, camera);
     renderStatus(t);
-    renderReport(t);
     renderPerson(t);
     renderPress(t, camera);
     renderCursors(t, camera);

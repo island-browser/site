@@ -17,10 +17,14 @@ import {
   ALLOW_AT,
   CONFIRM_AT,
   DURATION,
+  FULL,
   SEARCH_AT,
+  SHORT,
   TIMES,
+  completeAt,
   confirmOpacity,
   currentPage,
+  landedAt,
   pageState,
   routeDrawn,
   statusAt,
@@ -97,6 +101,22 @@ test("the end is the finished report, within 30 seconds, in every layout", () =>
   }
 });
 
+test("the pages become tabs one after another, each quicker, and the window is then held", () => {
+  for (const cut of [FULL, SHORT]) {
+    const { fly, flyMs, end, report } = cut.times;
+    assert.equal(fly.length, PAGES.length);
+    fly.slice(1).forEach((at, i) => {
+      assert.ok(at >= landedAt(cut, i), `page ${i + 1} leaves after page ${i} has landed`);
+      assert.ok(flyMs[i + 1] < flyMs[i], `flight ${i + 1} is quicker`);
+    });
+    assert.ok(fly[0] > report);
+    const held = end - completeAt(cut);
+    assert.ok(held >= 1100 && held <= 1800, `the whole window is held for ${held}ms`);
+  }
+  // with the growth of 1200ms the intro's telling stays within 17 seconds
+  assert.ok(SHORT.times.end + 1200 <= 17_000);
+});
+
 test("no two agents' name tags overlap at any moment on a wide stage", () => {
   const stage = stageFor(...SIZES[0]);
   const fact = { left: 80, right: 220, top: 340, bottom: 380 };
@@ -140,19 +160,24 @@ test("the stage's colors keep its text readable", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
-  const value = Object.fromEntries([...css.matchAll(/--flight-([\w-]+): (#\w{6});/g)].map((m) => [m[1], rgb(m[2])]));
-  // the winning column of the report: a little accent in the paper
-  value.soft = value.accent.map((v, i) => v * 0.12 + value.paper[i] * 0.88);
-  const pairs = [
-    ...["paper", "paper-2", "soft", "mark"].map((ground) => ["ink", ground]),
-    ...["paper", "paper-2"].map((ground) => ["ink-2", ground]),
-    ...["paper", "soft"].map((ground) => ["accent", ground]),
-    ...["accent", "a", "b", "c"].map((ground) => ["on-accent", ground]),
-    // the loading screen's percentage lies on the sea
-    ["accent", "sea"],
-  ];
-  for (const [text, ground] of pairs) {
-    const got = ratio(value[text], value[ground]);
-    assert.ok(got >= 4.5, `${text} on ${ground} is ${got.toFixed(2)}`);
+  const blocks = css.split("}").filter((block) => block.includes("--flight-sea:"));
+  assert.equal(blocks.length, 3, "light, dark, and dark without the script");
+  for (const block of blocks) {
+    const value = Object.fromEntries([...block.matchAll(/--flight-([\w-]+): (#\w{6});/g)].map((m) => [m[1], rgb(m[2])]));
+    // the winning column of the report: a little accent in the paper
+    value.soft = value.accent.map((v, i) => v * 0.12 + value.paper[i] * 0.88);
+    const pairs = [
+      ...["paper", "paper-2", "soft", "mark"].map((ground) => ["ink", ground]),
+      ...["paper", "paper-2"].map((ground) => ["ink-2", ground]),
+      ...["paper", "soft"].map((ground) => ["accent", ground]),
+      ...["accent", "a", "b", "c"].map((ground) => ["on-accent", ground]),
+      ["on-fill", "b-fill"],
+      // the loading screen's percentage lies on the sea
+      ["accent", "sea"],
+    ];
+    for (const [text, ground] of pairs) {
+      const got = ratio(value[text], value[ground]);
+      assert.ok(got >= 4.5, `${text} on ${ground} is ${got.toFixed(2)}`);
+    }
   }
 });

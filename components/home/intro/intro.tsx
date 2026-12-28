@@ -21,9 +21,11 @@ import { INTRO_END_EVENT, INTRO_WATCHED_EVENT, LOAD_LIMIT_MS } from "./script.ts
 
 /** The loading screen stays this long at least, so that it does not flicker. */
 const LOADER_MIN_MS = 600;
-/** The page grows out of the report in this long, and out of the middle sheet in this. */
+/** The page grows out of the telling's window in this long. */
 const GROW_MS = 1200;
-const SKIP_MS = 500;
+/** Left early, the sheet of paper is held this long and then grows in this. */
+const SKIP_HOLD_MS = 150;
+const SKIP_MS = 420;
 
 /** The telling is over: the layer says so to itself. */
 const TOLD_EVENT = "island:intro-told";
@@ -80,14 +82,14 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     layer.focus({ preventScroll: true });
 
     let growth: Growth | undefined;
-    const into = (from: Box, ms: number) => {
-      growth = grow({ layer, from, duration: ms, onDone: () => api.end() });
+    const into = (from: Box, ms: number, hold = 0) => {
+      growth = grow({ layer, from, duration: ms, hold, onDone: () => api.end() });
     };
     api.leave = () => {
       if (growth) return growth.hurry();
-      // from the report if it stands there, else from a sheet of paper in the middle
-      const report = layer.querySelector<HTMLElement>('[data-el="report"]');
-      if (report && Number(report.style.opacity) > 0.5) return into(boxOf(report.firstElementChild as HTMLElement), SKIP_MS);
+      // from the window's page if it stands there, else from a sheet of paper in the middle
+      const page = layer.querySelector<HTMLElement>('[data-grow="page"]');
+      if (page && Number(page.style.opacity) > 0.9) return into(boxOf(page), SKIP_MS);
       const from = middleBox();
       const paper = sheet.current!;
       Object.assign(paper.style, {
@@ -101,14 +103,14 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
       for (const el of layer.children) {
         el.animate([{ opacity: el === paper ? 0 : 1 }, { opacity: el === paper ? 1 : 0 }], { duration: 100, fill: "forwards" });
       }
-      into(from, SKIP_MS);
+      into(from, SKIP_MS, SKIP_HOLD_MS);
     };
     // watched to its end: the sample below rests on its report
     const finish = () => {
       if (growth) return;
       api.watched = true;
       window.dispatchEvent(new Event(INTRO_WATCHED_EVENT));
-      into(boxOf(layer.querySelector<HTMLElement>('[data-el="report"] > div')!), GROW_MS);
+      into(boxOf(layer.querySelector<HTMLElement>('[data-grow="page"]')!), GROW_MS);
     };
     layer.addEventListener(TOLD_EVENT, finish);
 
