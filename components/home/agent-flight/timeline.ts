@@ -64,10 +64,11 @@ export interface Times {
   merge: number;
   /** The lead agent goes. */
   dismiss: number;
-  photo: number;
+  /** The pages and the chart leave the stage to the report. */
+  fade: number;
   report: number;
-  /** The pins and the status make room for the last words. */
-  pinsOut: number;
+  /** The status pill goes too, so that only the report is there at the end. */
+  statusOut: number;
   end: number;
 }
 
@@ -105,16 +106,16 @@ export const FULL: Cut = {
     clear: 25800,
     merge: 26350,
     dismiss: 26900,
-    photo: 26100,
+    fade: 26100,
     report: 27000,
-    pinsOut: NEVER,
+    statusOut: NEVER,
     end: 29700,
   },
 };
 
 /**
- * The opening of the site: one page on each branch, the others read while the camera is elsewhere,
- * and no report.
+ * The opening of the site: one page on each branch, the others read while the camera is elsewhere.
+ * It ends on the report, from which the site's page grows.
  */
 export const SHORT: Cut = {
   pace: 1.35,
@@ -138,15 +139,12 @@ export const SHORT: Cut = {
     clear: 11900,
     merge: 12300,
     dismiss: 12700,
-    photo: 11700,
-    report: NEVER,
-    pinsOut: 12900,
-    end: 15200,
+    fade: 12300,
+    report: 12700,
+    statusOut: 15200,
+    end: 16000,
   },
 };
-
-/** When the last words of the opening come up. */
-export const TAGLINE_AT = 13100;
 
 export const TIMES = FULL.times;
 export const DURATION = TIMES.end;
@@ -204,7 +202,7 @@ export function readingAt(t: number, i: number, cut: Cut = FULL): number {
 export const confirmOpacity = (t: number, cut: Cut = FULL) =>
   between(t, confirmAt(cut), allowAt(cut) + 200 / cut.pace, 380, 250);
 
-/** The photograph, and the chart under it, settle in slowly from a little farther off. */
+/** The whole chart settles in slowly from a little farther off. */
 export const pushAt = (t: number, cut: Cut = FULL) =>
   0.97 + 0.03 * easeSoft(progress(t, cut.times.pulled, cut.times.end));
 
@@ -224,7 +222,6 @@ export interface PageState {
   scroll: number;
   /** Share of the fact that is marked. */
   mark: number;
-  pin: number;
   /** The month menu and the results, on the fare search only. */
   menu: number;
   may: boolean;
@@ -242,7 +239,6 @@ export function pageState(t: number, i: number, cut: Cut = FULL): PageState {
     open: fadeIn(t, opens, 500) * (1 - move(t, clear, 500)),
     scroll: move(l, -200, 600),
     mark: easeInOut(fare ? progress(l, 3300, 3900) : progress(l, 450, 1100)),
-    pin: progress(l, fare ? 3850 : 1100, fare ? 4300 : 1550),
     menu: fare ? between(l, 340, 900, 200, 180) : 0,
     may: fare && l > 780,
     hoverMay: fare && l > 600,

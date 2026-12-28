@@ -23,7 +23,9 @@ Product website for the Island browser: Next.js App Router, static export (`out/
   borders, the system font stack plus Geist Mono (self-hosted via the `geist` package) for code, no
   remote fonts, motion only fade/translate and always reduced-motion safe. The one exception is the
   home page's sample research (`components/home/agent-flight/`) and the intro made of it
-  (`components/home/intro/`), where a camera zoom and a picture of an island are allowed.
+  (`components/home/intro/`), where a camera zoom and a drawn cover on the report are allowed. The intro grows into the page by
+  animating the page itself (`components/home/intro/grow.ts`); it leaves no style, class or
+  attribute behind, and nothing may be laid out twice for it.
 - The home page's start field (`components/home/start-field/`) answers only from its samples. What a
   visitor types is never sent, stored or put in the address, and no answer pretends to be real.
 - Describe only what is in `data/VERSION`. Anything later sits in the "Coming next"

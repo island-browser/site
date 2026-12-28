@@ -1,21 +1,17 @@
-// Everything on the stage, as markup. Without script only the finished picture shows: the island,
-// the route, the pins and the report. renderer.ts moves the rest.
+// Everything on the stage, as markup. Without script only the finished picture shows: the report
+// over the chart. renderer.ts moves the rest.
 
 import { Globe, Workflow } from "lucide-react";
-import { type CSSProperties, Fragment } from "react";
-
-import { assetPath } from "@/lib/site";
+import type { CSSProperties } from "react";
 
 import f from "./agent-flight.module.css";
 import {
   BRANCH_LABELS,
   type Mode,
-  PHOTO,
   PINS,
   type Point,
   coastRings,
   legPieces,
-  linePath,
   ring,
   routeLegs,
 } from "./geometry.ts";
@@ -24,8 +20,6 @@ import { Report } from "./report";
 import { BRANCHES, PAGES, QUERY } from "./story.ts";
 
 const MODES: Mode[] = ["wide", "medium", "compact"];
-const SHAPES = ["wide", "tall"] as const;
-const shapeOf = (mode: Mode) => (mode === "compact" ? "tall" : "wide");
 const branchClass = { A: f.branchA, B: f.branchB, C: f.branchC };
 
 /** A position per layout, as CSS variables that container queries choose between. */
@@ -109,56 +103,6 @@ function ChartRoute({ mode }: { mode: Mode }) {
   );
 }
 
-/**
- * The photograph, with the beach line and the route drawn over it. A second copy lies underneath, so
- * that nothing shows at the edges while the one on top is still a little smaller than the stage.
- */
-function Island({ photo }: { photo?: Photo }) {
-  const photos = SHAPES.map((shape) => (
-    // eslint-disable-next-line @next/next/no-img-element -- static export, sized by CSS
-    <img
-      key={shape}
-      className={shape === "wide" ? f.photoWide : photo?.phone ? f.photoPhone : f.photoTall}
-      src={photo?.src ?? assetPath(`/home/aerial${shape === "wide" ? "" : "-tall"}.webp`)}
-      width={shape === "wide" ? 2200 : 1080}
-      height={shape === "wide" ? 1375 : 1350}
-      loading={photo ? "eager" : "lazy"}
-      decoding="async"
-      alt=""
-    />
-  ));
-  return (
-    <div className={f.island} data-el="island">
-      {photos}
-      <div className={f.settle} data-el="settle">
-        {photos}
-        {SHAPES.map((shape) => {
-          const units = PHOTO[shape];
-          return (
-            <svg key={shape} className={shape === "wide" ? f.inkWide : f.inkTall} viewBox={`0 0 ${units.width} ${units.height}`} preserveAspectRatio="none">
-              <path className={f.shore} d={linePath(units.coast, true)} />
-            </svg>
-          );
-        })}
-        {MODES.map((mode) => {
-          const units = PHOTO[shapeOf(mode)];
-          // only the way from each branch's first find to its second: the legs out of the question
-          // would run over open sea
-          const d = routeLegs(mode, units.width, units.height)
-            .map(([, between]) => linePath(between))
-            .join("");
-          return (
-            <svg key={mode} data-el="ink" className={`${f.ink} ${f[`${mode}Only`]}`} viewBox={`0 0 ${units.width} ${units.height}`} preserveAspectRatio="none">
-              <path className={f.casing} d={d} />
-              <path className={f.track} d={d} />
-            </svg>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /** An agent's pointer: a plain arrowhead in its color with its name beside it. */
 function AgentCursor({ name, color, element }: { name: string; color: string; element: string }) {
   return (
@@ -218,14 +162,7 @@ function PlanCard() {
   );
 }
 
-/** A photograph already in hand: the opening fetches it itself, to show how far it has come. */
-export interface Photo {
-  src: string;
-  /** The upright picture with more sea above and below, for a whole phone screen. */
-  phone: boolean;
-}
-
-export function Scene({ photo }: { photo?: Photo } = {}) {
+export function Scene() {
   return (
     <>
       <div className={f.world} data-el="world">
@@ -262,27 +199,12 @@ export function Scene({ photo }: { photo?: Photo } = {}) {
         <PlanCard />
       </div>
 
-      <Island photo={photo} />
-
       {BRANCHES.map((b, i) => (
         <div key={b.id} className={f.region} style={at(BRANCH_LABELS, i)} data-el="region">
           <span>
             <span className={`${f.dot} ${branchClass[b.id]}`} />
             <span className={f.long}>Branch </span>
             {b.id}
-          </span>
-        </div>
-      ))}
-
-      {PAGES.map((page, i) => (
-        <div key={page.domain} className={f.pin} style={at(PINS, i)} data-el="pin">
-          <span className={f.stem} />
-          <span className={f.head} />
-          <span className={f.chip}>
-            <span className={`${f.dot} ${branchClass[page.branch]}`} />
-            <span className={f.full}>{page.fact}</span>
-            <span className={f.short}>{page.shortFact}</span>
-            <b>[{i + 1}]</b>
           </span>
         </div>
       ))}

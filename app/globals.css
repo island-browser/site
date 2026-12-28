@@ -221,9 +221,19 @@
   }
 }
 
-/* The opening of the home page is up: the page under it does not scroll. */
+/*
+ * The opening of the home page is up: the page under it does not scroll, and keeps the room of its
+ * scroll bar so that nothing shifts when the opening goes. While the page grows out of the opening
+ * (components/home/intro/grow.ts) it lies over the opening's layer.
+ */
 html.intro {
   overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+html.intro-leaving .shell {
+  position: relative;
+  z-index: 201;
 }
 
 /* ------------------------------------------------------------ components */

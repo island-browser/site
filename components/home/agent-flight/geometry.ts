@@ -12,7 +12,7 @@ export const modeFor = (width: number): Mode => (width < 620 ? "compact" : width
 
 const fractions = (points: Point[], w: number, h: number): Point[] => points.map(([x, y]) => [x / w, y / h]);
 
-/** The six pins on the island; each page's sheet hangs below its pin. */
+/** Where the six pages hang on the chart, around the island's coast. */
 export const PINS: Record<Mode, Point[]> = {
   wide: fractions([[170, 390], [278, 268], [500, 332], [640, 380], [540, 520], [300, 540]], 1180, 738),
   medium: [[0.12, 0.53], [0.19, 0.34], [0.34, 0.43], [0.46, 0.53], [0.39, 0.73], [0.19, 0.74]],
@@ -39,15 +39,14 @@ export const BRANCH_LABELS: Record<Mode, Point[]> = {
   compact: fractions([[58, 96], [282, 108], [165, 225]], 360, 450),
 };
 
-/** The two photographs, and the units their SVG layers are drawn in. */
-export const PHOTO = {
+/** The two shapes of the chart's coast, and the units each is drawn in. */
+export const COAST = {
   wide: { width: 1600, height: 1000, coast: COAST_WIDE },
   tall: { width: 1080, height: 1350, coast: COAST_TALL },
 };
 
 const n = (v: number) => v.toFixed(1);
-export const linePath = (points: Point[], closed = false) =>
-  "M" + points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L") + (closed ? "Z" : "");
+export const linePath = (points: Point[]) => "M" + points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L");
 
 /** A quiet wobbly ring of smooth curves; the same seed gives the same ring. */
 export function ring(cx: number, cy: number, rx: number, ry: number, seed: number, wobble: number): string {
@@ -122,8 +121,8 @@ export function along(leg: Point[], k: number): Point {
 
 /** The coast as three rings on the chart, each cut in pieces that start on the far side. */
 export function coastRings(shape: "wide" | "tall", width: number, height: number): string[][] {
-  const photo = PHOTO[shape];
-  const shore = photo.coast.map(([x, y]) => [(x / photo.width) * width, (y / photo.height) * height] as Point);
+  const units = COAST[shape];
+  const shore = units.coast.map(([x, y]) => [(x / units.width) * width, (y / units.height) * height] as Point);
   const mid = shore.reduce<Point>((a, p) => [a[0] + p[0] / shore.length, a[1] + p[1] / shore.length], [0, 0]);
   return [1, 1.09, 1.19].map((f) => {
     const scaled = shore.map((p) => [mid[0] + (p[0] - mid[0]) * f, mid[1] + (p[1] - mid[1]) * f] as Point);
@@ -132,19 +131,6 @@ export function coastRings(shape: "wide" | "tall", width: number, height: number
     return chunks([...turned, turned[0]], 24).map((piece) => linePath(piece));
   });
 }
-
-/** The beach's bounds, as fractions of a photograph. */
-export function islandBox(shape: "wide" | "tall") {
-  const { width, height, coast } = PHOTO[shape];
-  const xs = coast.map(([x]) => x / width);
-  const ys = coast.map(([, y]) => y / height);
-  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
-}
-
-/** How far the shallows reach past the beach, as a fraction of the wide photograph. */
-export const SHALLOWS = 0.045;
-/** The narrowest stretch of sea the opening's last words can stand on, beside the island. */
-export const SEA_FOR_WORDS = 236;
 
 /* ------------------------------------------------------------- camera */
 
@@ -161,7 +147,7 @@ export interface Stage {
   sheet: { width: number; height: number };
   /** How far the sheet's centre sits below the stage's centre at a stop. */
   drop: number;
-  /** Where the photograph lies on the stage, in stage pixels. */
+  /** Where the chart's picture lies on the stage, in stage pixels. */
   frame: { x: number; y: number; width: number; height: number };
 }
 
@@ -179,30 +165,19 @@ export function stageFor(width: number, height: number, cover = false): Stage {
 }
 
 /**
- * On a stage of any shape the photograph, and everything pinned to it, keeps its own shape and
- * covers the stage. An upright stage is not covered all the way, so that the island stays whole;
- * there the photograph has more sea above and below. A wide stage narrower than the photograph cuts
- * it on the right, not through the island, as long as that leaves open sea beside the island.
+ * On a stage of any shape the chart keeps its own shape and covers the stage. An upright stage is
+ * not covered all the way, so that the pages stay together.
  */
 function coverFrame(mode: Mode, width: number, height: number) {
-  const shape = mode === "compact" ? PHOTO.tall : PHOTO.wide;
-  const aspect = shape.width / shape.height;
+  const units = mode === "compact" ? COAST.tall : COAST.wide;
+  const aspect = units.width / units.height;
   let w = Math.max(width, height * aspect);
   if (mode === "compact") w = Math.min(w, width * 1.16);
   const h = w / aspect;
-  let x = (width - w) / 2;
-  if (mode !== "compact") {
-    const island = islandBox("wide");
-    const leftward = 8 - island.left * w;
-    const sea = width - leftward - (island.right + SHALLOWS) * w;
-    if (sea < SEA_FOR_WORDS) x = width / 2 - ((island.left + island.right) / 2) * w;
-    else x = leftward;
-    x = Math.min(0, Math.max(width - w, x));
-  }
-  return { x, y: (height - h) * 0.45, width: w, height: h };
+  return { x: (width - w) / 2, y: (height - h) * 0.45, width: w, height: h };
 }
 
-/** A fraction of the photograph's frame as a point on the chart. */
+/** A fraction of the picture's frame as a point on the chart. */
 export const onChart = ({ frame }: Stage, [x, y]: Point): Point => [
   (frame.x + x * frame.width) / FINAL_ZOOM,
   (frame.y + y * frame.height) / FINAL_ZOOM,

@@ -36,9 +36,7 @@
   --amber: var(--flight-pin);
   --marker: var(--flight-mark);
   --bars: var(--flight-bars);
-  --photo-line: var(--flight-shore);
-  --photo-route: var(--flight-route);
-  --photo-casing: var(--flight-casing);
+  --cursor-edge: var(--flight-casing);
   --scrim: var(--flight-scrim);
   --lift: 0 1px 2px var(--flight-shadow), 0 8px 26px var(--flight-shadow);
   --shadow-card: 0 1px 2px var(--flight-shadow);
@@ -46,6 +44,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  container-type: size;
   aspect-ratio: 16 / 10;
   border-radius: 14px;
   background: var(--background);
@@ -83,7 +82,7 @@
  * (the camera close on where the question will lie).
  */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .stage:not([data-ready]) :is(.island, .pin, .report, .status, .plan, .chartRoute) {
+  .stage:not([data-ready]) :is(.report, .status, .plan, .chartRoute) {
     visibility: hidden;
   }
 
@@ -399,63 +398,9 @@
   background: var(--success);
 }
 
-/* ---------- the island that was found ---------- */
-
-.island {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-}
-
-.island img,
-.island svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  fill: none;
-}
-
-.island path {
-  vector-effect: non-scaling-stroke;
-}
-
-.shore {
-  stroke: var(--photo-line);
-  stroke-width: 1.3px;
-  opacity: 0.7;
-}
-
-.casing,
-.track {
-  stroke-dasharray: 11 13;
-  stroke-linecap: round;
-}
-
-.casing {
-  stroke: var(--photo-casing);
-  stroke-width: 4.2px;
-  opacity: 0.42;
-}
-
-.track {
-  stroke: var(--photo-route);
-  stroke-width: 2.2px;
-  opacity: 0.9;
-}
-
-/* 1080 x 2340: the upright photograph with 495 rows of sea added above and below. */
-.island img.photoPhone {
-  top: -36.667%;
-  height: 173.333%;
-}
-
 /* ---------- labels that keep their size while the chart moves ---------- */
 
-.region,
-.pin {
+.region {
   position: absolute;
   top: var(--y-wide);
   left: var(--x-wide);
@@ -483,58 +428,6 @@
   transform: translate(-50%, -50%);
 }
 
-.pin {
-  z-index: 20;
-}
-
-.chip {
-  position: absolute;
-  bottom: 12px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: var(--lift);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.chip b {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.short {
-  display: none;
-}
-
-.stem {
-  position: absolute;
-  bottom: 0;
-  left: -1px;
-  width: 2px;
-  height: 12px;
-  background: var(--amber);
-}
-
-.head {
-  position: absolute;
-  top: -5px;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  border: 3px solid var(--amber);
-  border-radius: 999px;
-  background: var(--surface);
-}
-
 .status {
   position: absolute;
   top: 14px;
@@ -559,142 +452,114 @@
 
 /* ---------- the report ---------- */
 
+/* The box is the whole stage; the paper stands in its middle. */
 .report {
   position: absolute;
-  top: 0;
-  right: 12px;
-  bottom: 0;
+  inset: 0;
   z-index: 25;
-  width: 336px;
-  height: fit-content;
-  margin-block: auto;
-  padding: 16px;
-  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/*
+ * 34em by about 36em: the paper is as large as the stage allows, up to 16px to the em. The stage is a
+ * size container so this works without the script too.
+ */
+.paper {
+  width: 34em;
+  padding: 1.5em;
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--flight-sea);
   box-shadow: var(--lift);
+  font-size: min(16px, 100cqw / 37, 100cqh / 40);
 }
 
 .kicker {
   color: var(--text-3);
-  font-size: 13px;
+  font-size: 0.8125em;
   font-weight: 600;
 }
 
 .stage .reportTitle {
-  margin-top: 4px;
-  font-size: 21px;
+  margin-top: 0.125em;
+  font-size: 2em;
   font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
-.table {
+.paper .cover {
   width: 100%;
-  margin-top: 14px;
-  overflow: hidden;
-  border: 1px solid var(--border);
+  height: 12.75em;
+  margin-block: 0.875em 1.125em;
   border-radius: 10px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 13px;
-  line-height: 1.35;
-  table-layout: fixed;
 }
 
-.table th,
-.table td {
-  height: 44px;
-  padding: 0 8px;
+.rows {
+  margin: 0;
+}
+
+.rows > div {
+  display: flex;
+  align-items: center;
+  height: 2.875em;
   border-top: 1px solid var(--border);
-  text-align: left;
-  vertical-align: middle;
+}
+
+.rows dt {
+  width: 7.5em;
+  flex: none;
+  color: var(--text-2);
+  font-size: 0.875em;
+}
+
+.rows dd {
+  display: flex;
+  gap: 2em;
+  margin: 0;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.table thead th {
-  width: 22%;
-  height: 28px;
-  border-top: 0;
-  background: var(--fill);
-  color: var(--text-3);
-  font-size: 12px;
-  font-weight: 600;
+.rows dd > span {
+  min-width: 9.75em;
 }
 
-.table thead th:nth-child(2) {
-  width: 30%;
-}
-
-.table thead th:nth-child(4) {
-  width: 26%;
-}
-
-.table tbody th {
-  font-weight: 600;
-}
-
-.table .winner {
-  position: relative;
-}
-
-.winner > i {
-  position: absolute;
-  inset: 0;
-  background: var(--accent-soft);
-  transform-origin: 0 50%;
-}
-
-.winner > div {
-  position: relative;
-}
-
-.winner span {
-  display: block;
-}
-
-.winner span + span {
-  color: var(--text-2);
-}
-
-.table sup {
-  margin-left: 3px;
+.rows sup,
+.sources b {
+  margin-left: 0.3em;
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: 0.75em;
   font-weight: 600;
   line-height: 0;
-  top: 0;
-  vertical-align: 2px;
-}
-
-.other {
-  color: var(--text-2);
 }
 
 .sources {
-  margin-top: 12px;
+  padding-top: 0.875em;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125em;
 }
 
 .sources p {
-  font-size: 13px;
   font-weight: 600;
 }
 
 .sources ol {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  gap: 2px 6px;
-  margin-top: 4px;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 0.3em;
   color: var(--text-2);
-  font-size: 12px;
   white-space: nowrap;
 }
 
-.sources li b {
-  margin-right: 4px;
-  color: var(--accent-text);
+.sources b {
+  margin: 0 0.5em 0 0;
+  font-size: 1em;
 }
 
 /* ---------- asking, and the person's pointer ---------- */
@@ -808,7 +673,7 @@
 .pointer svg {
   position: absolute;
   max-width: none;
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--photo-casing) 25%, transparent));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--cursor-edge) 25%, transparent));
 }
 
 .cursor svg {
@@ -891,7 +756,7 @@
   inset: 0;
 }
 
-.stage[data-playing] :is(.pin, .report, .pointer, .cursor, .ring, .confirm, .settle) {
+.stage[data-playing] :is(.paper, .pointer, .cursor, .ring, .confirm) {
   will-change: transform, opacity;
 }
 
@@ -939,9 +804,6 @@
 
 .compactOnly,
 .mediumOnly,
-.photoTall,
-.photoPhone,
-.inkTall,
 .chartTall {
   display: none !important;
 }
@@ -955,57 +817,13 @@
     display: block !important;
   }
 
-  .region,
-  .pin {
+  .region {
     top: var(--y-medium);
     left: var(--x-medium);
   }
 
-  .full,
-  .chip b {
-    display: none;
-  }
-
-  .short {
-    display: inline;
-  }
-
   .status .meta {
     display: none;
-  }
-
-  .report {
-    right: 10px;
-    width: 272px;
-    padding: 12px;
-  }
-
-  .stage .reportTitle {
-    font-size: 18px;
-  }
-
-  .kicker,
-  .sources ol {
-    display: none;
-  }
-
-  .table {
-    margin-top: 8px;
-  }
-
-  .table th,
-  .table td {
-    height: 40px;
-    padding: 0 6px;
-  }
-
-  .table sup {
-    margin-left: 1px;
-  }
-
-  .sources {
-    margin-top: 8px;
-    color: var(--accent-text);
   }
 }
 
@@ -1015,43 +833,23 @@
   }
 
   .mediumOnly,
-  .photoWide,
-  .inkWide,
   .chartWide {
     display: none !important;
   }
 
   .compactOnly,
-  .photoTall,
-  .photoPhone,
-  .inkTall,
   .chartTall {
     display: block !important;
   }
 
-  .region,
-  .pin {
+  .region {
     top: var(--y-compact);
     left: var(--x-compact);
   }
 
-  .chartRoute,
-  .casing,
-  .track {
+  .chartRoute {
     stroke-dasharray: 7 8;
-  }
-
-  .chartRoute,
-  .track {
     stroke-width: 1.8px;
-  }
-
-  .casing {
-    stroke-width: 3.2px;
-  }
-
-  .shore {
-    stroke-width: 1px;
   }
 
   .region .long {
@@ -1062,13 +860,6 @@
     gap: 5px;
     height: 22px;
     padding: 0 8px;
-    font-size: 12px;
-  }
-
-  .chip {
-    gap: 5px;
-    height: 26px;
-    padding: 0 7px;
     font-size: 12px;
   }
 
@@ -1097,53 +888,69 @@
     display: none;
   }
 
-  .report {
-    top: auto;
-    right: 6px;
-    bottom: 6px;
-    left: 6px;
-    width: auto;
-    margin: 0;
-    padding: 8px 10px;
+  /* a phone: a narrower sheet with a lower cover */
+  .paper {
+    width: 22em;
+    padding: 1em;
+    font-size: min(15px, 100cqw / 23.5, 100cqh / 28.5);
   }
 
   .stage .reportTitle {
-    margin-top: 0;
-    font-size: 16px;
+    font-size: 1.5em;
   }
 
-  .table {
-    margin-top: 4px;
-    font-size: 12px;
+  .paper .cover {
+    height: 7.5em;
+    margin-block: 0.5em 0.625em;
   }
 
-  .table th,
-  .table td {
-    height: 28px;
+  .rows > div {
+    height: 2.25em;
   }
 
-  .table thead th {
-    height: 22px;
+  .rows dt {
+    width: 7em;
   }
 
-  .winner span {
-    display: inline;
+  .rows dd {
+    gap: 0.75em;
+    font-size: 0.875em;
   }
 
-  .winner span + span {
-    margin-left: 6px;
+  .rows dd > span {
+    min-width: 6.75em;
   }
 
-  .table sup {
-    display: none;
+  .rows sup {
+    margin-left: 0.15em;
   }
 
   .sources {
-    margin-top: 4px;
+    padding-top: 0.5em;
+    font-size: 0.6875em;
+  }
+}
+
+/* without the script a narrower stage has no room for the pill beside the report */
+@container (max-width: 919.98px) {
+  .stage:not([data-ready]) .status {
+    visibility: hidden;
+  }
+}
+
+/* a low stage that is not a phone's: a lower cover, so that the words stay large enough to read */
+@container (min-width: 620px) and (max-height: 560px) {
+  .paper {
+    font-size: min(16px, 100cqw / 37, 100cqh / 34);
   }
 
-  .sources p {
-    font-size: 12px;
+  .paper .cover {
+    height: 9em;
+    margin-block: 0.625em 0.75em;
+  }
+
+  .rows > div {
+    height: 2.5em;
   }
 }
 
@@ -1177,30 +984,5 @@
 
   .primary {
     padding: 0 10px;
-  }
-
-  .table th,
-  .table td {
-    padding: 0 4px;
-  }
-
-  .winner span + span {
-    margin-left: 3px;
-  }
-
-  .table thead th:nth-child(1) {
-    width: 18%;
-  }
-
-  .table thead th:nth-child(2) {
-    width: 37%;
-  }
-
-  .table thead th:nth-child(3) {
-    width: 21%;
-  }
-
-  .table thead th:nth-child(4) {
-    width: 24%;
   }
 }

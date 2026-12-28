@@ -23,7 +23,6 @@ import {
   clamp,
   confirmAt,
   confirmOpacity,
-  currentPage,
   easeInOut,
   easeOut,
   easeSoft,
@@ -32,7 +31,6 @@ import {
   move,
   pageState,
   progress,
-  pushAt,
   routeDrawn,
   searchAt,
   statusAt,
@@ -40,6 +38,8 @@ import {
 import { FARE_PAGE } from "./story.ts";
 
 const SHEET_HEAD = 36;
+/** Room above the waiting plan, under the status pill. */
+const PLAN_TOP = 58;
 /** How much of the fare search stays in view above its form. */
 const FORM_GAP = { wide: 80, medium: 16, compact: 40 };
 
@@ -93,7 +93,7 @@ function writer() {
 
 export interface Telling {
   cut?: Cut;
-  /** The stage may be of any shape: the photograph covers it. */
+  /** The stage may be of any shape: the chart covers it. */
   cover?: boolean;
 }
 
@@ -128,7 +128,6 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   };
   const plan = one("plan");
   const letters = all("letter");
-  const settle = one("settle");
   const helpers = all("helper");
   const lead = one("lead");
   const planParts = {
@@ -143,18 +142,16 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     approvalText: one("approval-text"),
     run: one("run"),
   };
-  const island = one("island");
-  const ink = all<SVGElement>("ink");
   const regions = all("region");
-  const pins = all("pin");
   const status = one("status");
   const statusTitle = one("status-title");
   const statusMeta = one("status-meta");
   const report = one("report");
-  const claims = all("claim");
-  const others = all("other");
-  const wins = all("win");
-  const sources = one("sources");
+  const paper = report.firstElementChild as HTMLElement;
+  const art = one<SVGElement>("cover", report);
+  const rows = all("row", report);
+  const claims = all("claim", report);
+  const sources = one("sources", report);
   const scrim = one("scrim");
   const confirm = one("confirm");
   const allow = one("allow");
@@ -164,6 +161,11 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   let stage: Stage;
   // measured once per layout
   let planLift = 0;
+  let planAt = { x: 0, y: 0, scale: 1 };
+  /** How far above the middle the plan stands until the camera leaves it, on the screen. */
+  let raise = 0;
+  /** Whether the report leaves the status pill in the corner uncovered. */
+  let pillClear = true;
   let runAt = { x: 0, y: 0 };
   let allowAt = { x: 0, y: 0 };
   let spots: Spots;
@@ -183,12 +185,6 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
         height: `${frame.height / scale}px`,
       });
     place(chart, FINAL_ZOOM);
-    // the island lies over the whole stage unless the photograph has its own frame there
-    if (cover) {
-      place(island, 1);
-      island.style.right = island.style.bottom = "auto";
-    }
-
     const put = (el: HTMLElement, [x, y]: [number, number], w: number, h: number) => {
       el.style.width = `${w}px`;
       el.style.height = `${h}px`;
@@ -223,24 +219,20 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     const [px, py] = onChart(stage, ORIGIN[mode]);
     const small = SHEET_SCALE * fit;
     plan.style.height = `${planHeight}px`;
-    write.transform(
-      plan,
-      `translate(${(px - (planWidth * small) / 2).toFixed(2)}px, ${(py - (planHeight * small) / 2).toFixed(2)}px) scale(${small})`,
-    );
+    planAt = { x: px - (planWidth * small) / 2, y: py - (planHeight * small) / 2, scale: small };
+    // a sample that waits below the fold keeps its plan near the top of the stage, to be seen
+    raise = cover ? 0 : Math.min(0, PLAN_TOP + (planHeight * fit) / 2 - height / 2);
 
     const run = box(planParts.run, plan);
-    runAt = { x: width / 2 + (run.cx - planWidth / 2) * fit, y: height / 2 + (run.cy - planHeight / 2) * fit };
+    runAt = { x: width / 2 + (run.cx - planWidth / 2) * fit, y: height / 2 + raise + (run.cy - planHeight / 2) * fit };
     const button = box(allow, confirm);
     allowAt = {
       x: (width - confirm.offsetWidth) / 2 + button.cx + confirm.clientLeft,
       y: (height - confirm.offsetHeight) / 2 + button.cy + confirm.clientTop,
     };
     leadAt = leadPoint(stage, onChart(stage, ORIGIN[mode]), { width: planWidth * fit, height: planHeight * fit });
-    // a telling without a report brings the helpers together over the island
-    reportAt =
-      times.report > times.end
-        ? { x: width / 2, y: height * 0.1 }
-        : { x: report.offsetLeft + report.offsetWidth / 2, y: report.offsetTop + Math.min(70, report.offsetHeight / 3) };
+    pillClear = paper.offsetLeft > status.offsetLeft + status.offsetWidth + 8;
+    reportAt = { x: width / 2, y: paper.offsetTop + Math.min(70, paper.offsetHeight / 3) };
 
     tags = [lead, ...helpers].map((el) => {
       const name = el.lastElementChild as HTMLElement;
@@ -299,7 +291,8 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
   }
 
   function renderCursors(t: number, camera: Camera) {
-    const states = cursorsAt(t, stage, camera, { lead: leadAt, report: reportAt, spots, tags, cut });
+    const lead0: Point = [leadAt[0], leadAt[1] + raised(t, camera)];
+    const states = cursorsAt(t, stage, camera, { lead: lead0, report: reportAt, spots, tags, cut });
     [lead, ...helpers].forEach((el, i) => {
       const { x, y, opacity, name } = states[i];
       write.move(el, x, y);
@@ -310,7 +303,14 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
 
   const pressed = (t: number, at: number) => (t > at - 60 && t < at + 140 ? "scale(0.95)" : "none");
 
-  function renderPlan(t: number) {
+  /** The plan's raise in chart units: it keeps its size on the screen as the camera goes. */
+  const raised = (t: number, camera: Camera) => (raise * (1 - move(t, times.lift, 1000))) / camera.zoom;
+
+  function renderPlan(t: number, camera: Camera) {
+    write.transform(
+      plan,
+      `translate(${planAt.x.toFixed(2)}px, ${(planAt.y + raised(t, camera)).toFixed(2)}px) scale(${planAt.scale})`,
+    );
     const typed = Math.round(letters.length * progress(t, 0, times.typed));
     letters.forEach((letter, i) => write.opacity(letter, i < typed ? 1 : 0));
     const k = move(t, times.plan - 100, 600);
@@ -355,25 +355,8 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     });
   }
 
-  function renderPins(t: number, camera: Camera) {
+  function renderRegions(t: number, camera: Camera) {
     const { width, height, mode } = stage;
-    const current = currentPage(t, cut);
-    const statusShown = fadeIn(t, times.plan, 400);
-    pins.forEach((pin, i) => {
-      const [fx, fy] = PINS[mode][i];
-      const [wx, wy] = onChart(stage, [fx, fy]);
-      const x = (wx - camera.x) * camera.zoom + width / 2;
-      const y = (wy - camera.y) * camera.zoom + height / 2;
-      const shown = pageState(t, i, cut).pin;
-      write.move(pin, x - fx * width, y - fy * height - (1 - easeOut(shown)) * 14);
-      // up close only the page being read keeps its pin, so no other chip covers its words
-      const near = i === current ? 1 : clamp((1.3 - camera.zoom) / 0.5);
-      // and a pin passing under the status pill, in the top left corner, gives way to it
-      const atStop = i === current && camera.zoom > 1.5;
-      const clear =
-        atStop || t >= times.pull ? 1 : Math.max(clamp((x - 370) / 40), clamp((y - 94) / 20), 1 - statusShown);
-      write.opacity(pin, clamp(shown * 2.4) * near * clear * (1 - move(t, times.pinsOut, 400)));
-    });
     regions.forEach((region, i) => {
       const [fx, fy] = BRANCH_LABELS[mode][i];
       const [wx, wy] = onChart(stage, [fx, fy]);
@@ -396,25 +379,19 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     if (status.dataset.tone !== s.tone) status.dataset.tone = s.tone;
     // a phone has no room for it beside the finished report
     const phone = stage.mode === "compact" ? 1 - move(t, times.pull, 400) : 1;
-    write.opacity(status, fadeIn(t, times.plan, 400) * phone * (1 - move(t, times.pinsOut, 400)));
-    ink.forEach((el) => write.fade(el, 1 - move(t, times.pinsOut, 400)));
+    write.opacity(status, fadeIn(t, times.plan, 400) * phone * (1 - move(t, pillClear ? times.statusOut : times.report, 400)));
   }
 
   function renderReport(t: number) {
     const start = times.report;
     write.opacity(report, progress(t, start, start + 350));
     write.move(report, 0, (1 - fadeIn(t, start, 900)) * 28);
+    write.opacity(art, fadeIn(t, start + 200, 600));
+    rows.forEach((row, i) => write.opacity(row, fadeIn(t, start + 500 + i * 220, 350)));
     claims.forEach((claim) =>
-      write.opacity(claim, fadeIn(t, start + 350 + (Number(claim.dataset.source) - 1) * 90, 350)),
+      write.opacity(claim, fadeIn(t, start + 600 + (Number(claim.dataset.source) - 1) * 160, 350)),
     );
-    others.forEach((el) => write.opacity(el, fadeIn(t, start + 250, 450)));
-    const win = progress(t, start + 1000, start + 1600);
-    wins.forEach((el, i) => {
-      const k = easeOut(clamp(win * 1.6 - i * 0.12));
-      write.opacity(el, k > 0 ? 1 : 0);
-      write.transform(el, `scaleX(${k.toFixed(3)})`);
-    });
-    write.opacity(sources, fadeIn(t, start + 900, 500));
+    write.opacity(sources, fadeIn(t, start + 1500, 500));
   }
 
   function renderPerson(t: number) {
@@ -436,6 +413,9 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
     const { width, height } = stage;
     const camera = cameraAt(t, stage, cut);
     write.move(world, width / 2 - camera.x * camera.zoom, height / 2 - camera.y * camera.zoom, camera.zoom);
+    // the report comes up over a quiet sheet
+    const left = 1 - move(t, times.fade, 700);
+    write.fade(world, left);
     regionIslands.forEach((g) => write.opacity(g, 1 - move(t, times.outline, 700) * 0.85));
     routes.forEach((piece) => {
       const { branch, leg, piece: n } = piece.dataset;
@@ -447,11 +427,9 @@ export function createRenderer(root: HTMLElement, { cut = FULL, cover = false }:
       const k = easeSoft(progress(t, times.outline + ring * 150, times.outline + 800 + ring * 150));
       write.opacity(piece, (i % 24) / 24 < k ? 1 : 0);
     });
-    renderPlan(t);
+    renderPlan(t, camera);
     renderSheets(t, camera);
-    write.opacity(island, move(t, times.photo, 900));
-    write.transform(settle, `scale(${pushAt(t, cut).toFixed(5)})`);
-    renderPins(t, camera);
+    renderRegions(t, camera);
     renderStatus(t);
     renderReport(t);
     renderPerson(t);

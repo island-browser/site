@@ -87,14 +87,19 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   content. Text that opens a page keeps a halo of `surface` so the lines stay off its letters.
 - Motion is only fade and translate, and always reduced-motion safe.
 - One exception, and only on the home page: the sample research
-  (`components/home/agent-flight/`) zooms its camera over a drawn chart and ends on a picture of the
-  island. It plays once, has Pause and Replay, holds off screen and in a hidden tab, and shows only
+  (`components/home/agent-flight/`) zooms its camera over a drawn chart and ends on the report, a
+  sheet of paper in the middle of the stage with a flat drawing of the island (cobalt, vermilion,
+  black and paper) as its cover. There is no photograph on the stage. It waits on its written plan,
+  plays once, has Pause and Replay, holds off screen and in a hidden tab, and shows only
   its last frame when motion is reduced or script is off. Its stage is a picture, not interface: it has its own
   palette (`palette.module.css`), the same in both themes.
 - The same stage opens the home page as an intro (`components/home/intro/`): a shorter cut over the
-  whole window, behind a loader that draws the island's contour. It ends with "Your agent's browser,
-  too." in white on the open sea beside the island (under it in an upright window), with no veil over
-  the picture, and the layer lifts away. It shows once per browser session, never with reduced motion,
-  Save-Data, a window under 480px high, a link to a part of the page or a return through history, and
-  Skip, Esc or a scroll down end it. An address with `?intro` asks for it, and
-  that outweighs the session, reduced motion and Save-Data.
+  whole window, behind a loader that draws the island's contour. It ends on the report, and the page
+  grows out of it in 1.2 s: the report's box widens into the page card, the paper turns into the
+  page's surface (dark in the dark theme), the side panel moves a short way in with a fade, the
+  headline, text and field rise, the field's frame lights and its placeholder types itself in once,
+  without taking the focus. It shows once per browser session, never with reduced motion, Save-Data,
+  a window under 480px high, a link to a part of the page or a return through history. Skip, Esc or
+  a scroll down grow the page from a sheet of paper in the middle in 0.5 s (a plain fade if the
+  page's scripts are not there yet, at once with reduced motion). An address with `?intro` asks for
+  it, and that outweighs the session, reduced motion and Save-Data.

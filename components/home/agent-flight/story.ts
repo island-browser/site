@@ -16,19 +16,18 @@ export interface SourcePage {
   branch: BranchId;
   title: string;
   domain: string;
-  /** The fact the pin keeps, in full and in short. */
+  /** The fact the report keeps. */
   fact: string;
-  shortFact: string;
 }
 
 /** In the order the agent reads them. */
 export const PAGES: SourcePage[] = [
-  { branch: "A", title: "Sea temperatures · May", domain: "seatemps.example", fact: "22 °C sea", shortFact: "22 °C" },
-  { branch: "A", title: "Rain and wind", domain: "islandweather.example", fact: "3 rainy days", shortFact: "3 rainy" },
-  { branch: "B", title: "Flights to Norrholm", domain: "farefinder.example", fact: "$312 return", shortFact: "$312" },
-  { branch: "B", title: "Ferry timetable", domain: "ferries.example", fact: "40 min ferry", shortFact: "40 min" },
-  { branch: "C", title: "Harbour Room", domain: "smallstays.example", fact: "$96 a night", shortFact: "$96" },
-  { branch: "C", title: "Is Norrholm crowded?", domain: "travelnotes.example", fact: "Quiet in May", shortFact: "Quiet" },
+  { branch: "A", title: "Sea temperatures · May", domain: "seatemps.example", fact: "22 °C sea" },
+  { branch: "A", title: "Rain and wind", domain: "islandweather.example", fact: "3 rainy days" },
+  { branch: "B", title: "Flights to Norrholm", domain: "farefinder.example", fact: "$312 return" },
+  { branch: "B", title: "Ferry timetable", domain: "ferries.example", fact: "40 min ferry" },
+  { branch: "C", title: "Harbour Room", domain: "smallstays.example", fact: "$96 a night" },
+  { branch: "C", title: "Is Norrholm crowded?", domain: "travelnotes.example", fact: "Quiet in May" },
 ];
 
 /** The page where the agent has to ask before it clicks. */
@@ -38,11 +37,11 @@ export const STORY_LABEL =
   "A sample of research in Island. The question: a quiet island for a week in May, with a warm sea, flights under $400 and a room under $120. " +
   "The plan has three branches: weather and sea, flights, rooms and quiet. Nothing runs until the person presses Run plan. " +
   "Then the agent and three helpers, one for each branch, read six pages. At the fare search the flights helper asks to click Search flights in May, and the person allows it once. " +
-  "The report compares three islands, picks Norrholm, 9 to 16 May, and cites six sources.";
+  "The report gives Norrholm, 9 to 16 May: the sea and the weather, the flight and the ferry, the room and the quiet, with six sources cited.";
 
 /** The window event that starts the sample from elsewhere on the page. */
 export const PLAY_SAMPLE = "island:play-sample";
 
 export const INTRO_LABEL =
   "A sample of research in Island, told briefly: the question for a quiet island in May, the plan the person runs, " +
-  "three helpers reading pages, one click the person allows, and the island that was found.";
+  "three helpers reading pages, one click the person allows, and the report it ends on.";

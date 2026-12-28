@@ -4,6 +4,9 @@
 import { type Telling, createRenderer } from "./renderer.ts";
 import { FULL } from "./timeline.ts";
 
+/** How long before Run plan is pressed the sample waits: the plan is written out, the pointer near. */
+const WAITING_MS = 240;
+
 export interface Player {
   toggle(): void;
   replay(): void;
@@ -26,7 +29,8 @@ export function createPlayer(
   const DURATION = (telling.cut ?? FULL).times.end;
   const still = !moving && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = createRenderer(stage, telling);
-  let time = still ? DURATION : 0;
+  // a sample that starts by itself waits on its plan, not on an empty card
+  let time = still ? DURATION : auto ? (telling.cut ?? FULL).times.run - WAITING_MS : 0;
   let playing = false;
   let autoplay = auto && !still;
   let onScreen = false;
@@ -113,6 +117,13 @@ export function createPlayer(
     view.observe(stage);
   };
   window.addEventListener("island:intro-end", again);
+  // rested before the page comes into sight, not after
+  const watched = () => {
+    if (!auto) return;
+    rest();
+    draw();
+  };
+  window.addEventListener("island:intro-watched", watched);
   document.addEventListener("visibilitychange", wake);
 
   return {
@@ -136,6 +147,7 @@ export function createPlayer(
       size.disconnect();
       view.disconnect();
       window.removeEventListener("island:intro-end", again);
+      window.removeEventListener("island:intro-watched", watched);
       document.removeEventListener("visibilitychange", wake);
     },
   };

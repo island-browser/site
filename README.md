@@ -32,20 +32,23 @@ with the configured base path kept.
 `components/home/agent-flight/` draws one invented request from plan to report. `timeline.ts` turns a
 time into the state of the story, `geometry.ts` places it for three stage widths and `cursors.ts` says
 where each cursor is; all three are pure and tested. `scene.tsx` is the markup, whose styles alone show
-the finished picture without script, and `renderer.ts` with `player.ts` move it. Its colors are in
-`palette.module.css` and its photographs in `public/home/`. `coast.ts` holds the beach line traced from them. The helper cursors are part of
+the report without script, and `renderer.ts` with `player.ts` move it. Its colors are in
+`palette.module.css`; `report.tsx` is the report with its drawn cover, sized in em from the stage.
+`coast.ts` holds the island's contour, drawn on the chart and by the intro's loader. The helper cursors are part of
 the illustration: do not describe Island as creating subagents anywhere in the site's text.
 
 ## The intro
 
 `components/home/intro/` opens the home page with a shorter cut (`SHORT` in `timeline.ts`) of the
 same story. `script.ts` runs in the head, so there is no flash: it asks `decision.ts` whether to show
-the intro, remembers in `sessionStorage` that it did, and takes the layer away by itself if the
-page's scripts have not started within 4 seconds. `intro.tsx` draws the loader from real progress
-and gives up after 8 seconds. `/?intro` shows it again: also when it was seen this session, after a
+the intro, remembers in `sessionStorage` that it did, takes the ways out (Skip, Esc, scrolling down),
+and fades the layer away by itself if the page's scripts have not started within 4 seconds.
+`intro.tsx` waits for those scripts and the fonts, gives up after 8 seconds, and at the end hands a
+box on the screen to `grow.ts`, which grows the real page out of it with the Web Animations API.
+The page is marked for that with `data-chrome` (side panel, phone header and bar) and `data-arrive`
+(headline, text, field). `/?intro` shows the intro again: also when it was seen this session, after a
 reload, with Save-Data or with reduced motion (it then moves, as it was asked for). The parameter is
-taken out of the address at once. `assets.ts` holds the size of each photograph for that progress; the
-tests compare it with the files.
+taken out of the address at once.
 
 ## The start field
 

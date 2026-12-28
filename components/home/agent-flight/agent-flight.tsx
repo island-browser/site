@@ -12,7 +12,7 @@ import { PLAY_SAMPLE, STORY_LABEL } from "./story.ts";
 // The renderer owns the scene's styles and words once it runs: React must not redraw it.
 const StillScene = memo(Scene);
 
-/** A sample research, told as a flight over a sea chart to the island that was found. */
+/** A sample research, told as a flight over a sea chart that ends on its report. */
 export function AgentFlight() {
   const stage = useRef<HTMLDivElement>(null);
   const player = useRef<Player>(null);

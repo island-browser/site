@@ -7,23 +7,32 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { IslandMark } from "@/components/logo";
-import { assetPath } from "@/lib/site";
 
 import f from "../agent-flight/agent-flight.module.css";
-import { coastRings, modeFor, stageFor } from "../agent-flight/geometry.ts";
+import { coastRings } from "../agent-flight/geometry.ts";
 import colors from "../agent-flight/palette.module.css";
 import { type Player, createPlayer } from "../agent-flight/player.ts";
-import { type Photo, Scene } from "../agent-flight/scene";
+import { Scene } from "../agent-flight/scene";
 import { INTRO_LABEL } from "../agent-flight/story.ts";
-import { SHORT, TAGLINE_AT } from "../agent-flight/timeline.ts";
-import { PHOTO_BYTES } from "./assets.ts";
+import { SHORT } from "../agent-flight/timeline.ts";
+import { type Box, type Growth, grow, middleBox } from "./grow.ts";
 import c from "./intro.module.css";
-import { INTRO_END_EVENT, LOAD_LIMIT_MS } from "./script.ts";
-import { taglineBox } from "./tagline.ts";
+import { INTRO_END_EVENT, INTRO_WATCHED_EVENT, LOAD_LIMIT_MS } from "./script.ts";
 
 /** The loading screen stays this long at least, so that it does not flicker. */
 const LOADER_MIN_MS = 600;
-const LIFT_MS = 600;
+/** The page grows out of the report in this long, and out of the middle sheet in this. */
+const GROW_MS = 1200;
+const SKIP_MS = 500;
+
+/** The telling is over: the layer says so to itself. */
+const TOLD_EVENT = "island:intro-told";
+
+/** An element's place on the screen, with its corners as large as they look there. */
+function boxOf(el: HTMLElement): Box {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return { left, top, width, height, radius: parseFloat(getComputedStyle(el).borderRadius) * (width / el.offsetWidth) };
+}
 
 /** The stage is laid out at this size and scaled to the window. */
 function stageSize() {
@@ -31,19 +40,6 @@ function stageSize() {
   const upright = height > width;
   const scale = upright ? Math.max(1, width / 480) : Math.max(1, Math.min(width / 1440, height / 900));
   return { width: width / scale, height: height / scale, scale, upright };
-}
-
-/** The photograph's file for this window. */
-function photoFile({ width, upright }: ReturnType<typeof stageSize>) {
-  if (modeFor(width) !== "compact") return { kind: "wide", file: "aerial.webp" } as const;
-  return upright
-    ? ({ kind: "phone", file: "aerial-phone.webp" } as const)
-    : ({ kind: "tall", file: "aerial-tall.webp" } as const);
-}
-
-function wordsProps({ width, height, scale }: ReturnType<typeof stageSize>) {
-  const { left, top, width: room, fontSize, align, plate } = taglineBox(stageFor(width, height, true), scale);
-  return { "data-plate": plate || undefined, style: { left, top, width: room, fontSize, textAlign: align } };
 }
 
 /** The island's beach line and two rings of shallows around it, drawn as the loading goes. */
@@ -64,12 +60,13 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const percent = useRef<HTMLParagraphElement>(null);
-  const words = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  /** What has arrived of what the telling needs: the app's script, then the fonts. */
   const loaded = useRef(0);
+  const player = useRef<Player>(null);
   const [size, setSize] = useState<ReturnType<typeof stageSize>>();
-  const [photo, setPhoto] = useState<Photo>();
 
-  // the page beneath, and the picture
+  // the page beneath, what is waited for, and the ways out
   useEffect(() => {
     const api = window.__intro;
     const layer = root.current!;
@@ -82,111 +79,116 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     beneath.forEach((el) => (el.inert = true));
     layer.focus({ preventScroll: true });
 
-    const abort = new AbortController();
-    let url: string | undefined;
-    const first = stageSize();
-
-    const { kind, file } = photoFile(first);
-    const load = async () => {
-      const response = await fetch(assetPath(`/home/${file}`), { signal: abort.signal });
-      if (!response.ok || !response.body) throw new Error(`${response.status}`);
-      const reader = response.body.getReader();
-      const parts: BlobPart[] = [];
-      let bytes = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        parts.push(value);
-        bytes += value.length;
-        loaded.current = 0.85 * Math.min(1, bytes / PHOTO_BYTES[kind]);
-      }
-      url = URL.createObjectURL(new Blob(parts, { type: "image/webp" }));
-      loaded.current = 0.85;
-      await document.fonts.ready;
-      loaded.current = 0.9;
-      setSize(stageSize());
-      setPhoto({ src: url, phone: kind === "phone" });
+    let growth: Growth | undefined;
+    const into = (from: Box, ms: number) => {
+      growth = grow({ layer, from, duration: ms, onDone: () => api.end() });
     };
-    load().catch(() => {
-      if (!abort.signal.aborted) api.end();
+    api.leave = () => {
+      if (growth) return growth.hurry();
+      // from the report if it stands there, else from a sheet of paper in the middle
+      const report = layer.querySelector<HTMLElement>('[data-el="report"]');
+      if (report && Number(report.style.opacity) > 0.5) return into(boxOf(report.firstElementChild as HTMLElement), SKIP_MS);
+      const from = middleBox();
+      const paper = sheet.current!;
+      Object.assign(paper.style, {
+        left: `${from.left}px`,
+        top: `${from.top}px`,
+        width: `${from.width}px`,
+        height: `${from.height}px`,
+      });
+      player.current?.destroy();
+      player.current = null;
+      for (const el of layer.children) {
+        el.animate([{ opacity: el === paper ? 0 : 1 }, { opacity: el === paper ? 1 : 0 }], { duration: 100, fill: "forwards" });
+      }
+      into(from, SKIP_MS);
+    };
+    // watched to its end: the sample below rests on its report
+    const finish = () => {
+      if (growth) return;
+      api.watched = true;
+      window.dispatchEvent(new Event(INTRO_WATCHED_EVENT));
+      into(boxOf(layer.querySelector<HTMLElement>('[data-el="report"] > div')!), GROW_MS);
+    };
+    layer.addEventListener(TOLD_EVENT, finish);
+
+    loaded.current = 0.5;
+    const limit = setTimeout(() => api.skip(), Math.max(0, LOAD_LIMIT_MS - performance.now()));
+    let gone = false;
+    document.fonts.ready.then(() => {
+      if (gone) return;
+      clearTimeout(limit);
+      loaded.current = 1;
+      setSize(stageSize());
     });
 
-    // a window turned on its side wants another picture: show the page instead
+    // a window turned on its side wants another layout, and a growth another box: show the page
+    const first = stageSize();
     const resize = () => {
       const next = stageSize();
-      if (next.upright !== first.upright) api.end();
-      else setSize(next);
+      if (growth || next.upright !== first.upright) api.end();
+      else setSize((now) => now && next);
+    };
+    const end = () => {
+      growth?.cancel();
+      onDone();
     };
     window.addEventListener("resize", resize);
-    window.addEventListener(INTRO_END_EVENT, onDone);
+    window.addEventListener(INTRO_END_EVENT, end);
 
     return () => {
-      abort.abort();
-      if (url) URL.revokeObjectURL(url);
+      gone = true;
+      clearTimeout(limit);
+      growth?.cancel();
+      delete api.leave;
+      layer.removeEventListener(TOLD_EVENT, finish);
       window.removeEventListener("resize", resize);
-      window.removeEventListener(INTRO_END_EVENT, onDone);
+      window.removeEventListener(INTRO_END_EVENT, end);
       beneath.forEach((el) => (el.inert = false));
     };
   }, [onDone]);
 
-  // the engine, the loading screen's progress and the telling
+  // the loading screen's progress, then the telling
+  const ready = size !== undefined;
   useEffect(() => {
     const api = window.__intro;
     const layer = root.current!;
     if (!api || api.done) return;
-    let player: Player | undefined;
-    let lift: ReturnType<typeof setTimeout> | undefined;
-    let playing = false;
-    const limit = setTimeout(() => api.end(), Math.max(0, LOAD_LIMIT_MS - performance.now()));
-
-    if (photo) {
-      player = createPlayer(stage.current!, () => {}, {
+    if (ready) {
+      player.current = createPlayer(stage.current!, () => {}, {
         auto: false,
         cut: SHORT,
         cover: true,
         // the layer is up only when it is meant to move, asked for by the address if need be
         moving: true,
         onFrame: (time) => {
-          // a last frame may arrive as the layer is being taken down
-          const line = words.current;
-          if (!line) return;
-          const shown = Math.min(1, Math.max(0, (time - TAGLINE_AT) / 450));
-          line.style.opacity = String(shown);
-          line.style.setProperty("--rise", String((1 - shown) ** 3));
-          if (time >= SHORT.times.end && !lift) {
-            // watched to its end: the sample below rests on its report
-            api.watched = true;
-            layer.dataset.leaving = "";
-            lift = setTimeout(() => api.end(), LIFT_MS);
-          }
+          if (time >= SHORT.times.end) layer.dispatchEvent(new Event(TOLD_EVENT));
         },
       });
-      loaded.current = 1;
     }
 
     let frame = 0;
+    let playing = false;
     const began = performance.now();
     const tick = (now: number) => {
       // from the start of the visit, not of this effect
       const shown = Math.min(loaded.current, Math.max(now, now - began) / LOADER_MIN_MS);
       layer.style.setProperty("--progress", shown.toFixed(3));
       if (percent.current) percent.current.textContent = `${Math.floor(shown * 100)}%`;
-      if (shown >= 1 && player && !playing) {
+      if (shown >= 1 && player.current && !playing) {
         playing = true;
-        clearTimeout(limit);
         layer.dataset.playing = "";
-        player.replay();
+        player.current.replay();
       } else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
 
     return () => {
-      clearTimeout(limit);
-      clearTimeout(lift);
       cancelAnimationFrame(frame);
-      player?.destroy();
+      player.current?.destroy();
+      player.current = null;
     };
-  }, [photo]);
+  }, [ready]);
 
   return (
     <div
@@ -197,7 +199,7 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
       aria-label="Intro"
       tabIndex={-1}
     >
-      {photo && size && (
+      {size && (
         <div
           className={c.box}
           style={{ width: size.width, height: size.height, transform: `scale(${size.scale})` }}
@@ -209,7 +211,7 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
               role="img"
               aria-label={INTRO_LABEL}
             >
-              <Scene photo={photo} />
+              <Scene />
             </div>
           </div>
         </div>
@@ -224,11 +226,7 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
           0%
         </p>
       </div>
-      <div ref={words} className={c.words} {...(size && wordsProps(size))}>
-        <p>
-          <span>Your agent’s</span> <span>browser, too.</span>
-        </p>
-      </div>
+      <div ref={sheet} className={c.sheet} aria-hidden="true" />
       <button type="button" className={c.skip} data-intro-skip>
         Skip intro
       </button>

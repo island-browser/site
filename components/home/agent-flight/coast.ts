@@ -1,5 +1,6 @@
-// The beach line of the island, traced from the two photographs in public/home/, in their own
-// pixels: 1600 x 1000 for the wide photographs (stored at 2200 x 1375) and 1080 x 1350 for the tall ones.
+// The island's contour, drawn on the chart and by the loading screen: in units of 1600 x 1000 for a
+// wide stage and 1080 x 1350 for an upright one.
+
 import type { Point } from "./geometry.ts";
 
 export const COAST_WIDE: Point[] = [
