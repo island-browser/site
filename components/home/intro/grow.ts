@@ -16,6 +16,8 @@ export interface Box {
 export interface Growth {
   /** Finishes in a third of the time that is left. */
   hurry(): void;
+  /** Plays this many times as fast, unless it is already hurried. */
+  speed(rate: number): void;
   /** Stops and tidies up: the page stands as it is. */
   cancel(): void;
 }
@@ -210,6 +212,8 @@ export function grow({ layer, from, duration, hold = 0, onDone }: Options): Grow
   const clock = layer.animate([{}, {}], { duration: hold + duration, fill: "both" });
   animations.push(clock);
   let frame = 0;
+  let hurried = false;
+  let pace = 1;
   const type = () => {
     const share = ((Number(clock.currentTime) - hold) / duration - 0.68) / 0.3;
     write(words.slice(0, Math.round(words.length * Math.min(1, Math.max(0, share)))) || "\u200b");
@@ -238,7 +242,15 @@ export function grow({ layer, from, duration, hold = 0, onDone }: Options): Grow
   );
 
   return {
-    hurry: () => animations.forEach((a) => a.updatePlaybackRate(3)),
+    hurry: () => {
+      hurried = true;
+      animations.forEach((a) => a.updatePlaybackRate(3));
+    },
+    speed: (rate) => {
+      if (hurried || Math.abs(rate - pace) < 0.02) return;
+      pace = rate;
+      animations.forEach((a) => a.updatePlaybackRate(rate));
+    },
     cancel: tidy,
   };
 }

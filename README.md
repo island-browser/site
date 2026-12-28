@@ -45,13 +45,22 @@ the illustration: do not describe Island as creating subagents anywhere in the s
 
 `components/home/intro/` opens the home page with a shorter cut (`SHORT` in `timeline.ts`) of the
 same story, on every full load. `script.ts` runs in the head, so there is no flash: it asks
-`decision.ts` whether to show the intro, moves the loader by the scripts and styles that have really
-arrived, and takes the ways out: Skip, Esc, a swipe up of 60px, or the wheel moved down by more than
-150px within 0.4 s, the first second not counted. It fades the layer away if the page's scripts have
-not started within 15 seconds, and takes it away at once if one fails to load. Nothing is stored.
+`decision.ts` whether to show the intro, runs the loader and takes the input. Skip and Esc leave.
+Scrolling never leaves: the wheel turned down, a swipe up, ArrowDown, PageDown and Space (unless a
+button has the focus) only play the film faster, and nothing plays it backwards. `rate.ts` turns the
+scrolled distance into film time through a critically damped spring, 1x to 6x. The page does not
+scroll until the intro has gone, and what is left of the momentum is swallowed (until a 150ms pause,
+1s at most). It fades the layer away if the page's scripts have not started within 15 seconds, and
+takes it away at once if one fails to load. Nothing is stored.
+
+`loader.ts` is the number and the contour's line: it follows the scripts and styles that have really
+arrived, creeps toward the next one while it waits (never past 90%) and runs to 100% in 350ms, about
+1.2s in all at the least. `dive.ts` carries the loader into the film in one move: the drawn contour
+scales and travels onto the chart's own, and the plan card comes up from under it.
+
 `intro.tsx` waits for those scripts and at most 1.5 s for the fonts, gives up after 20 seconds, and at
 the end hands a box on the screen to `grow.ts`, which grows the real page out of it with the Web
-Animations API. The page is marked for that with `data-chrome` (side panel, phone header and bar) and
+Animations API, at the same rate as the film, 3x at most. The page is marked for that with `data-chrome` (side panel, phone header and bar) and
 `data-arrive` (headline, text, field).
 
 The intro does not play on a client-side return to the home page, through back or forward, at a

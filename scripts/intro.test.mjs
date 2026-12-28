@@ -129,7 +129,11 @@ test("the head script decides the same way, on every load, and stores nothing", 
       window,
       document: {
         documentElement: {
-          classList: { add: (n) => classes.add(n), remove: (n) => classes.delete(n) },
+          classList: {
+            add: (n) => classes.add(n),
+            remove: (n) => classes.delete(n),
+            contains: (n) => classes.has(n),
+          },
           style: { setProperty() {}, removeProperty() {} },
         },
         addEventListener() {},
@@ -145,6 +149,7 @@ test("the head script decides the same way, on every load, and stores nothing", 
       removeEventListener() {},
       dispatchEvent() {},
       requestAnimationFrame() {},
+      cancelAnimationFrame() {},
       PerformanceObserver: class {
         observe() {}
         disconnect() {}

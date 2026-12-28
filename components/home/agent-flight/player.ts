@@ -17,6 +17,8 @@ export interface Options extends Telling {
   /** Start by itself when the stage comes into view. */
   auto?: boolean;
   onFrame?: (time: number) => void;
+  /** How much of the telling `dt` ms of the clock are; as many ms if left out. */
+  pace?: (dt: number) => number;
   /** Play even with reduced motion: for a telling that was asked for. */
   moving?: boolean;
 }
@@ -24,7 +26,7 @@ export interface Options extends Telling {
 export function createPlayer(
   stage: HTMLElement,
   onPlaying: (playing: boolean) => void,
-  { auto = true, onFrame, moving = false, ...telling }: Options = {},
+  { auto = true, onFrame, moving = false, pace = (dt) => dt, ...telling }: Options = {},
 ): Player {
   const DURATION = (telling.cut ?? FULL).times.end;
   const still = !moving && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,7 +59,7 @@ export function createPlayer(
   }
 
   function tick(now: number) {
-    time = Math.min(DURATION, time + Math.max(0, Math.min(64, now - last)));
+    time = Math.min(DURATION, time + pace(Math.max(0, Math.min(64, now - last))));
     last = now;
     draw();
     if (time >= DURATION) {

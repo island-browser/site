@@ -53,23 +53,24 @@
 .loader {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--flight-sea);
-  transition:
-    opacity 600ms ease,
-    transform 800ms cubic-bezier(0.65, 0, 0.35, 1),
-    visibility 0s 800ms;
+  pointer-events: none;
 }
 
-/* the camera dives into the contours as the chart comes through them */
+/* the film takes the loader's place by dive.ts; it is out of the way once that is over */
 .intro[data-playing] .loader {
   visibility: hidden;
+  transition: visibility 0s 1s;
+}
+
+/* not by visibility, which the stage's own parts would answer back */
+.intro:not([data-playing]) .box {
   opacity: 0;
-  transform: scale(1.6);
 }
 
 .contours {
@@ -78,14 +79,29 @@
   overflow: visible;
   fill: none;
   stroke: var(--flight-ink);
-  stroke-width: 2.4;
+  stroke-width: 2.4px;
   stroke-linecap: round;
 }
 
 .contours path {
+  vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - var(--progress, 0));
-  transition: stroke-dashoffset 300ms ease;
+}
+
+/* the chart of an upright or narrow window has a shape of its own */
+.tall {
+  display: none;
+}
+
+@media (orientation: portrait), (max-width: 619.98px) {
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+  }
 }
 
 .name {
@@ -102,12 +118,59 @@
   color: var(--flight-accent);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  /* as wide as "100%" from the start, so that nothing shifts as it counts */
+  width: 4ch;
+  text-align: right;
 }
 
 /* a counter, so that the head script can move it without touching the markup */
 .percent::after {
   counter-reset: share var(--percent, 0);
   content: counter(share) "%";
+}
+
+/* ---------- the hint ---------- */
+
+.hint {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 5;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--flight-line);
+  border-radius: 6px;
+  background: var(--flight-paper);
+  color: var(--flight-ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+  translate: -50% 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    visibility 0s 300ms;
+}
+
+.intro[data-hint] .hint {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.finger {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .wheel {
+    display: none;
+  }
+
+  .finger {
+    display: inline;
+  }
 }
 
 /* ---------- the way out ---------- */

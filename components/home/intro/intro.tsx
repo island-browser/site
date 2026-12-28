@@ -15,14 +15,21 @@ import { type Player, createPlayer } from "../agent-flight/player.ts";
 import { Scene } from "../agent-flight/scene";
 import { INTRO_LABEL } from "../agent-flight/story.ts";
 import { SHORT } from "../agent-flight/timeline.ts";
+import { diveIn } from "./dive.ts";
 import { type Box, type Growth, grow, middleBox } from "./grow.ts";
 import c from "./intro.module.css";
+import { createRate } from "./rate.ts";
 import { INTRO_END_EVENT, INTRO_WATCHED_EVENT, LOAD_LIMIT_MS } from "./script.ts";
 
 /** The fonts are waited for this long at most. */
 const FONT_LIMIT_MS = 1500;
-/** The loading screen stays this long at least, so that it does not flicker. */
-const LOADER_MIN_MS = 600;
+/** The loading screen's island travels onto the chart, and the film comes up under it, in this long. */
+const DIVE_MS = 900;
+/** The hint that scrolling hurries the film: when it comes and how long it stays. */
+const HINT_AT_MS = 1500;
+const HINT_FOR_MS = 4000;
+/** The growth takes the scrolling's pace too, up to this. */
+const GROW_MAX_RATE = 3;
 /** The page grows out of the telling's window in this long. */
 const GROW_MS = 1400;
 /** Left early, the sheet of paper is held this long and then grows in this. */
@@ -46,16 +53,28 @@ function stageSize() {
   return { width: width / scale, height: height / scale, scale, upright };
 }
 
-/** The island's beach line and two rings of shallows around it, drawn as the loading goes. */
-function Contours() {
+/**
+ * The island's beach line and two rings of shallows around it, drawn as the loading goes: in the
+ * chart's own units and for each of its shapes, so that the drawing can travel onto the chart.
+ */
+function Contours({ shape }: { shape: "wide" | "tall" }) {
+  const [width, height] = [1000, shape === "wide" ? 625 : 1250];
+  const rings = coastRings(shape, width, height);
+  // the box of the widest ring, with room for the stroke
+  const points = rings[2].join(" ").match(/-?[\d.]+/g)!.map(Number);
+  const [xs, ys] = [points.filter((_, i) => i % 2 === 0), points.filter((_, i) => i % 2 === 1)];
+  const [left, top] = [Math.min(...xs) - 8, Math.min(...ys) - 8];
+  const view = `${left} ${top} ${Math.max(...xs) - left + 8} ${Math.max(...ys) - top + 8}`;
   return (
-    <svg className={c.contours} viewBox="30 110 1050 830" aria-hidden="true">
-      {coastRings("wide", 1600, 1000).map((pieces, ring) => (
-        <g key={ring} opacity={[1, 0.6, 0.35][ring]}>
-          {/* the pieces of a ring join end to end: one path draws as one line */}
-          <path pathLength={1} d={pieces.map((d, i) => (i ? d.replace("M", "L") : d)).join("")} />
-        </g>
-      ))}
+    <svg className={`${c.contours} ${c[shape]}`} viewBox={view} data-shape={shape} aria-hidden="true">
+      <g>
+        {rings.map((pieces, ring) => (
+          <g key={ring} opacity={[1, 0.6, 0.35][ring]}>
+            {/* the pieces of a ring join end to end: one path draws as one line */}
+            <path pathLength={1} d={pieces.map((d, i) => (i ? d.replace("M", "L") : d)).join("")} />
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
@@ -64,8 +83,9 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  /** What has arrived of what the telling needs: the app's script, then the fonts. */
-  const loaded = useRef(0);
+  const loader = useRef<HTMLDivElement>(null);
+  /** How fast the film runs as the visitor scrolls; the growth takes it over. */
+  const rate = useRef<ReturnType<typeof createRate>>(null);
   const player = useRef<Player>(null);
   const [size, setSize] = useState<ReturnType<typeof stageSize>>();
 
@@ -82,7 +102,9 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     beneath.forEach((el) => (el.inert = true));
     layer.focus({ preventScroll: true });
 
+    rate.current = createRate();
     let growth: Growth | undefined;
+    let pacing = 0;
     const into = (from: Box, ms: number, hold = 0) => {
       growth = grow({ layer, from, duration: ms, hold, onDone: () => api.end() });
     };
@@ -112,18 +134,23 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
       api.watched = true;
       window.dispatchEvent(new Event(INTRO_WATCHED_EVENT));
       into(boxOf(layer.querySelector<HTMLElement>('[data-grow="page"]')!), GROW_MS);
+      let last = performance.now();
+      const pace = (now: number) => {
+        rate.current!.step(Math.max(0, Math.min(64, now - last)));
+        last = now;
+        growth!.speed(Math.min(GROW_MAX_RATE, rate.current!.value));
+        pacing = requestAnimationFrame(pace);
+      };
+      pacing = requestAnimationFrame(pace);
     };
     layer.addEventListener(TOLD_EVENT, finish);
 
-    // the app's script is here: all but the fonts
-    loaded.current = 0.9;
     const limit = setTimeout(() => api.skip(), Math.max(0, LOAD_LIMIT_MS - performance.now()));
     let gone = false;
     const fonts = new Promise((late) => setTimeout(late, FONT_LIMIT_MS));
     Promise.race([document.fonts.ready, fonts]).then(() => {
       if (gone) return;
       clearTimeout(limit);
-      loaded.current = 1;
       setSize(stageSize());
     });
 
@@ -144,6 +171,7 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     return () => {
       gone = true;
       clearTimeout(limit);
+      cancelAnimationFrame(pacing);
       growth?.cancel();
       delete api.leave;
       layer.removeEventListener(TOLD_EVENT, finish);
@@ -153,43 +181,51 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
     };
   }, [onDone]);
 
-  // the loading screen's progress, then the telling
+  // the telling, once there is a stage and the loader has run to its end
   const ready = size !== undefined;
   useEffect(() => {
     const api = window.__intro;
     const layer = root.current!;
-    if (!api || api.done) return;
-    if (ready) {
-      player.current = createPlayer(stage.current!, () => {}, {
-        auto: false,
-        cut: SHORT,
-        cover: true,
-        // the layer is up only when it is meant to move, asked for by the address if need be
-        moving: true,
-        onFrame: (time) => {
-          if (time >= SHORT.times.end) layer.dispatchEvent(new Event(TOLD_EVENT));
-        },
-      });
-    }
-
-    let frame = 0;
-    let playing = false;
-    const began = performance.now();
-    const tick = (now: number) => {
-      // from the start of the visit, not of this effect; never less than the head script has shown
-      const shown = Math.max(api.progress, Math.min(loaded.current, Math.max(now, now - began) / LOADER_MIN_MS));
-      layer.style.setProperty("--progress", shown.toFixed(3));
-      layer.style.setProperty("--percent", String(Math.floor(shown * 100)));
-      if (shown >= 1 && player.current && !playing) {
-        playing = true;
-        layer.dataset.playing = "";
-        player.current.replay();
-      } else frame = requestAnimationFrame(tick);
+    if (!ready || !api || api.done) return;
+    player.current = createPlayer(stage.current!, () => {}, {
+      auto: false,
+      cut: SHORT,
+      cover: true,
+      // the layer is up only when it is meant to move, asked for by the address if need be
+      moving: true,
+      pace: (dt) => rate.current!.step(dt),
+      onFrame: (time) => {
+        if (time >= SHORT.times.end) layer.dispatchEvent(new Event(TOLD_EVENT));
+      },
+    });
+    let dive: (() => void) | undefined;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const unhint = () => {
+      timers.forEach(clearTimeout);
+      delete layer.dataset.hint;
     };
-    frame = requestAnimationFrame(tick);
+    api.loaded = () => {
+      delete api.loaded;
+      if (!player.current) return;
+      layer.dataset.playing = "";
+      player.current.replay();
+      dive = diveIn(loader.current!, stage.current!, DIVE_MS);
+      api.push = (px) => {
+        rate.current!.push(px);
+        unhint();
+      };
+      timers.push(
+        setTimeout(() => (layer.dataset.hint = ""), HINT_AT_MS),
+        setTimeout(unhint, HINT_AT_MS + HINT_FOR_MS),
+      );
+    };
+    api.ready = true;
 
     return () => {
-      cancelAnimationFrame(frame);
+      delete api.loaded;
+      delete api.push;
+      unhint();
+      dive?.();
       player.current?.destroy();
       player.current = null;
     };
@@ -221,14 +257,19 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
           </div>
         </div>
       )}
-      <div className={c.loader} aria-hidden="true">
-        <Contours />
+      <div ref={loader} className={c.loader} aria-hidden="true">
+        <Contours shape="wide" />
+        <Contours shape="tall" />
         <p className={c.name}>
           <IslandMark className="size-9" />
           Island
         </p>
         <p className={c.percent} />
       </div>
+      <p className={c.hint}>
+        <span className={c.wheel}>Scroll to speed up</span>
+        <span className={c.finger}>Swipe to speed up</span>
+      </p>
       <div ref={sheet} className={c.sheet} aria-hidden="true" />
       <button type="button" className={c.skip} data-intro-skip>
         Skip intro
