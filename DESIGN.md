@@ -96,4 +96,5 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   too." in white on the open sea beside the island (under it in an upright window), with no veil over
   the picture, and the layer lifts away. It shows once per browser session, never with reduced motion,
   Save-Data, a window under 480px high, a link to a part of the page or a return through history, and
-  Skip, Esc or a scroll down end it.
+  Skip, Esc or a scroll down end it. An address with `?intro` asks for it, and
+  that outweighs the session, reduced motion and Save-Data.

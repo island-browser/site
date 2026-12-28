@@ -25,13 +25,16 @@ declare global {
 }
 
 export const introScript = (basePath: string) => `(function(){
-var d=document.documentElement,seen=true;
+var d=document.documentElement,seen=true,home=${JSON.stringify(`${basePath}/`)};
+var q=new URLSearchParams(location.search),asked=q.has('intro');
+if(asked&&location.pathname===home){q.delete('intro');var s=q.toString();
+try{history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}}
 try{seen=sessionStorage.getItem('${INTRO_STORAGE_KEY}')!==null}catch(e){}
 var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
-var play=(${shouldPlayIntro.toString()})({path:location.pathname,home:${JSON.stringify(`${basePath}/`)},hash:location.hash,height:innerHeight,
-reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:!!(navigator.connection&&navigator.connection.saveData),navType:nav.type,seen:seen});
+var play=(${shouldPlayIntro.toString()})({path:location.pathname,home:home,hash:location.hash,height:innerHeight,
+reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:!!(navigator.connection&&navigator.connection.saveData),navType:nav.type,seen:seen,asked:asked});
 if(!play)return;
-try{sessionStorage.setItem('${INTRO_STORAGE_KEY}','1')}catch(e){return}
+try{sessionStorage.setItem('${INTRO_STORAGE_KEY}','1')}catch(e){if(!asked)return}
 d.classList.add('intro');
 var y=null,timer,on=[],listen=function(t,f){addEventListener(t,f,{capture:true,passive:false});on.push([t,f])};
 var api=window.__intro={started:false,done:false,watched:false,end:function(){

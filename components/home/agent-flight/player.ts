@@ -14,15 +14,17 @@ export interface Options extends Telling {
   /** Start by itself when the stage comes into view. */
   auto?: boolean;
   onFrame?: (time: number) => void;
+  /** Play even with reduced motion: for a telling that was asked for. */
+  moving?: boolean;
 }
 
 export function createPlayer(
   stage: HTMLElement,
   onPlaying: (playing: boolean) => void,
-  { auto = true, onFrame, ...telling }: Options = {},
+  { auto = true, onFrame, moving = false, ...telling }: Options = {},
 ): Player {
   const DURATION = (telling.cut ?? FULL).times.end;
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = !moving && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = createRenderer(stage, telling);
   let time = still ? DURATION : 0;
   let playing = false;

@@ -42,7 +42,9 @@ the illustration: do not describe Island as creating subagents anywhere in the s
 same story. `script.ts` runs in the head, so there is no flash: it asks `decision.ts` whether to show
 the intro, remembers in `sessionStorage` that it did, and takes the layer away by itself if the
 page's scripts have not started within 4 seconds. `intro.tsx` draws the loader from real progress
-and gives up after 8 seconds. `assets.ts` holds the size of each photograph for that progress; the
+and gives up after 8 seconds. `/?intro` shows it again: also when it was seen this session, after a
+reload, with Save-Data or with reduced motion (it then moves, as it was asked for). The parameter is
+taken out of the address at once. `assets.ts` holds the size of each photograph for that progress; the
 tests compare it with the files.
 
 ## The start field

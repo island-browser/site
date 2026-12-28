@@ -144,6 +144,8 @@ function IntroLayer({ onDone }: { onDone: () => void }) {
         auto: false,
         cut: SHORT,
         cover: true,
+        // the layer is up only when it is meant to move, asked for by the address if need be
+        moving: true,
         onFrame: (time) => {
           // a last frame may arrive as the layer is being taken down
           const line = words.current;

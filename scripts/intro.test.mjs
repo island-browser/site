@@ -74,6 +74,7 @@ const visit = {
   saveData: false,
   navType: "navigate",
   seen: false,
+  asked: false,
 };
 
 test("the opening is for a first, plain visit of the home page", () => {
@@ -92,14 +93,26 @@ test("the opening is for a first, plain visit of the home page", () => {
   }
 });
 
+test("asked for by the address, it plays whatever was seen or set, but not on another page or a low window", () => {
+  const asked = { ...visit, asked: true };
+  for (const change of [{ seen: true }, { reducedMotion: true }, { saveData: true }, { navType: "reload" }]) {
+    assert.ok(shouldPlayIntro({ ...asked, ...change }), JSON.stringify(change));
+  }
+  for (const change of [{ path: "/features/" }, { hash: "#research" }, { height: 390 }]) {
+    assert.ok(!shouldPlayIntro({ ...asked, ...change }), JSON.stringify(change));
+  }
+});
+
 test("the head script decides the same way, and only once a session", () => {
-  const run = (store, path = "/site/") => {
+  const run = (store, path = "/site/", search = "") => {
     const classes = new Set();
     const window = {};
     const globals = {
       window,
       document: { documentElement: { classList: { add: (n) => classes.add(n), remove: (n) => classes.delete(n) } }, addEventListener() {} },
-      location: { pathname: path, hash: "" },
+      location: { pathname: path, search, hash: "" },
+      history: { state: null, replaceState: (_state, _title, url) => addresses.push(url) },
+      URLSearchParams,
       innerHeight: 900,
       sessionStorage: store,
       performance: { getEntriesByType: () => [{ type: "navigate" }] },
@@ -114,6 +127,7 @@ test("the head script decides the same way, and only once a session", () => {
     new Function(...Object.keys(globals), introScript("/site"))(...Object.values(globals));
     return classes.has("intro");
   };
+  const addresses = [];
   const map = new Map();
   const store = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
   assert.ok(!run(store, "/site/features/"));
@@ -121,6 +135,10 @@ test("the head script decides the same way, and only once a session", () => {
   assert.ok(!run(store), "a reload does not play it again");
   const closed = { getItem: () => { throw new Error("blocked"); }, setItem() {} };
   assert.ok(!run(closed));
+  assert.deepEqual(addresses, []);
+  assert.ok(run(store, "/site/", "?intro"), "asked for again");
+  assert.ok(run(closed, "/site/", "?a=1&intro"));
+  assert.deepEqual(addresses, ["/site/", "/site/?a=1"]);
 });
 
 test("the last words stand clear of the island, and inside the window", () => {
