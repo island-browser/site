@@ -1,7 +1,7 @@
 /*
- * The stage's colors: black lines on near-white paper, with one vermilion and one ultramarine. The
- * stage is a picture, so it is the same in both site themes. agent-flight.module.css maps these onto
- * the site's token names, and everything on the stage draws with those.
+ * The stage's colors, one set for each site theme: lines on paper, with one vermilion and one cobalt.
+ * agent-flight.module.css maps these onto the site's token names, and everything on the stage draws
+ * with those. The dark set is written twice: for the chosen theme, and for a visitor without script.
  */
 
 .palette {
@@ -19,6 +19,8 @@
   --flight-on-accent: #FFFFFF;
   --flight-a: #12110F;
   --flight-b: #1C44BE;
+  --flight-b-fill: #1C44BE;
+  --flight-on-fill: #FFFFFF;
   --flight-c: #C2330F;
   --flight-mark: #FFD0BF;
   --flight-pin: #C2330F;
@@ -27,4 +29,83 @@
   --flight-casing: #12110F;
   --flight-shadow: rgb(0 0 0 / 0.07);
   --flight-scrim: rgb(248 248 244 / 0.62);
+  /* behind the window that forms at the end, and the window's own side panel */
+  --flight-desk: #E4E2D9;
+  --flight-window: #EFEEE8;
+  /* the drawn cover of the report */
+  --cover-sky: #EFECE0;
+  --cover-sea: #1C44BE;
+  --cover-hill: #12110F;
+  --cover-foam: #F8F8F4;
+  --cover-sun: #C2330F;
+}
+
+:global(html.dark) .palette {
+  --flight-sea: #191815;
+  --flight-sea-line: #F5F3EC;
+  --flight-line-alpha: 0.55;
+  --flight-land: #2A2823;
+  --flight-paper: #22201C;
+  --flight-paper-2: #2A2823;
+  --flight-ink: #F5F3EC;
+  --flight-ink-2: #BFBBAF;
+  --flight-line: #45423A;
+  --flight-edge: #6F6A5C;
+  --flight-accent: #FF7A52;
+  --flight-on-accent: #191815;
+  --flight-a: #F5F3EC;
+  --flight-b: #8FA8FF;
+  --flight-b-fill: #3F62D8;
+  --flight-on-fill: #F5F3EC;
+  --flight-c: #FF7A52;
+  --flight-mark: #5A2A1A;
+  --flight-pin: #FF7A52;
+  --flight-bars: #35467F;
+  --flight-sand: #34322B;
+  --flight-casing: #000000;
+  --flight-shadow: rgb(0 0 0 / 0.35);
+  --flight-scrim: rgb(25 24 21 / 0.7);
+  --flight-desk: #080807;
+  --flight-window: #0F0E0C;
+  --cover-sky: #D6CFBB;
+  --cover-sea: #3F62D8;
+  --cover-hill: #12110F;
+  --cover-foam: #F5F3EC;
+  --cover-sun: #E4532A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(html:not(.light):not(.dark)) .palette {
+    --flight-sea: #191815;
+    --flight-sea-line: #F5F3EC;
+    --flight-line-alpha: 0.55;
+    --flight-land: #2A2823;
+    --flight-paper: #22201C;
+    --flight-paper-2: #2A2823;
+    --flight-ink: #F5F3EC;
+    --flight-ink-2: #BFBBAF;
+    --flight-line: #45423A;
+    --flight-edge: #6F6A5C;
+    --flight-accent: #FF7A52;
+    --flight-on-accent: #191815;
+    --flight-a: #F5F3EC;
+    --flight-b: #8FA8FF;
+    --flight-b-fill: #3F62D8;
+    --flight-on-fill: #F5F3EC;
+    --flight-c: #FF7A52;
+    --flight-mark: #5A2A1A;
+    --flight-pin: #FF7A52;
+    --flight-bars: #35467F;
+    --flight-sand: #34322B;
+    --flight-casing: #000000;
+    --flight-shadow: rgb(0 0 0 / 0.35);
+    --flight-scrim: rgb(25 24 21 / 0.7);
+    --flight-desk: #080807;
+    --flight-window: #0F0E0C;
+    --cover-sky: #D6CFBB;
+    --cover-sea: #3F62D8;
+    --cover-hill: #12110F;
+    --cover-foam: #F5F3EC;
+    --cover-sun: #E4532A;
+  }
 }

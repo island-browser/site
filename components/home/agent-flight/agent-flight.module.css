@@ -25,6 +25,8 @@
   --accent-soft: color-mix(in srgb, var(--flight-accent) 12%, var(--flight-paper));
   --branch-a: var(--flight-a);
   --branch-b: var(--flight-b);
+  --branch-b-fill: var(--flight-b-fill);
+  --on-fill: var(--flight-on-fill);
   --branch-c: var(--flight-c);
   --contour: var(--flight-sea-line);
   --layer-1: color-mix(in srgb, var(--flight-b) 20%, var(--flight-paper));

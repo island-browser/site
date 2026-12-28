@@ -166,7 +166,7 @@
 }
 
 .bars > .on {
-  background: var(--branch-b);
+  background: var(--branch-b-fill);
 }
 
 .bars > .on span {
@@ -331,8 +331,8 @@
   justify-content: center;
   height: 50px;
   border-radius: 8px;
-  background: var(--branch-b);
-  color: var(--surface);
+  background: var(--branch-b-fill);
+  color: var(--on-fill);
   font-weight: 500;
   white-space: nowrap;
 }
