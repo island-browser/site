@@ -86,3 +86,8 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   content. Text that opens a page keeps a halo of `surface` so the lines stay off its letters.
 - The sand strip is used once, under the home page's first screen.
 - Motion is only fade and translate, and always reduced-motion safe.
+- One exception, and only there: the sample research on the home page
+  (`components/home/agent-flight/`) zooms its camera over a drawn chart and ends on a picture of the
+  island. It plays once, has Pause and Replay, holds off screen and in a hidden tab, and shows only
+  its last frame when motion is reduced or script is off. Its amber (route and pins) is derived from
+  the warning tokens and a branch color.

@@ -21,7 +21,9 @@ Product website for the Island browser: Next.js App Router, static export (`out/
   `design-tokens` block); run `npm run check:tokens` after touching them.
 - Design rules: no gradients of any kind, accent only for actions/active state/links, hairline
   borders, the system font stack plus Geist Mono (self-hosted via the `geist` package) for code, no
-  remote fonts, motion only fade/translate and always reduced-motion safe.
+  remote fonts, motion only fade/translate and always reduced-motion safe. The one exception is the
+  home page's sample research (`components/home/agent-flight/`), where a camera zoom and a picture
+  of an island are allowed.
 - Describe only what is in `data/VERSION`. Anything later sits in the "Coming next"
   section of `/features/`, and leaves it once released. Never hand-edit `data/` to claim an unreleased version.
 - Every internal link goes through `next/link` so `NEXT_PUBLIC_BASE_PATH` is respected.
