@@ -92,7 +92,7 @@
   z-index: -1;
   visibility: hidden;
   border-radius: 4px;
-  background: var(--warning-border);
+  background: var(--marker);
   transform-origin: 0 50%;
 }
 
@@ -152,7 +152,7 @@
 .bars > div {
   position: relative;
   border-radius: 4px 4px 0 0;
-  background: light-dark(var(--layer-1), var(--layer-2));
+  background: var(--bars);
 }
 
 .bars span {
@@ -313,7 +313,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-window);
+  box-shadow: var(--lift);
 }
 
 .menu div {

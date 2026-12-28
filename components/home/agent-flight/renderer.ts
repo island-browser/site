@@ -2,20 +2,24 @@
 // and opacity, plus a few words at the moments they change; sizes are read in layout() alone.
 
 import {
+  BRANCH_LABELS,
   type Camera,
   FINAL_ZOOM,
-  PINS,
-  BRANCH_LABELS,
   ORIGIN,
+  PINS,
+  type Point,
+  ROUTE_PIECES,
   SHEET_SCALE,
   type Stage,
   cameraAt,
   onChart,
   stageFor,
 } from "./geometry.ts";
+import { type Box, type Spots, helperPoint, leadPoint } from "./cursors.ts";
 import {
   ALLOW_AT,
   CONFIRM_AT,
+  SEARCH_AT,
   TIMES,
   clamp,
   confirmOpacity,
@@ -28,6 +32,9 @@ import {
   move,
   pageState,
   progress,
+  pushAt,
+  readingAt,
+  routeDrawn,
   statusAt,
 } from "./timeline.ts";
 import { FARE_PAGE } from "./story.ts";
@@ -76,6 +83,8 @@ function writer() {
       set(el, "transform", `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)${s}`);
     },
     transform: (el: Styled, value: string) => set(el, "transform", value),
+    /** Opacity alone, for a part of something that hides as a whole. */
+    fade: (el: Styled, value: number) => set(el, "opacity", String(Math.round(clamp(value) * 1000) / 1000)),
     text(el: Element, value: string) {
       if (el.textContent !== value) el.textContent = value;
     },
@@ -92,9 +101,7 @@ export function createRenderer(root: HTMLElement) {
   const chart = one("chart");
   const regionIslands = all<SVGElement>("regions");
   const coast = all<SVGElement>("coast");
-  const routes = Array.from(chart.querySelectorAll<SVGSVGElement>(":scope > svg"))
-    .map((svg) => all<SVGElement>("route", svg))
-    .filter((pieces) => pieces.length);
+  const routes = all<SVGElement>("route", chart);
   const ghosts = all("ghost");
   const sheets = all("sheet").map((sheet) => {
     const page = one("page", sheet);
@@ -112,6 +119,10 @@ export function createRenderer(root: HTMLElement) {
     after: one("may-fares", fare),
   };
   const plan = one("plan");
+  const letters = all("letter");
+  const settle = one("settle");
+  const helpers = all("helper");
+  const lead = one("lead");
   const planParts = {
     full: one("plan-full"),
     query: one("plan-query"),
@@ -146,7 +157,9 @@ export function createRenderer(root: HTMLElement) {
   let planLift = 0;
   let runAt = { x: 0, y: 0 };
   let allowAt = { x: 0, y: 0 };
-  let fareSpots: { x: number; y: number }[] = [];
+  let spots: Spots;
+  let leadAt: Point = [0, 0];
+  let reportAt = { x: 0, y: 0 };
 
   function layout(width: number, height: number) {
     stage = stageFor(width, height);
@@ -194,14 +207,21 @@ export function createRenderer(root: HTMLElement) {
       x: (width - confirm.offsetWidth) / 2 + button.cx + confirm.clientLeft,
       y: (height - confirm.offsetHeight) / 2 + button.cy + confirm.clientTop,
     };
-    const page = sheets[FARE_PAGE];
-    const left = (width - sheet.width) / 2;
-    const top = height / 2 + stage.drop - sheet.height / 2 + SHEET_HEAD - page.scroll;
-    const menuShift = box(fareParts.may, fare);
-    fareSpots = [box(fareParts.field, fare), menuShift, box(fareParts.search, fare)].map((b) => ({
-      x: left + b.cx,
-      y: top + b.cy,
-    }));
+    leadAt = leadPoint(stage, onChart(stage, ORIGIN[mode]), { width: planWidth, height: planHeight });
+    reportAt = { x: report.offsetLeft + report.offsetWidth / 2, y: report.offsetTop + Math.min(70, report.offsetHeight / 3) };
+
+    // where things are on the pages once they have scrolled, for the helpers' cursors
+    const onPage = (el: HTMLElement, i: number): Box => {
+      const b = box(el, sheets[i].page);
+      const top = SHEET_HEAD + b.y - sheets[i].scroll;
+      return { left: b.x, right: b.x + el.offsetWidth, top, bottom: top + el.offsetHeight };
+    };
+    spots = {
+      facts: sheets.map((s, i) => onPage(s.fact, i)),
+      month: onPage(fareParts.field, FARE_PAGE),
+      may: onPage(fareParts.may, FARE_PAGE),
+      search: onPage(fareParts.search, FARE_PAGE),
+    };
   }
 
   /** The person's arrow comes from `from`, presses `to` at `at` and leaves. */
@@ -214,17 +234,59 @@ export function createRenderer(root: HTMLElement) {
     write.opacity(pointer, Math.min(progress(t, start, start + 200), 1 - progress(t, at + 260, at + 520)));
   }
 
-  /** The soft ring where the agent clicks. */
-  function click(t: number, at: number, spot: { x: number; y: number }) {
-    const p = progress(t, at, at + 750);
-    if (p <= 0 || p >= 1) return write.opacity(ringEl, 0);
-    write.move(ringEl, spot.x, spot.y, 0.45 + 0.75 * easeOut(p));
+  const toScreen = ([x, y]: Point, camera: Camera) => ({
+    x: (x - camera.x) * camera.zoom + stage.width / 2,
+    y: (y - camera.y) * camera.zoom + stage.height / 2,
+  });
+
+  /** The moments the helpers press something, with the helper that presses. */
+  const presses = TIMES.arrive.flatMap((arrive, i) =>
+    (i === FARE_PAGE ? [arrive + 340, arrive + 720, SEARCH_AT] : [arrive + 380]).map((at) => ({ at, i })),
+  );
+
+  /** The soft ring where a helper clicks, in that helper's color. */
+  function renderPress(t: number, camera: Camera) {
+    const last = presses.findLast((p) => t >= p.at);
+    const p = last ? progress(t, last.at, last.at + 600) : 1;
+    if (!last || p >= 1) return write.opacity(ringEl, 0);
+    const k = Math.floor(last.i / 2);
+    const spot = toScreen(helperPoint(last.at, k, stage, leadAt, spots), camera);
+    if (ringEl.dataset.branch !== String(k)) ringEl.dataset.branch = String(k);
+    write.move(ringEl, spot.x, spot.y, 0.35 + 0.55 * easeOut(p));
     write.opacity(ringEl, p < 0.15 ? p / 0.15 : 1 - easeInOut((p - 0.15) / 0.85));
+  }
+
+  function renderCursors(t: number, camera: Camera) {
+    const current = currentPage(t);
+    const reading = current >= 0 ? Math.floor(current / 2) : -1;
+    const merged = progress(t, TIMES.merge, TIMES.merge + 300);
+    helpers.forEach((el, k) => {
+      const from = toScreen(helperPoint(t, k, stage, leadAt, spots), camera);
+      const bring = easeInOut(progress(t, TIMES.gather + k * 80, TIMES.gather + 900 + k * 80));
+      const x = lerp(from.x, reportAt.x + (k - 1) * 64, bring);
+      const y = lerp(from.y, reportAt.y + Math.abs(k - 1) * 18, bring) - Math.sin(Math.PI * bring) * 30;
+      write.move(el, x, y);
+      // up close only the helper whose page this is shows, so no other cursor covers its words
+      const near = t < TIMES.arrive[0] - 900 || k === reading ? 1 : clamp((1.3 - camera.zoom) / 0.5);
+      write.opacity(el, fadeIn(t, TIMES.emerge[k], 300) * near * (1 - merged));
+      write.fade(el.lastElementChild as HTMLElement, 1 - (k === reading ? readingAt(t, current) : 0));
+    });
+    const home = toScreen(leadAt, camera);
+    const back = t >= TIMES.gather;
+    write.move(lead, back ? reportAt.x : home.x, back ? reportAt.y : home.y);
+    write.opacity(
+      lead,
+      back
+        ? merged * (1 - progress(t, TIMES.report - 100, TIMES.report + 350))
+        : fadeIn(t, TIMES.run + 100, 300) * (1 - progress(t, TIMES.lift + 2600, TIMES.lift + 3100)),
+    );
   }
 
   const pressed = (t: number, at: number) => (t > at - 60 && t < at + 140 ? "scale(0.95)" : "none");
 
   function renderPlan(t: number) {
+    const typed = Math.round(letters.length * progress(t, 0, TIMES.typed));
+    letters.forEach((letter, i) => write.opacity(letter, i < typed ? 1 : 0));
     const k = move(t, TIMES.plan - 100, 600);
     const lift = `translateY(${((1 - k) * planLift).toFixed(2)}px)`;
     write.transform(planParts.body, lift);
@@ -246,11 +308,10 @@ export function createRenderer(root: HTMLElement) {
     const gone = move(t, TIMES.clear, 500);
     sheets.forEach((s, i) => {
       const state = pageState(t, i);
-      const opened = fadeIn(t, TIMES.arrive[i] - 750, 600);
       write.opacity(s.sheet, state.open);
       write.opacity(
         ghosts[i],
-        fadeIn(t, TIMES.lift + 500 + i * 170, 400) * (1 - opened) * (1 - gone) * clamp((1.2 - camera.zoom) / 0.5),
+        fadeIn(t, TIMES.lift + 300 + i * 120, 400) * (1 - state.open) * (1 - gone) * clamp((1.2 - camera.zoom) / 0.5),
       );
       write.transform(s.page, `translateY(${(-s.scroll * state.scroll).toFixed(2)}px)`);
       write.transform(s.mark, `scaleX(${state.mark.toFixed(3)})`);
@@ -297,7 +358,7 @@ export function createRenderer(root: HTMLElement) {
       );
       write.opacity(
         region,
-        fadeIn(t, TIMES.lift + 600 + i * 250, 400) * clamp((0.7 - camera.zoom) / 0.2) * (t < TIMES.arrive[1] ? 1 : 0),
+        fadeIn(t, TIMES.lift + 800 + i * 200, 400) * clamp((0.9 - camera.zoom) / 0.2) * (t < TIMES.pull ? 1 : 0),
       );
     });
   }
@@ -341,10 +402,6 @@ export function createRenderer(root: HTMLElement) {
     } else {
       press(t, { x: allowAt.x + (compact ? 70 : 200), y: allowAt.y + (compact ? 80 : 130) }, allowAt, ALLOW_AT, 650);
     }
-    const arrive = TIMES.arrive[FARE_PAGE];
-    if (t < arrive + 450) click(t, arrive + 100, fareSpots[0]);
-    else if (t < arrive + 1500) click(t, arrive + 500, fareSpots[1]);
-    else click(t, arrive + 2250, fareSpots[2]);
   }
 
   function render(t: number) {
@@ -352,10 +409,11 @@ export function createRenderer(root: HTMLElement) {
     const camera = cameraAt(t, stage);
     write.move(world, width / 2 - camera.x * camera.zoom, height / 2 - camera.y * camera.zoom, camera.zoom);
     regionIslands.forEach((g) => write.opacity(g, 1 - move(t, TIMES.outline, 700) * 0.85));
-    const drawn = easeSoft(progress(t, TIMES.lift + 200, TIMES.lift + 1700));
-    routes.forEach((pieces) =>
-      pieces.forEach((piece, i) => write.opacity(piece, i / pieces.length < drawn ? 1 : 0)),
-    );
+    routes.forEach((piece) => {
+      const { branch, leg, piece: n } = piece.dataset;
+      const drawn = routeDrawn(t, Number(branch))[Number(leg)];
+      write.opacity(piece, (Number(n) + 1) / ROUTE_PIECES <= drawn + 0.001 ? 1 : 0);
+    });
     coast.forEach((piece, i) => {
       const ring = Number(piece.dataset.ring);
       const k = easeSoft(progress(t, TIMES.outline + ring * 150, TIMES.outline + 800 + ring * 150));
@@ -363,11 +421,14 @@ export function createRenderer(root: HTMLElement) {
     });
     renderPlan(t);
     renderSheets(t, camera);
-    write.opacity(island, move(t, TIMES.photo, 1100));
+    write.opacity(island, move(t, TIMES.photo, 900));
+    write.transform(settle, `scale(${pushAt(t).toFixed(5)})`);
     renderPins(t, camera);
     renderStatus(t);
     renderReport(t);
     renderPerson(t);
+    renderPress(t, camera);
+    renderCursors(t, camera);
   }
 
   return { layout, render };

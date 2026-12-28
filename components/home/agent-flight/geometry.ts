@@ -2,7 +2,7 @@
 // by CSS alone (server render, no script), and the script uses the same numbers in pixels.
 
 import { COAST_TALL, COAST_WIDE } from "./coast.ts";
-import { TIMES, clamp, easeInOut, lerp, progress } from "./timeline.ts";
+import { TIMES, clamp, easeInOut, lerp, progress, pushAt } from "./timeline.ts";
 
 export type Point = [number, number];
 /** compact: portrait stage under 620px. medium: under 920px. */
@@ -19,6 +19,13 @@ export const PINS: Record<Mode, Point[]> = {
   compact: fractions([[62, 130], [110, 72], [212, 94], [276, 142], [226, 202], [104, 200]], 360, 450),
 };
 
+/** A point each branch bends through on its way out from the question. */
+const VIA: Record<Mode, Point[]> = {
+  wide: fractions([[88, 500], [300, 545], [330, 668]], 1180, 738),
+  medium: fractions([[88, 500], [300, 545], [330, 668]], 1180, 738),
+  compact: fractions([[28, 200], [104, 232], [116, 318]], 360, 450),
+};
+
 /** Where the question lies before the plan runs. */
 export const ORIGIN: Record<Mode, Point> = {
   wide: [84 / 1180, 682 / 738],
@@ -27,8 +34,8 @@ export const ORIGIN: Record<Mode, Point> = {
 };
 
 export const BRANCH_LABELS: Record<Mode, Point[]> = {
-  wide: fractions([[168, 318], [578, 300], [420, 572]], 1180, 738),
-  medium: fractions([[168, 318], [578, 300], [420, 572]], 1180, 738),
+  wide: fractions([[110, 318], [578, 270], [440, 645]], 1180, 738),
+  medium: fractions([[110, 318], [578, 270], [440, 645]], 1180, 738),
   compact: fractions([[58, 96], [282, 108], [165, 225]], 360, 450),
 };
 
@@ -89,10 +96,28 @@ const chunks = (points: Point[], count: number) => {
   );
 };
 
-/** The route from the question through the six pins, in pieces so it can be drawn bit by bit. */
-export function routePieces(mode: Mode, width: number, height: number): string[] {
-  const points = [ORIGIN[mode], ...PINS[mode]].map(([x, y]) => [x * width, y * height] as Point);
-  return legsThrough(points, 32).flatMap((leg) => chunks(leg, 4).map((piece) => linePath(piece)));
+/**
+ * Three branches out of the question: each goes to its first page's pin and then to its second.
+ * Returns, per branch, the two legs as points.
+ */
+export function routeLegs(mode: Mode, width: number, height: number): Point[][][] {
+  const scale = ([x, y]: Point): Point => [x * width, y * height];
+  return [0, 1, 2].map((k) => {
+    const points = [ORIGIN[mode], VIA[mode][k], PINS[mode][2 * k], PINS[mode][2 * k + 1]];
+    const [out, on, next] = legsThrough(points.map(scale), 32);
+    return [[...out, ...on.slice(1)], next];
+  });
+}
+
+/** A leg in short paths, so that it can be drawn bit by bit. */
+export const legPieces = (leg: Point[]) => chunks(leg, ROUTE_PIECES).map((piece) => linePath(piece));
+export const ROUTE_PIECES = 8;
+
+/** The point a share of the way along a leg. */
+export function along(leg: Point[], k: number): Point {
+  const at = clamp(k) * (leg.length - 1);
+  const i = Math.min(leg.length - 2, Math.floor(at));
+  return [lerp(leg[i][0], leg[i + 1][0], at - i), lerp(leg[i][1], leg[i + 1][1], at - i)];
 }
 
 /** The coast as three rings on the chart, each cut in pieces that start on the far side. */
@@ -149,27 +174,45 @@ export interface Camera {
   zoom: number;
 }
 
+/** A view that holds the question, all six pins and the sheets under them. */
+export function branchesView(stage: Stage): Camera {
+  const sheetWidth = stage.sheet.width * SHEET_SCALE;
+  const sheetHeight = stage.sheet.height * SHEET_SCALE;
+  const [ox, oy] = onChart(stage, ORIGIN[stage.mode]);
+  let [left, right, top, bottom] = [ox - 100, ox + 100, oy, oy + 80];
+  for (const pin of PINS[stage.mode]) {
+    const [x, y] = onChart(stage, pin);
+    left = Math.min(left, x - sheetWidth / 2);
+    right = Math.max(right, x + sheetWidth / 2);
+    top = Math.min(top, y - 60);
+    bottom = Math.max(bottom, y + sheetHeight);
+  }
+  const zoom = Math.min((stage.width * 0.9) / (right - left), (stage.height * 0.82) / (bottom - top));
+  return { x: (left + right) / 2, y: (top + bottom) / 2 - 14 / zoom, zoom };
+}
+
 export function cameraAt(t: number, stage: Stage): Camera {
   const [ox, oy] = onChart(stage, ORIGIN[stage.mode]);
   const stops: Camera[] = PINS[stage.mode].map((pin) => {
     const [x, y] = onChart(stage, pin);
     return { x, y: y + (stage.sheet.height * SHEET_SCALE) / 2 - stage.drop / STOP_ZOOM, zoom: STOP_ZOOM };
   });
-  const whole = { x: stage.width / 2 / FINAL_ZOOM, y: stage.height / 2 / FINAL_ZOOM };
+  const middle = { x: stage.width / 2 / FINAL_ZOOM, y: stage.height / 2 / FINAL_ZOOM };
   const start = { x: ox, y: oy, zoom: STOP_ZOOM };
-  const over = { x: whole.x, y: whole.y + (stage.mode === "compact" ? 0 : 10), zoom: 0.39 };
+  const fan = branchesView(stage);
+  const { arrive, leave } = TIMES;
   const legs = [
-    { a: TIMES.lift, b: TIMES.lift + 900, from: start, to: over, dip: 0 },
-    { a: TIMES.lift + 1000, b: TIMES.arrive[0], from: over, to: stops[0], dip: 0 },
-    ...stops.slice(1).map((to, i) => ({
-      a: TIMES.leave[i],
-      b: TIMES.arrive[i + 1],
-      from: stops[i],
-      to,
-      // a higher arc when the flight crosses to another branch
-      dip: i === 1 || i === 3 ? 1.05 : 0.75,
-    })),
-    { a: TIMES.leave[5], b: TIMES.pull, from: stops[5], to: { ...whole, zoom: FINAL_ZOOM }, dip: 0 },
+    { a: TIMES.lift, b: TIMES.lift + 1000, from: start, to: fan, dip: 0 },
+    { a: arrive[0] - 900, b: arrive[0], from: fan, to: stops[0], dip: 0 },
+    { a: leave[0], b: arrive[1], from: stops[0], to: stops[1], dip: 0.4 },
+    // over to the whole chart between branches, where the others are seen at work
+    { a: leave[1], b: leave[1] + 600, from: stops[1], to: fan, dip: 0 },
+    { a: arrive[2] - 600, b: arrive[2], from: fan, to: stops[2], dip: 0 },
+    { a: leave[2], b: arrive[3], from: stops[2], to: stops[3], dip: 0.4 },
+    { a: leave[3], b: leave[3] + 600, from: stops[3], to: fan, dip: 0 },
+    { a: arrive[4] - 600, b: arrive[4], from: fan, to: stops[4], dip: 0 },
+    { a: leave[4], b: arrive[5], from: stops[4], to: stops[5], dip: 0.4 },
+    { a: TIMES.pull, b: TIMES.pulled, from: stops[5], to: { ...middle, zoom: FINAL_ZOOM * pushAt(0) }, dip: 0 },
   ];
 
   let camera: Camera = start;
@@ -178,12 +221,12 @@ export function cameraAt(t: number, stage: Stage): Camera {
     const k = progress(t, leg.a, leg.b);
     const e = easeInOut(k);
     const zoom = Math.exp(lerp(Math.log(leg.from.zoom), Math.log(leg.to.zoom), e) - leg.dip * Math.sin(Math.PI * e));
-    let along = e;
+    let share = e;
     // zooming a long way: move the centre in step with the scale so the target stays in frame
     if (Math.abs(leg.from.zoom - leg.to.zoom) > 0.2 && !leg.dip) {
-      along = clamp((1 / zoom - 1 / leg.from.zoom) / (1 / leg.to.zoom - 1 / leg.from.zoom));
+      share = clamp((1 / zoom - 1 / leg.from.zoom) / (1 / leg.to.zoom - 1 / leg.from.zoom));
     }
-    camera = { x: lerp(leg.from.x, leg.to.x, along), y: lerp(leg.from.y, leg.to.y, along), zoom };
+    camera = { x: lerp(leg.from.x, leg.to.x, share), y: lerp(leg.from.y, leg.to.y, share), zoom };
   }
-  return camera;
+  return t >= TIMES.pulled ? { ...middle, zoom: FINAL_ZOOM * pushAt(t) } : camera;
 }

@@ -14,9 +14,10 @@ import {
   PINS,
   type Point,
   coastRings,
+  legPieces,
   linePath,
   ring,
-  routePieces,
+  routeLegs,
 } from "./geometry.ts";
 import { PAGE_BODIES } from "./pages";
 import { Report } from "./report";
@@ -97,49 +98,73 @@ function ChartRoute({ mode }: { mode: Mode }) {
   const height = mode === "compact" ? 1250 : 625;
   return (
     <svg className={`${f.chartRoute} ${f[`${mode}Only`]}`} viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none">
-      {routePieces(mode, 1000, height).map((d) => (
-        <path key={d} d={d} data-el="route" />
-      ))}
+      {routeLegs(mode, 1000, height).map((legs, k) =>
+        legs.map((leg, n) =>
+          legPieces(leg).map((d, piece) => (
+            <path key={d} d={d} data-el="route" data-branch={k} data-leg={n} data-piece={piece} />
+          )),
+        ),
+      )}
     </svg>
   );
 }
 
-/** The photograph, with the beach line and the route drawn over it. */
+/**
+ * The photograph, with the beach line and the route drawn over it. A second copy lies underneath, so
+ * that nothing shows at the edges while the one on top is still a little smaller than the stage.
+ */
 function Island() {
+  const photos = SHAPES.map((shape) => (
+    // eslint-disable-next-line @next/next/no-img-element -- static export, sized by CSS
+    <img
+      key={shape}
+      className={shape === "wide" ? f.photoWide : f.photoTall}
+      src={assetPath(shape === "wide" ? "/home/aerial.webp" : "/home/aerial-tall.webp")}
+      width={shape === "wide" ? 2200 : 1080}
+      height={shape === "wide" ? 1375 : 1350}
+      loading="lazy"
+      decoding="async"
+      alt=""
+    />
+  ));
   return (
     <div className={f.island} data-el="island">
-      {SHAPES.map((shape) => {
-        const photo = PHOTO[shape];
-        const stored = shape === "wide" ? [2200, 1375] : [1080, 1350];
-        const file = shape === "wide" ? "aerial.webp" : "aerial-tall.webp";
-        return (
-          <Fragment key={shape}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, sized by CSS */}
-            <img
-              className={shape === "wide" ? f.photoWide : f.photoTall}
-              src={assetPath(`/home/${file}`)}
-              width={stored[0]}
-              height={stored[1]}
-              loading="lazy"
-              decoding="async"
-              alt=""
-            />
-            <svg className={shape === "wide" ? f.inkWide : f.inkTall} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">
+      {photos}
+      <div className={f.settle} data-el="settle">
+        {photos}
+        {SHAPES.map((shape) => {
+          const photo = PHOTO[shape];
+          return (
+            <svg key={shape} className={shape === "wide" ? f.inkWide : f.inkTall} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">
               <path className={f.shore} d={linePath(photo.coast, true)} />
             </svg>
-          </Fragment>
-        );
-      })}
-      {MODES.map((mode) => {
-        const photo = PHOTO[shapeOf(mode)];
-        const d = routePieces(mode, photo.width, photo.height).join("");
-        return (
-          <svg key={mode} className={`${f.ink} ${f[`${mode}Only`]}`} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">
-            <path className={f.casing} d={d} />
-            <path className={f.track} d={d} />
-          </svg>
-        );
-      })}
+          );
+        })}
+        {MODES.map((mode) => {
+          const photo = PHOTO[shapeOf(mode)];
+          const d = routeLegs(mode, photo.width, photo.height)
+            .flatMap((legs) => legs.map((leg) => linePath(leg)))
+            .join("");
+          return (
+            <svg key={mode} className={`${f.ink} ${f[`${mode}Only`]}`} viewBox={`0 0 ${photo.width} ${photo.height}`} preserveAspectRatio="none">
+              <path className={f.casing} d={d} />
+              <path className={f.track} d={d} />
+            </svg>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** An agent's pointer: a plain arrowhead in its color with its name beside it. */
+function AgentCursor({ name, color, element }: { name: string; color: string; element: string }) {
+  return (
+    <div className={`${f.cursor} ${color}`} data-el={element}>
+      <svg viewBox="0 0 22 22">
+        <path d="M2.5 2.5 19 9.2l-7.2 2.6L9.2 19z" />
+      </svg>
+      <span>{name}</span>
     </div>
   );
 }
@@ -162,7 +187,11 @@ function PlanCard() {
           Research plan
         </p>
         <p className={f.query} data-el="query">
-          {QUERY}
+          {Array.from(QUERY, (letter, i) => (
+            <span key={i} data-el="letter">
+              {letter}
+            </span>
+          ))}
         </p>
         <div className={f.planRows} data-el="plan-rows">
           {PLAN_ROWS.map((row) => (
@@ -280,10 +309,18 @@ export function Scene() {
       </div>
 
       <div className={f.ring} data-el="ring" />
-      {/* The person's pointer. The agent has none. */}
-      <svg className={f.pointer} data-el="pointer" viewBox="0 0 24 24">
-        <path d="M5 2.5v17l4.4-4.1 2.8 6.2 3-1.4-2.8-6h6z" />
-      </svg>
+      {BRANCHES.map((b) => (
+        <AgentCursor key={b.id} name={b.helper} color={branchClass[b.id]} element="helper" />
+      ))}
+      <AgentCursor name="Agent" color={f.lead} element="lead" />
+
+      {/* The person's pointer: the ordinary arrow, without a color of its own. */}
+      <div className={f.pointer} data-el="pointer">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 2.5v17l4.4-4.1 2.8 6.2 3-1.4-2.8-6h6z" />
+        </svg>
+        <span>You</span>
+      </div>
     </>
   );
 }

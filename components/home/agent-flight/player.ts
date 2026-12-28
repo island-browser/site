@@ -1,4 +1,4 @@
-// The clock. It starts once, when enough of the stage is in view, plays to the end and rests there.
+// The clock. It starts once, when most of the stage is in view, plays to the end and rests there.
 // It holds still while the stage is off screen or the tab is hidden.
 
 import { createRenderer } from "./renderer.ts";
@@ -68,12 +68,14 @@ export function createPlayer(stage: HTMLElement, onPlaying: (playing: boolean) =
   const view = new IntersectionObserver(
     ([entry]) => {
       onScreen = entry.isIntersecting;
-      if (autoplay && entry.intersectionRatio >= 0.4) {
+      // 60% of the stage, or nearly all that fits when the stage is taller than the screen
+      const enough = Math.min(0.6, (0.9 * window.innerHeight) / stage.offsetHeight);
+      if (autoplay && entry.intersectionRatio >= enough) {
         autoplay = false;
         setPlaying(true);
       } else wake();
     },
-    { threshold: [0, 0.4] },
+    { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
   );
   view.observe(stage);
   document.addEventListener("visibilitychange", wake);

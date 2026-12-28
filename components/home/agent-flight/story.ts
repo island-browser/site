@@ -5,10 +5,11 @@ export const QUERY =
 
 export type BranchId = "A" | "B" | "C";
 
-export const BRANCHES: { id: BranchId; name: string }[] = [
-  { id: "A", name: "Weather and sea" },
-  { id: "B", name: "Flights" },
-  { id: "C", name: "Rooms and quiet" },
+/** `helper` is the name on the cursor of the agent that reads the branch. */
+export const BRANCHES: { id: BranchId; name: string; helper: string }[] = [
+  { id: "A", name: "Weather and sea", helper: "Weather" },
+  { id: "B", name: "Flights", helper: "Flights" },
+  { id: "C", name: "Rooms and quiet", helper: "Rooms" },
 ];
 
 export interface SourcePage {
@@ -36,5 +37,5 @@ export const FARE_PAGE = 2;
 export const STORY_LABEL =
   "A sample of research in Island. The question: a quiet island for a week in May, with a warm sea, flights under $400 and a room under $120. " +
   "The plan has three branches: weather and sea, flights, rooms and quiet. Nothing runs until the person presses Run plan. " +
-  "One agent then reads six pages, one at a time. At the fare search it asks to click Search flights in May, and the person allows it once. " +
+  "Then the agent and three helpers, one for each branch, read six pages. At the fare search the flights helper asks to click Search flights in May, and the person allows it once. " +
   "The report compares three islands, picks Norrholm, 9 to 16 May, and cites six sources.";

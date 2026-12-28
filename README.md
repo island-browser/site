@@ -30,10 +30,11 @@ with the configured base path kept.
 ## The sample research on the home page
 
 `components/home/agent-flight/` draws one invented request from plan to report. `timeline.ts` turns a
-time into the state of the story and `geometry.ts` places it for three stage widths; both are pure
-and tested. `scene.tsx` is the markup, whose styles alone show the finished picture without script,
-and `renderer.ts` with `player.ts` move it. The two photographs are in `public/home/`; `coast.ts`
-holds the beach line traced from them.
+time into the state of the story, `geometry.ts` places it for three stage widths and `cursors.ts` says
+where each cursor is; all three are pure and tested. `scene.tsx` is the markup, whose styles alone show
+the finished picture without script, and `renderer.ts` with `player.ts` move it. The two photographs
+are in `public/home/`; `coast.ts` holds the beach line traced from them. The helper cursors are part of
+the illustration: do not describe Island as creating subagents anywhere in the site's text.
 
 ## Develop
 

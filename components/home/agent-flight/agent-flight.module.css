@@ -1,7 +1,6 @@
 /*
- * The flight over the chart. Colors are the site's tokens; --amber is the one derived helper (the
- * route, pins and "waiting" dot). Text on the photograph picks the same light or dark tokens in
- * both themes, because the photograph does not change with the theme.
+ * The flight over the chart. Colors are the site's tokens and soft mixes of them, set on .stage for
+ * the light and dark themes. What lies on the photograph takes light lines in both themes.
  *
  * Three layouts, chosen by the stage's own width: wide, medium (under 920px) and compact (under
  * 620px, portrait). geometry.ts uses the same limits.
@@ -12,10 +11,16 @@
 }
 
 .stage {
-  --amber: light-dark(color-mix(in oklch, var(--warning-border) 55%, var(--branch-c)), var(--warning-text));
-  --photo-line: light-dark(var(--surface), var(--text));
-  --photo-route: light-dark(var(--warning-border), var(--warning-text));
-  --photo-casing: light-dark(var(--text), var(--background));
+  --amber: color-mix(in oklch, var(--warning-border) 55%, var(--branch-c));
+  --photo-line: var(--surface);
+  --photo-route: var(--warning-border);
+  --photo-casing: var(--text);
+  --marker: color-mix(in srgb, var(--warning-border) 62%, var(--surface));
+  --bars: var(--layer-1);
+  --scrim: color-mix(in srgb, var(--contour) 22%, transparent);
+  --lift:
+    0 1px 2px color-mix(in srgb, var(--text) 5%, transparent),
+    0 8px 26px color-mix(in srgb, var(--text) 8%, transparent);
 
   position: relative;
   overflow: hidden;
@@ -25,10 +30,47 @@
   background: var(--background);
   box-shadow:
     0 0 0 1px var(--border-strong),
-    var(--shadow-window);
+    var(--lift);
   line-height: 1.45;
   text-align: left;
   user-select: none;
+}
+
+/* The dark theme, by the site's switch, or by the system while the switch has not run. */
+:global(.dark) .stage {
+  --amber: var(--warning-text);
+  --photo-line: var(--text);
+  --photo-route: color-mix(in srgb, var(--warning-text) 65%, var(--text));
+  --photo-casing: var(--background);
+  --marker: color-mix(in srgb, var(--warning-border) 85%, var(--surface));
+  --bars: var(--layer-2);
+  --scrim: color-mix(in srgb, var(--background) 50%, transparent);
+  --lift:
+    0 1px 2px color-mix(in srgb, var(--background) 60%, transparent),
+    0 8px 26px color-mix(in srgb, var(--background) 55%, transparent);
+}
+
+:global(.dark) .island img {
+  filter: brightness(0.82);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not(.light):not(.dark)) .stage {
+    --amber: var(--warning-text);
+    --photo-line: var(--text);
+    --photo-route: color-mix(in srgb, var(--warning-text) 65%, var(--text));
+    --photo-casing: var(--background);
+    --marker: color-mix(in srgb, var(--warning-border) 85%, var(--surface));
+    --bars: var(--layer-2);
+    --scrim: color-mix(in srgb, var(--background) 50%, transparent);
+    --lift:
+      0 1px 2px color-mix(in srgb, var(--background) 60%, transparent),
+      0 8px 26px color-mix(in srgb, var(--background) 55%, transparent);
+  }
+
+  :global(:root:not(.light):not(.dark)) .island img {
+    filter: brightness(0.82);
+  }
 }
 
 .stage p {
@@ -45,7 +87,8 @@
 .scrim,
 .confirm,
 .ring,
-.pointer {
+.pointer,
+.cursor {
   visibility: hidden;
 }
 
@@ -78,15 +121,16 @@
 }
 
 .seaLines {
+  opacity: 0.75;
   stroke: var(--contour);
   stroke-width: 1.3px;
 }
 
 .regions path {
   fill: var(--layer-1);
-  fill-opacity: 0.22;
+  fill-opacity: 0.15;
   stroke: var(--contour);
-  stroke-opacity: 0.3;
+  stroke-opacity: 0.2;
   stroke-width: 1.3px;
 }
 
@@ -104,12 +148,23 @@
   opacity: 0;
 }
 
+.chartRoute path[data-branch="0"] {
+  stroke: var(--branch-a);
+}
+
+.chartRoute path[data-branch="1"] {
+  stroke: var(--branch-b);
+}
+
+.chartRoute path[data-branch="2"] {
+  stroke: var(--branch-c);
+}
+
 .chartRoute {
-  stroke: var(--amber);
   stroke-dasharray: 11 13;
   stroke-linecap: round;
-  stroke-width: 2.8px;
-  opacity: 0.85;
+  stroke-width: 2.4px;
+  opacity: 0.72;
 }
 
 .ghost {
@@ -132,7 +187,7 @@
   background: var(--surface);
   box-shadow:
     0 0 0 1px var(--border-strong),
-    var(--shadow-window);
+    var(--lift);
   transform-origin: 0 0;
 }
 
@@ -193,7 +248,7 @@
   background: var(--surface);
   box-shadow:
     0 0 0 1px var(--border-strong),
-    var(--shadow-window);
+    var(--lift);
 }
 
 .planBack[data-el="plan-query"] {
@@ -355,8 +410,8 @@
 
 .shore {
   stroke: var(--photo-line);
-  stroke-width: 2px;
-  opacity: 0.92;
+  stroke-width: 1.3px;
+  opacity: 0.7;
 }
 
 .casing,
@@ -367,13 +422,14 @@
 
 .casing {
   stroke: var(--photo-casing);
-  stroke-width: 5.5px;
-  opacity: 0.55;
+  stroke-width: 4.2px;
+  opacity: 0.42;
 }
 
 .track {
   stroke: var(--photo-route);
-  stroke-width: 2.6px;
+  stroke-width: 2.2px;
+  opacity: 0.9;
 }
 
 /* ---------- labels that keep their size while the chart moves ---------- */
@@ -423,7 +479,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-window);
+  box-shadow: var(--lift);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -496,7 +552,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: var(--shadow-window);
+  box-shadow: var(--lift);
 }
 
 .kicker {
@@ -627,7 +683,7 @@
   position: absolute;
   inset: 0;
   z-index: 40;
-  background: color-mix(in srgb, light-dark(var(--text), var(--background)) 35%, transparent);
+  background: var(--scrim);
 }
 
 .confirmAnchor {
@@ -646,7 +702,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: var(--shadow-window);
+  box-shadow: var(--lift);
   font-size: 15px;
 }
 
@@ -686,11 +742,19 @@
   position: absolute;
   top: -26px;
   left: -26px;
-  z-index: 60;
+  z-index: 34;
   width: 52px;
   height: 52px;
-  border: 2px solid var(--branch-b);
+  border: 2px solid var(--dot, var(--branch-b));
   border-radius: 999px;
+}
+
+.ring[data-branch="0"] {
+  --dot: var(--branch-a);
+}
+
+.ring[data-branch="2"] {
+  --dot: var(--branch-c);
 }
 
 .ring::after {
@@ -698,18 +762,54 @@
   position: absolute;
   inset: 5px;
   border-radius: 999px;
-  background: var(--branch-b);
+  background: var(--dot, var(--branch-b));
   opacity: 0.16;
 }
 
+/* The agents' cursors sit under the dim of a question: they wait too. */
+.cursor,
 .pointer {
   position: absolute;
   top: 0;
   left: 0;
+  width: 0;
+  height: 0;
+}
+
+.cursor {
+  z-index: 35;
+}
+
+.pointer {
   z-index: 70;
+}
+
+.cursor svg,
+.pointer svg {
+  position: absolute;
+  max-width: none;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--photo-casing) 25%, transparent));
+}
+
+.cursor svg {
+  top: -3px;
+  left: -3px;
+  width: 22px;
+  height: 22px;
+}
+
+.cursor path {
+  fill: var(--dot);
+  stroke: var(--photo-line);
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.pointer svg {
+  top: -3px;
+  left: -5px;
   width: 24px;
   height: 24px;
-  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--photo-casing) 35%, transparent));
 }
 
 .pointer path {
@@ -719,7 +819,50 @@
   stroke-width: 1.4;
 }
 
-.stage[data-playing] :is(.pin, .report, .pointer, .ring, .confirm) {
+.cursor > span,
+.pointer > span {
+  position: absolute;
+  top: 15px;
+  left: 13px;
+  padding: 2px 7px;
+  border-radius: 2px 8px 8px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.cursor > span {
+  background: var(--dot);
+  color: var(--surface);
+}
+
+.pointer > span {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.lead {
+  --dot: var(--accent);
+}
+
+.lead svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead > span {
+  top: 19px;
+  left: 16px;
+}
+
+.settle {
+  position: absolute;
+  inset: 0;
+}
+
+.stage[data-playing] :is(.pin, .report, .pointer, .cursor, .ring, .confirm, .settle) {
   will-change: transform, opacity;
 }
 
@@ -869,15 +1012,15 @@
 
   .chartRoute,
   .track {
-    stroke-width: 2px;
+    stroke-width: 1.8px;
   }
 
   .casing {
-    stroke-width: 4px;
+    stroke-width: 3.2px;
   }
 
   .shore {
-    stroke-width: 1.4px;
+    stroke-width: 1px;
   }
 
   .region .long {
