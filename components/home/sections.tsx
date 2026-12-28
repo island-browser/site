@@ -62,12 +62,12 @@ export function Hero({ version }: { version: string }) {
       {/* Without script: a picture of the start page, not an input. */}
       <div aria-hidden="true" className={`mt-10 flex w-full max-w-[680px] flex-col items-center gap-4 max-sm:hidden ${h.stillField}`}>
         <div className="segmented">
-          <span>Search</span>
+          <span aria-checked="true">Search</span>
           <span>Ask Agent</span>
-          <span aria-checked="true">Research</span>
+          <span>Research</span>
         </div>
         <div className={h.ask}>
-          <span className="min-w-0 flex-1">Find a quiet island for a week in May</span>
+          <span className="min-w-0 flex-1">Search or enter an address</span>
           <span className={h.go}>
             <ArrowRight className="size-5" />
           </span>

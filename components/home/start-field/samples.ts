@@ -30,6 +30,23 @@ export interface ModeInfo {
   samples: Sample[];
 }
 
+/** The small research the field runs: the plan's branches with what each finds. */
+export const RESEARCH = {
+  branches: [
+    { name: "Weather and sea", pages: 2, facts: "22 °C sea · 3 rainy days" },
+    { name: "Flights", pages: 2, facts: "$312 return · 40 min ferry" },
+    { name: "Rooms and quiet", pages: 2, facts: "$96 a night · quiet in May" },
+  ],
+  title: "Norrholm, 9 to 16 May",
+  /** The report's facts, each with the number of its source as the whole research counts them. */
+  findings: [
+    { fact: "22 °C sea", source: 1, domain: "seatemps.example" },
+    { fact: "$312 return", source: 3, domain: "farefinder.example" },
+    { fact: "$96 a night", source: 5, domain: "smallstays.example" },
+    { fact: "Quiet in May", source: 6, domain: "travelnotes.example" },
+  ],
+};
+
 export const MODES: ModeInfo[] = [
   {
     id: "search",
@@ -103,9 +120,9 @@ export const MODES: ModeInfo[] = [
     send: "Research",
     // the sample research answers all three
     samples: [
-      { text: "Find a quiet island for a week in May" },
-      { text: "Warm sea in May and a room under $120" },
-      { text: "Which quiet island has flights under $400?" },
+      { text: "A quiet island in May" },
+      { text: "Warm sea, room under $120" },
+      { text: "Flights under $400" },
     ],
   },
 ];

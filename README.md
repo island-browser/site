@@ -47,9 +47,11 @@ tests compare it with the files.
 
 ## The start field
 
-`components/home/start-field/` is the start page's field, to try. `samples.ts` holds three requests
-for each mode and picks the closest one for other text. Research plays the sample research below.
-Nothing typed leaves the page.
+`components/home/start-field/` is the start page's field, to try, with Search as its first mode.
+`samples.ts` holds three requests for each mode and picks the closest one for other text. The answer
+drops down under the field, over what is below, so nothing on the page moves and asking never
+scrolls. Research runs a small version there and links to the whole sample research. Nothing typed
+leaves the page.
 
 ## Develop
 

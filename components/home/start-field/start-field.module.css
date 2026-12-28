@@ -25,18 +25,33 @@
   border-radius: 6px;
   cursor: pointer;
   font-size: 13px;
+  /* one weight for all, so that choosing a mode moves nothing */
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .modes label:has(input:checked) {
   background: var(--segment-selected);
   box-shadow: inset 0 0 0 1px var(--segment-outline);
-  font-weight: 500;
 }
 
 .modes label:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.box {
+  position: relative;
+  width: 100%;
+}
+
+/* the answer lies over what is below, as under an address bar */
+.drop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: 0;
+  z-index: 40;
 }
 
 .ask:focus-within {
@@ -72,11 +87,22 @@
   display: none;
 }
 
+.samples {
+  display: grid;
+  width: 100%;
+}
+
 .suggestions {
+  grid-area: 1 / 1;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   justify-content: center;
   gap: 8px;
+}
+
+.suggestions[inert] {
+  visibility: hidden;
 }
 
 .suggestions button {
@@ -84,6 +110,7 @@
   padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
+  background: var(--surface);
   cursor: pointer;
   color: var(--text-2);
   font-size: 13px;
@@ -104,27 +131,50 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  padding: 16px 20px;
+  gap: 10px;
+  max-height: min(70vh, 460px);
+  padding: 12px 20px 16px;
+  overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
+  box-shadow: var(--shadow-window);
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
-/* the live region around the panel takes the whole width, empty or not */
-.field > [aria-live] {
-  width: 100%;
+/* no halo here: the panel is its own paper */
+.panel :is(p, span) {
+  text-shadow: none;
 }
 
 .head {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
+  align-items: center;
+  gap: 16px;
   color: var(--text-2);
   font-size: 12px;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.close svg {
+  width: 14px;
+  height: 14px;
 }
 
 .next {
@@ -189,6 +239,92 @@
   gap: 4px;
 }
 
+.stages {
+  display: grid;
+}
+
+.stages > div {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stages > [inert] {
+  visibility: hidden;
+}
+
+.question,
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.branches,
+.findings {
+  align-self: stretch;
+  border-top: 1px solid var(--border);
+}
+
+.branches li,
+.findings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 32px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.meta {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.branches .meta,
+.findings .meta {
+  margin-left: auto;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+.mark svg {
+  width: 11px;
+  height: 11px;
+}
+
+.findings b {
+  color: var(--accent-text);
+}
+
+.run {
+  cursor: pointer;
+}
+
+.working {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.watch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
 @media (max-width: 639px), (pointer: coarse) {
   .modes label {
     min-height: 40px;
@@ -204,6 +340,13 @@
 
   .field {
     align-items: stretch;
+  }
+
+  .run,
+  .working,
+  .watch,
+  .close {
+    min-height: 44px;
   }
 
   .modes {
@@ -231,6 +374,46 @@
     line-height: 1.3;
     pointer-events: none;
     transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 639px) {
+  .panel {
+    gap: 6px;
+    padding: 4px 12px 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .results {
+    gap: 8px;
+  }
+
+  .results li {
+    font-size: 12.5px;
+  }
+
+  .results strong {
+    font-size: 14px;
+  }
+
+  .bubble {
+    padding: 4px 10px;
+  }
+
+  .stages > div {
+    gap: 4px;
+  }
+
+  .branches li,
+  .findings li {
+    min-height: 0;
+    padding: 3px 0;
+    font-size: 13px;
+  }
+
+  .branches .meta {
+    font-size: 11.5px;
   }
 }
 
