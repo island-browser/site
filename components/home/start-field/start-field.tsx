@@ -106,7 +106,7 @@ export function StartField() {
 
   return (
     <div ref={field} className={s.field}>
-      <fieldset className={s.modes}>
+      <fieldset className={s.modes} data-arrive>
         <legend className="sr-only">Mode</legend>
         {MODES.map((m) => (
           <label key={m.id}>
@@ -125,9 +125,9 @@ export function StartField() {
         ))}
       </fieldset>
 
-      <div className={s.box}>
+      <div className={s.box} data-arrive>
         {/* Not a form: there is nothing to submit, so the text cannot reach the address. */}
-        <div className={`${h.ask} ${s.ask}`}>
+        <div className={`${h.ask} ${s.ask}`} data-arrive-field>
           <input
             ref={input}
             type="text"
@@ -143,7 +143,7 @@ export function StartField() {
             }}
           />
           {/* on a narrow screen the placeholder would be cut off: this one wraps */}
-          <span className={s.hint} aria-hidden="true">
+          <span className={s.hint} aria-hidden="true" data-arrive-hint>
             {info.placeholder}
           </span>
           <button type="button" className={`${h.go} ${s.go}`} aria-label={info.send} onClick={() => ask(input.current!.value)}>
@@ -167,7 +167,7 @@ export function StartField() {
       </div>
 
       {/* the three lists lie in one cell, so that the tallest sets the height for every mode */}
-      <div className={s.samples}>
+      <div className={s.samples} data-arrive>
         {MODES.map((m) => (
           <ul key={m.id} className={s.suggestions} aria-label="Sample requests" inert={m.id !== mode}>
             {m.samples.map((sample) => (
@@ -180,7 +180,7 @@ export function StartField() {
           </ul>
         ))}
       </div>
-      <p className={s.fine}>Nothing you type here leaves this page.</p>
+      <p className={s.fine} data-arrive>Nothing you type here leaves this page.</p>
     </div>
   );
 }

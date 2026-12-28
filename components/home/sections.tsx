@@ -33,18 +33,18 @@ export function Hero({ version }: { version: string }) {
   return (
     <section aria-labelledby="hero-title" className="hero gutter flex flex-col items-center pt-14 pb-12 text-center max-sm:items-stretch max-sm:pt-8 max-sm:pb-5 max-sm:text-left sm:pt-20">
       <div className={`flex flex-col items-center max-sm:items-stretch ${h.heroCopy}`}>
-        <h1 id="hero-title" className={h.title}>
+        <h1 id="hero-title" className={h.title} data-arrive>
           Your agent’s browser, too.
         </h1>
-        <p className="mt-5 max-w-[58ch] text-[18px] text-fg-2 text-pretty max-sm:mt-4 sm:text-[20px]">
+        <p data-arrive className="mt-5 max-w-[58ch] text-[18px] text-fg-2 text-pretty max-sm:mt-4 sm:text-[20px]">
           This is your browser, and your agent works in it beside you. Ask it about a page, or have
           it research a question and write a report you can check.
         </p>
-        <div className="mt-7 max-sm:hidden">
+        <div data-arrive className="mt-7 max-sm:hidden">
           <DownloadButton version={version} />
         </div>
         {/* A phone cannot run Island: hand the link to a computer instead. */}
-        <div className="mt-6 sm:hidden">
+        <div data-arrive className="mt-6 sm:hidden">
           <ShareButton path="/download/" className="btn btn-primary !h-[52px] w-full !rounded-[14px] !text-base">
             Send to my computer
           </ShareButton>
@@ -52,7 +52,7 @@ export function Hero({ version }: { version: string }) {
             See downloads <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
-        <p className="mt-3 text-xs text-fg-2 max-sm:mt-0">
+        <p data-arrive className="mt-3 text-xs text-fg-2 max-sm:mt-0">
           Unsigned builds for macOS, Windows and Linux. The agent does not run on Windows yet.
         </p>
       </div>
@@ -83,7 +83,7 @@ export function Research() {
       <h2 id="research-title" className="sr-only">
         Research
       </h2>
-      <div className="px-3 sm:px-6 lg:px-10" data-reveal>
+      <div className="px-3 sm:px-6 lg:px-10" data-reveal data-arrive>
         <AgentFlight />
       </div>
       <SnapRow label="How research works" className="snap-cards gutter mt-6 grid gap-7 max-sm:mt-4 max-sm:flex md:grid-cols-2 md:gap-14">
