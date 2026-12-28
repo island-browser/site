@@ -221,6 +221,11 @@
   }
 }
 
+/* The opening of the home page is up: the page under it does not scroll. */
+html.intro {
+  overflow: hidden;
+}
+
 /* ------------------------------------------------------------ components */
 
 @layer components {

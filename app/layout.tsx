@@ -3,13 +3,15 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
+import { Intro } from "@/components/home/intro/intro";
+import { introScript } from "@/components/home/intro/script";
 import { MobileHeader, MobileNav } from "@/components/mobile-nav";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteSidebar } from "@/components/site-sidebar";
 import { getVersion } from "@/lib/data";
 import { getGuideSections } from "@/lib/guide";
-import { description, siteUrl, tagline } from "@/lib/site";
+import { basePath, description, siteUrl, tagline } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme-script";
 
 export const metadata: Metadata = {
@@ -50,8 +52,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={GeistMono.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript(basePath) }} />
       </head>
       <body>
+        {/* first, so that its loading screen paints before the page has arrived */}
+        <Intro />
         <div className="shell">
           <a className="skip-link" href="#main">
             Skip to content

@@ -28,6 +28,13 @@ export function createPlayer(
   let playing = false;
   let autoplay = auto && !still;
   let onScreen = false;
+  // after an opening watched to its end, a telling that would start by itself rests on its report
+  const rest = () => {
+    if (!auto || !window.__intro?.watched) return;
+    autoplay = false;
+    time = DURATION;
+  };
+  rest();
   let frame = 0;
   let last = 0;
 
@@ -98,6 +105,8 @@ export function createPlayer(
   view.observe(stage);
   // observing anew reports where the stage is, once the opening has gone
   const again = () => {
+    rest();
+    draw();
     view.unobserve(stage);
     view.observe(stage);
   };
