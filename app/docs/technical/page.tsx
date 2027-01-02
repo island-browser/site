@@ -330,14 +330,13 @@ $ open build/src/main/island_browser.app`}
                 Privacy &amp; blocking turns ads and trackers on or off separately and keeps a per-site allowlist,
                 and All tabs shows each tab&rsquo;s blocked count. In the Native look the
                 count also sits in a shield at the left of the address field; clicking it opens
-                the same settings. Pages opened in Peek are not covered yet: ads and trackers load
-                there.
+                the same settings.
               </p>
               <p>
                 The lists are downloaded at runtime, refreshed in the background at most every four
-                days, and Island keeps working from its cached copy when an update fails. Site
-                permission requests (camera, microphone, location, notifications) are declined,
-                because Island does not show a permission prompt yet. The{" "}
+                days, and Island keeps working from its cached copy when an update fails. When a site asks for
+                the camera or microphone, Island asks you, and remembers Allow or Block for that site in
+                that space. Location and notification requests are declined. The{" "}
                 <Link href="/privacy/#browser">privacy page</Link> lists everything the browser
                 sends and keeps.
               </p>
