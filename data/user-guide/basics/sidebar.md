@@ -36,6 +36,10 @@ Hover a tab button to see the page title. Island remembers the choice across lau
 
 When you focus the address field from the rail with ⌘L (Ctrl+L), the sidebar expands for the length of the edit.
 
+## Hide the sidebar
+
+Press ⌘S (Ctrl+S) to remove the sidebar altogether, and press it again to bring it back the way it was. The page takes the whole width. Island remembers the choice across launches.
+
 ## Open a new tab
 
 A **+ New tab** row sits after the last tab. Click it to open a tab, the same as ⌘T (Ctrl+T). In the collapsed rail, the **+** button sits after the tab icons.
@@ -48,7 +52,7 @@ Click the space you are already in (its segment in the bottom bar, or its icon i
 * **Change icon** picks one of the bundled icons.
 * **Colour** sets the space colour: Blue, Green, Amber, Red or Violet.
 * **New space** creates a space.
-* **Delete space** closes this space. It is offered only when another space remains. It does not ask first.
+* **Delete space** closes this space. It is offered only when another space remains. Island asks you to confirm first.
 
 Click a different space to switch to it.
 

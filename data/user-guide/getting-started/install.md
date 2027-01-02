@@ -11,7 +11,7 @@ Builds are not code-signed or notarized. macOS Gatekeeper and Windows SmartScree
 1. Open [GitHub Releases](https://github.com/island-browser/island/releases).
 2. Pick a release:
    * `vX.Y.Z` is one release per version, marked as the latest release.
-   * `nightly` is rebuilt from the latest `main`, so it can be newer and less tested.
+   * `nightly` is the last build of `main`. It is rebuilt with each release, and in between only when a maintainer starts a build, so it can be newer and less tested.
 3. Download the file for your platform.
 
 | Platform | Installer | Portable archive |
@@ -22,10 +22,6 @@ Builds are not code-signed or notarized. macOS Gatekeeper and Windows SmartScree
 | Windows, ARM64 | `island_browser-<version>-windowsarm64-setup.exe` | `island_browser-<version>-windowsarm64.zip` |
 | Linux, x64 | `island_browser-<version>-linux64.deb` | `island_browser-<version>-linux64.tar.gz` |
 | Linux, ARM64 | `island_browser-<version>-linuxarm64.deb` | `island_browser-<version>-linuxarm64.tar.gz` |
-
-{% hint style="info" %}
-While the repository is private, only people with access to it can see releases and download assets.
-{% endhint %}
 
 ## Verify the download (optional)
 
@@ -67,7 +63,7 @@ With the `.zip`, extract it anywhere and run the executable inside.
 
 ## Update Island
 
-Island checks GitHub for new versions on its own and installs them for you. See [About and updates](../settings/about.md).
+Island checks GitHub for new versions on its own. You choose when to download and install one. A copy that cannot write to its install folder, such as the Debian package, is updated by hand. See [About and updates](../settings/about.md).
 
 ## Next
 

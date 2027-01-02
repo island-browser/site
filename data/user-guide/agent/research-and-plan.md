@@ -1,6 +1,6 @@
 # Research and the Plan tab
 
-Research mode turns a question into a plan you can read, change and approve before the agent opens a single page. This page shows how to run a research, steer its plan and read the report.
+Research mode turns a question into a plan you can read, change and approve. The agent is told to propose the plan before it opens any page. This page shows how to run a research, steer its plan and read the report.
 
 {% hint style="warning" %}
 **The agent does not work on Windows yet.** Research needs an agent, so it needs macOS or Linux.
@@ -17,7 +17,7 @@ You need an agent configured first. See [The agent panel](agent-panel.md).
 
 ## Read the plan
 
-The Plan tab shows the agent's plan as steps, branches, a join and a result. Nothing runs yet; the header says **Waiting for approval**.
+The Plan tab shows the agent's plan as steps, branches, a join and a result. The header says **Waiting for approval**, and Island has not yet sent the plan to be carried out.
 
 * Switch between **Graph view** and **List view** with the view control. The graph can zoom in and out, and **Tidy up the graph** re-lays it out.
 * Click a step to open the **Inspector**. It shows the step, what it **Runs after**, and its status.
@@ -42,13 +42,39 @@ At the top of the Plan tab, choose one:
 
 * **Run plan** runs every branch.
 * **Run one branch only** runs the selected branch (the button names it, such as **Run A only**).
-* **Cancel research** stops before anything runs.
+* **Cancel research** stops the research without sending the plan to be carried out.
 
 As the agent works, the pages it opens appear as indented child tabs under the Plan tab, grouped by branch (for example under a "Branch A" label). Select a step in the plan to see its page. Pages open active, so you can watch.
 
 ## Retry a failed step
 
 If a step fails, select it and click **Retry this step** in the Inspector. You can retry while the run goes on or after it ends. You cannot retry while the plan waits for approval, or after you cancelled it before approving.
+
+## Research only reads
+
+While you research, Island refuses its own tools that could change a site. This starts when the research starts and stays on after it ends or you stop it, until you send the agent another message. Trusted sites and **Allow for this task** do not lift it, and no confirmation card is offered.
+
+The agent can read, screenshot and scroll pages, open new tabs, and in the tabs this research opened it can go to another address, go back, reload and follow plain links. A link is followed as an address, so the page's own click handling does not run.
+
+Island refuses:
+
+* typing, key presses and scripts;
+* clicks on anything that is not a link to another web page, including buttons;
+* links whose whole label is a word such as **Delete**, **Buy** or **Subscribe**, and links marked as downloads;
+* addresses that look like signing out, deleting or unsubscribing, such as `/logout` or `?action=delete`;
+* changes to bookmarks and favorites, spaces, pinned tabs and the window layout;
+* downloads from the tabs the research opened. A link you click yourself there usually downloads, but a link marked as a download or a file saved by a script is cancelled too. To get one, open its address in your own tab, or send the agent another message and download it again;
+* acting on your tabs.
+
+A refused action shows as failed in the agent panel, with one line saying what was refused. Content behind a button, such as **Show more**, stays unread, and cookie banners are left open.
+
+What this does not cover:
+
+* **The agent program's own tools.** A terminal or its own web access is outside Island. With a terminal it can also reach Island as an outside client, which these rules do not bind.
+* **Sites that change something on a plain visit.** An unusual address or a redirect can get through.
+* **What an address carries.** Opening an address can send text the agent has read to another site.
+
+A step that needs a sign-in waits for you: sign in yourself, in the tab.
 
 ## Stop or keep a research
 

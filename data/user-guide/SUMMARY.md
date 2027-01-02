@@ -18,6 +18,7 @@
 ## Search
 
 * [Command palette](search/command-palette.md)
+* [Address field suggestions](search/address-suggestions.md)
 * [The start page](search/start-page.md)
 
 ## Agent
@@ -31,6 +32,7 @@
 
 * [Ad and tracker blocking](privacy/blocking.md)
 * [History search](privacy/history-search.md)
+* [Camera and microphone](privacy/camera-and-microphone.md)
 
 ## Reading and pages
 

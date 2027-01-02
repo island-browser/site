@@ -19,6 +19,17 @@ The agent panel puts an AI agent beside your page. The agent speaks the Agent Cl
 * To hide the panel, click the close button in its header, or press ⌘J again.
 * Closing the panel does not stop a task that is running. The agent keeps working, and a card that is waiting for you stays until you answer it.
 
+## Read the conversation full width
+
+Click the expand button in the panel header to give the conversation the whole window. Click it again
+to return to the side panel.
+
+Choosing a tab, space, favorite or page yourself also brings the page back. What the agent does on
+its own leaves the conversation expanded.
+
+While the conversation is expanded, the agent can still read and click the page behind it, but it
+cannot take a screenshot of that page. Return to the side panel if it asks for one.
+
 ## Choose an agent
 
 1. Click the agent name in the panel header ("Choose an agent").
@@ -52,6 +63,26 @@ If the agent is busy, what you send joins the queue. It appears under the conver
 
 The agent can read the page and act in the browser through Island's tools: it can open and switch tabs, navigate, and read, click and type on pages. It cannot touch the Plan tab: only you can approve a plan. Before it does something consequential, it asks you first (see [Confirmations](#confirmations)).
 
+## Commands
+
+A command is a request you save once and run again. Type `/` at the start of the message box to see
+your commands, type a few letters to narrow the list, pick one with the arrow keys and Enter or Tab,
+and press Enter again to send. Esc closes the list. Anything you write after the name is sent with
+the command's text, and the conversation shows everything that was sent.
+
+A command goes with the same context as any message: the current tab while the context button is on,
+and the selection you attached. It only supplies text, so the agent still asks before the same
+actions.
+
+Three commands come ready: `/summarize`, `/compare-tabs` and `/fact-check`. To make your own, move
+over a message you sent and choose **Save as command**, or choose the last row of the `/` list. Edit
+and delete commands in **Settings > Agent & tools > Commands**.
+
+A name holds up to 32 letters (Latin or Cyrillic), digits and hyphens. A text holds up to 4000
+bytes, and you can keep up to 50 commands. A `/word` that is not one of your commands, such as
+`/compact` in Claude Code, is sent to the agent as you typed it, without the page context. So is a
+command whose own text starts with such a word.
+
 ## Confirmations
 
 Some actions can change a page or your tabs in ways you cannot undo easily. Before the agent takes one, a card appears above the box with the title **Allow this action?**, the site, and what the agent wants to do.
@@ -59,7 +90,7 @@ Some actions can change a page or your tabs in ways you cannot undo easily. Befo
 The card offers these answers:
 
 * **Allow once** lets this one action run.
-* **Allow for this task** lets the same kind of action run on this site until the current task ends. A new task starts with no grants.
+* **Allow for this task** lets the same kind of action run on this site without another card, until the current task ends. A new task starts with no grants. It is offered only while a task from Island's own panel is running, and only to the agent in that panel: outside clients are asked every time unless the site is trusted.
 * **Trust this site** lets the agent act on this site without asking, from now on. You can undo it in Settings (see [Trusted sites](#trusted-sites)).
 * **Cancel** declines the action. Pressing Esc also declines the oldest card.
 
@@ -68,7 +99,8 @@ If you do not answer within 2 minutes, the action does not run. The card does no
 The agent asks before:
 
 * a click on a submit button, or on a button or link whose words include one of a list of words such as Buy, Order, Pay, Send, Post, Publish, Delete, Remove, Subscribe or Book (English and Russian);
-* pressing Enter in a form, or typing with a submit;
+* pressing Enter, or typing with a submit, in a form, or on a button with a listed word;
+* pressing Space or Enter on a button or link that it would ask about on a click;
 * running a script on a page;
 * opening another website in one of your tabs. Tabs the agent opened itself are free to navigate;
 * closing one of your tabs. Tabs the agent opened itself are free to close;
@@ -79,6 +111,16 @@ The agent never types into a password or sign-in code field. Island refuses that
 When a card is no longer valid, it goes away by itself, and the action does not run. That happens when the tab the card is for closes, moves to another place, or opens another site, and when you press Stop. A card stays when you switch tabs or spaces, as long as its tab is still there. The one exception is a card that names no tab during ordinary chat: it is for the tab you are viewing, so switching away removes it. During a research, a card with no tab is for the agent's own page, so it stays while you look elsewhere. The agent is told to ask again.
 
 The address-field agent dot and the indicator on the sidebar Agent entry turn orange while a card waits for you.
+
+## What confirmations do not stop
+
+A card is a question, not a ban. If you allow it, the action runs. (During a research the rules are stricter: see [Research only reads](research-and-plan.md#research-only-reads).) Island also does not ask about everything:
+
+* **Island judges a click by the element.** A button or link that does not submit a form and has none of the listed words runs without a card. That includes a **Sign in** link, an icon without a label and a label in a language other than English or Russian.
+* **Not every key press is asked about.** Space or Enter on a button or link follows the same rules as a click. Enter in a text field outside a form, such as some chat boxes, runs without a card, and so do other keys.
+* **Opening a new tab is not asked about.** Loading an address can itself change something on a site.
+* **Trusted sites skip most cards**, including the one for scripts. A script can do what the other checks would ask about.
+* **The agent's own tools are outside Island.** An agent program may have a terminal, file access or its own web access. Island does not check those. It shows a permission request only when the agent program sends one.
 
 ## Trusted sites
 
