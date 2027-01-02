@@ -76,6 +76,8 @@ const KEEPS = [
   "Reports in reports.json, listed in Settings → Agent & tools. Each keeps the full addresses of its sources, even with history off, and an address can contain private information such as an access key. Deleting a report removes them.",
   "Website data such as cookies, separately for each space. Settings can sign one space out of every site. On macOS and Linux it is not encrypted with your login keychain.",
   "Your bookmarks and favorites in bookmarks.json.",
+  "Your Allow or Block answers to camera and microphone requests, for each site in each space. Settings lists and removes them.",
+  "Your own agent commands.",
   "Your session (spaces, tabs, groups, and project notes, memory and automations), your settings and shortcuts in prefs.json, and the cached blocklists.",
   "The agent tools endpoint's port and token in agent-endpoint.json, readable only by your user. The endpoint listens on 127.0.0.1 only, and the token changes on every launch.",
 ];
@@ -131,8 +133,8 @@ export default function PrivacyPage() {
         </ul>
         <p className="mt-3 max-w-[860px] px-1 text-[13px] text-fg-2">
           The start page, Reader, Peek, Report and Plan tabs are local documents: they request
-          nothing on their own. Favicons are fetched for web pages only. Site permission requests
-          (camera, microphone, location, notifications) are declined.
+          nothing on their own. Favicons are fetched for web pages only. When a site asks for the
+          camera or microphone, Island asks you. Location and notification requests are declined.
         </p>
 
         <h3 className="label mt-10 mb-2 px-1">What it keeps, on this device</h3>
