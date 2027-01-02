@@ -84,7 +84,8 @@ run `npm run check:tokens`: it fails when they differ, or when text drops under 
   `segment_outline`).
 - No gradients. The icon itself is an image and keeps its own shading.
 - Contour lines (`contour`) sit only in the two upper corners of a page, at about 10% opacity, behind all
-  content. Text that opens a page keeps a halo of `surface` so the lines stay off its letters.
+  content. Text has no shadow or halo: a browser that darkens pages by force keeps a paper-coloured
+  shadow light, which turns it into a glow.
 - Motion is only fade and translate, and always reduced-motion safe.
 - One exception, and only on the home page: the sample research
   (`components/home/agent-flight/`) zooms its camera over a drawn chart and then turns into the

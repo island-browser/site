@@ -149,11 +149,6 @@
   overflow-wrap: anywhere;
 }
 
-/* no halo here: the panel is its own paper */
-.panel :is(p, span) {
-  text-shadow: none;
-}
-
 .head {
   display: flex;
   align-items: center;

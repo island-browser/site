@@ -292,14 +292,6 @@ html.intro-leaving .shell {
     }
   }
 
-  /* The lines give way around the letters of the text that opens a page. */
-  .page-card main :is(.h1, .lede, .label, .hero p, .hero h1) {
-    text-shadow:
-      0 0 4px var(--surface),
-      0 0 8px var(--surface),
-      0 0 12px var(--surface);
-  }
-
   .page-card main :is(.card, .table-wrap) {
     box-shadow: 0 2px 0 var(--layer-2), 0 5px 0 var(--layer-1);
   }
